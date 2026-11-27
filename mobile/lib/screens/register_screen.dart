@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/models.dart';
 import '../services/api_service.dart';
+import '../tema.dart';
 import 'main_shell.dart';
 
 class RegisterScreen extends StatefulWidget {
@@ -55,41 +56,54 @@ class _RegisterScreenState extends State<RegisterScreen> {
     }
   }
 
+  Widget _label(String teks) => Padding(
+        padding: const EdgeInsets.only(bottom: 7, top: 14),
+        child: Text(teks, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5, color: kTinta)),
+      );
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Daftar Warga')),
+      appBar: AppBar(
+        title: const Text('Daftar sebagai Warga', style: TextStyle(fontWeight: FontWeight.w700, color: kTinta)),
+        backgroundColor: kLatar,
+        foregroundColor: kTinta,
+        elevation: 0,
+      ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.fromLTRB(22, 4, 22, 30),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            const Text('Registrasi berbasis alamat RT/RW — datamu terhubung ke lingkungan tempat tinggalmu.', style: TextStyle(color: kAbu, fontSize: 13, height: 1.45)),
+            _label('RT / RW Tempat Tinggal'),
             DropdownButtonFormField<Rt>(
               value: _rtPilihan,
-              decoration: const InputDecoration(labelText: 'RT / RW tempat tinggal', border: OutlineInputBorder()),
+              decoration: const InputDecoration(prefixIcon: Icon(Icons.location_on_rounded, size: 20)),
               items: _daftarRt.map((rt) => DropdownMenuItem(value: rt, child: Text(rt.label))).toList(),
               onChanged: (v) => setState(() => _rtPilihan = v),
             ),
-            const SizedBox(height: 16),
-            TextField(controller: _nama, decoration: const InputDecoration(labelText: 'Nama lengkap', border: OutlineInputBorder())),
-            const SizedBox(height: 16),
-            TextField(controller: _email, keyboardType: TextInputType.emailAddress, decoration: const InputDecoration(labelText: 'Email', border: OutlineInputBorder())),
-            const SizedBox(height: 16),
-            TextField(controller: _password, obscureText: true, decoration: const InputDecoration(labelText: 'Kata sandi (min. 8 karakter)', border: OutlineInputBorder())),
-            const SizedBox(height: 16),
-            TextField(controller: _rumah, decoration: const InputDecoration(labelText: 'Alamat / nomor rumah (mis. Blok F15 No. 23)', border: OutlineInputBorder())),
-            const SizedBox(height: 16),
-            TextField(controller: _hp, keyboardType: TextInputType.phone, decoration: const InputDecoration(labelText: 'Nomor HP (opsional)', border: OutlineInputBorder())),
+            _label('Nama Lengkap'),
+            TextField(controller: _nama, decoration: const InputDecoration(hintText: 'Nama sesuai KTP', prefixIcon: Icon(Icons.person_rounded, size: 20))),
+            _label('Email'),
+            TextField(controller: _email, keyboardType: TextInputType.emailAddress, decoration: const InputDecoration(hintText: 'nama@email.com', prefixIcon: Icon(Icons.mail_rounded, size: 20))),
+            _label('Kata Sandi'),
+            TextField(controller: _password, obscureText: true, decoration: const InputDecoration(hintText: 'Minimal 8 karakter', prefixIcon: Icon(Icons.lock_rounded, size: 20))),
+            _label('Alamat / Nomor Rumah'),
+            TextField(controller: _rumah, decoration: const InputDecoration(hintText: 'Mis. Blok F15 No. 23', prefixIcon: Icon(Icons.house_rounded, size: 20))),
+            _label('Nomor HP (opsional)'),
+            TextField(controller: _hp, keyboardType: TextInputType.phone, decoration: const InputDecoration(hintText: '08xxxxxxxxxx', prefixIcon: Icon(Icons.phone_rounded, size: 20))),
             if (_galat != null)
-              Padding(padding: const EdgeInsets.only(top: 12), child: Text(_galat!, style: const TextStyle(color: Colors.red))),
-            const SizedBox(height: 24),
-            FilledButton(
-              onPressed: _memuat ? null : _daftar,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                child: _memuat ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Text('Daftar & Masuk'),
+              Padding(
+                padding: const EdgeInsets.only(top: 16),
+                child: Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(color: const Color(0xFFFEF2F2), borderRadius: BorderRadius.circular(12)),
+                  child: Text(_galat!, style: const TextStyle(color: Color(0xFFB91C1C), fontSize: 13)),
+                ),
               ),
-            ),
+            const SizedBox(height: 24),
+            TombolGradien(label: 'Daftar & Masuk', memuat: _memuat, onTekan: _memuat ? null : _daftar),
           ],
         ),
       ),

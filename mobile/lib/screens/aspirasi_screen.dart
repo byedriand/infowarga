@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../models/models.dart';
 import '../services/api_service.dart';
+import '../tema.dart';
 import 'aspirasi_form_screen.dart';
 import 'aspirasi_detail_screen.dart';
 
@@ -14,6 +15,7 @@ class AspirasiScreen extends StatefulWidget {
 class _AspirasiScreenState extends State<AspirasiScreen> {
   List<Aspirasi> _list = [];
   bool _memuat = true;
+  String _filter = 'semua';
 
   @override
   void initState() {
@@ -31,51 +33,198 @@ class _AspirasiScreenState extends State<AspirasiScreen> {
     }
   }
 
-  Color _warnaStatus(String s) => switch (s) {
-        'selesai' => Colors.green,
-        'menunggu' => Colors.orange,
-        _ => const Color(0xFF1D4ED8),
+  List<Aspirasi> get _tampil => switch (_filter) {
+        'berlangsung' => _list.where((a) => a.status != 'selesai').toList(),
+        'selesai' => _list.where((a) => a.status == 'selesai').toList(),
+        _ => _list,
       };
+
+  int get _nBerlangsung => _list.where((a) => a.status != 'selesai').length;
+  int get _nSelesai => _list.where((a) => a.status == 'selesai').length;
+
+  Future<void> _baru() async {
+    final terkirim = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(builder: (_) => const AspirasiFormScreen()));
+    if (terkirim == true) _muat();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Aspirasi Saya'), backgroundColor: const Color(0xFF1D4ED8), foregroundColor: Colors.white),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () async {
-          final terkirim = await Navigator.of(context).push<bool>(
-            MaterialPageRoute(builder: (_) => const AspirasiFormScreen()));
-          if (terkirim == true) _muat();
-        },
-        icon: const Icon(Icons.add),
-        label: const Text('Kirim Aspirasi'),
-      ),
-      body: RefreshIndicator(
-        onRefresh: _muat,
-        child: _memuat
-            ? const Center(child: CircularProgressIndicator())
-            : _list.isEmpty
-                ? const Center(child: Padding(padding: EdgeInsets.all(24), child: Text('Belum ada aspirasi. Tekan tombol "Kirim Aspirasi" untuk menyampaikan saran, keluhan, atau laporan ke Pak RT.', textAlign: TextAlign.center)))
-                : ListView.builder(
-                    padding: const EdgeInsets.all(16),
-                    itemCount: _list.length,
-                    itemBuilder: (_, i) {
-                      final a = _list[i];
-                      return Card(
-                        child: ListTile(
-                          title: Text(a.judul, style: const TextStyle(fontWeight: FontWeight.w700)),
-                          subtitle: Text('${a.kategori[0].toUpperCase()}${a.kategori.substring(1)} — ${DateFormat('d MMM y', 'id_ID').format(a.dibuat)}'),
-                          trailing: Chip(
-                            label: Text(a.label, style: const TextStyle(fontSize: 11, color: Colors.white)),
-                            backgroundColor: _warnaStatus(a.status),
-                            visualDensity: VisualDensity.compact,
-                          ),
-                          onTap: () => Navigator.of(context).push(
-                            MaterialPageRoute(builder: (_) => AspirasiDetailScreen(id: a.id))),
-                        ),
-                      );
-                    },
+    final tampil = _tampil;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Aspirasi Warga', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: kTinta)),
+                    SizedBox(height: 2),
+                    Text('Sampaikan masukan & aduan RT/RW ke Pak RT.', style: TextStyle(color: kAbu, fontSize: 13)),
+                  ],
+                ),
+              ),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: gradBiru,
+                  borderRadius: BorderRadius.circular(999),
+                  boxShadow: [BoxShadow(color: kBiru.withValues(alpha: 0.3), blurRadius: 10, offset: const Offset(0, 4))],
+                ),
+                child: FilledButton.icon(
+                  onPressed: _baru,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: Colors.transparent,
+                    shadowColor: Colors.transparent,
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
                   ),
+                  icon: const Icon(Icons.add_rounded, size: 17),
+                  label: const Text('Aspirasi Baru', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5)),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 14),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Row(
+            children: [
+              _ChipFilter(label: 'Semua (${_list.length})', aktif: _filter == 'semua', onTekan: () => setState(() => _filter = 'semua')),
+              const SizedBox(width: 8),
+              _ChipFilter(label: 'Diproses ($_nBerlangsung)', aktif: _filter == 'berlangsung', onTekan: () => setState(() => _filter = 'berlangsung')),
+              const SizedBox(width: 8),
+              _ChipFilter(label: 'Selesai ($_nSelesai)', aktif: _filter == 'selesai', onTekan: () => setState(() => _filter = 'selesai')),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        Expanded(
+          child: RefreshIndicator(
+            onRefresh: _muat,
+            child: _memuat
+                ? const Center(child: CircularProgressIndicator())
+                : tampil.isEmpty
+                    ? ListView(
+                        children: const [
+                          SizedBox(height: 100),
+                          Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 32),
+                            child: Text(
+                              'Belum ada aspirasi di kategori ini. Tekan "Aspirasi Baru" untuk menyampaikan saran, keluhan, atau laporan ke Pak RT.',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(color: kAbu),
+                            ),
+                          ),
+                        ],
+                      )
+                    : ListView.builder(
+                        padding: const EdgeInsets.fromLTRB(16, 2, 16, 24),
+                        itemCount: tampil.length,
+                        itemBuilder: (_, i) => Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: _KartuAspirasi(a: tampil[i]),
+                        ),
+                      ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ChipFilter extends StatelessWidget {
+  final String label;
+  final bool aktif;
+  final VoidCallback onTekan;
+  const _ChipFilter({required this.label, required this.aktif, required this.onTekan});
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: aktif ? kBiru : Colors.white,
+      borderRadius: BorderRadius.circular(999),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(999),
+        onTap: onTekan,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(color: aktif ? kBiru : kGaris),
+          ),
+          child: Text(
+            label,
+            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: aktif ? Colors.white : kAbu),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _KartuAspirasi extends StatelessWidget {
+  final Aspirasi a;
+  const _KartuAspirasi({required this.a});
+
+  @override
+  Widget build(BuildContext context) {
+    final kunci = Aspirasi.labelStatus.keys.toList();
+    final tahap = kunci.indexOf(a.status) + 1;
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(18),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => AspirasiDetailScreen(id: a.id)),
+        ),
+        child: Container(
+          padding: const EdgeInsets.all(15),
+          decoration: kartuPutih(radius: 18),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  PilKategori(teks: a.kategori, warna: warnaKategoriAspirasi(a.kategori)),
+                  const Spacer(),
+                  PilStatus(status: a.status, label: a.label),
+                ],
+              ),
+              const SizedBox(height: 9),
+              Text(a.judul, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: kTinta)),
+              const SizedBox(height: 3),
+              Text(a.isi, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFF475569), fontSize: 13, height: 1.35)),
+              const SizedBox(height: 12),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(99),
+                child: LinearProgressIndicator(
+                  value: tahap / kunci.length,
+                  minHeight: 5,
+                  backgroundColor: kGaris,
+                  color: PilStatus.warna(a.status),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  const Icon(Icons.schedule_rounded, size: 14, color: kAbu),
+                  const SizedBox(width: 4),
+                  Text(DateFormat('d MMM y', 'id_ID').format(a.dibuat), style: const TextStyle(color: kAbu, fontSize: 12)),
+                  const Spacer(),
+                  Text('Tahap $tahap dari ${kunci.length}', style: const TextStyle(color: kAbu, fontSize: 12, fontWeight: FontWeight.w600)),
+                  const Icon(Icons.chevron_right_rounded, color: Color(0xFFCBD5E1), size: 18),
+                ],
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

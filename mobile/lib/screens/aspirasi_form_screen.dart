@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/api_service.dart';
+import '../tema.dart';
 
 class AspirasiFormScreen extends StatefulWidget {
   const AspirasiFormScreen({super.key});
@@ -29,20 +30,46 @@ class _AspirasiFormScreenState extends State<AspirasiFormScreen> {
     }
   }
 
+  Widget _label(String teks) => Padding(
+        padding: const EdgeInsets.only(bottom: 7),
+        child: Text(teks, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5, color: kTinta)),
+      );
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Kirim Aspirasi'), backgroundColor: const Color(0xFF1D4ED8), foregroundColor: Colors.white),
+      appBar: AppBar(
+        title: const Text('Buat Aspirasi Baru', style: TextStyle(fontWeight: FontWeight.w700)),
+        backgroundColor: kBiru,
+        foregroundColor: Colors.white,
+      ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.fromLTRB(18, 18, 18, 28),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text('Isi aspirasi hanya dapat dilihat oleh Pak RT.', style: TextStyle(color: Colors.black54, fontSize: 13)),
-            const SizedBox(height: 16),
+            Container(
+              padding: const EdgeInsets.all(13),
+              decoration: BoxDecoration(color: const Color(0xFFEFF6FF), borderRadius: BorderRadius.circular(14)),
+              child: const Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(Icons.lock_rounded, size: 17, color: kBiru),
+                  SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'Isi aspirasi hanya dapat dilihat oleh Pak RT. Sekretaris RT dan warga lain tidak bisa mengaksesnya.',
+                      style: TextStyle(fontSize: 12.5, color: kBiruGelap, height: 1.4),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 20),
+            _label('Kategori Aspirasi'),
             DropdownButtonFormField<String>(
               value: _kategori,
-              decoration: const InputDecoration(labelText: 'Kategori', border: OutlineInputBorder()),
+              decoration: const InputDecoration(prefixIcon: Icon(Icons.category_rounded, size: 20)),
               items: const [
                 DropdownMenuItem(value: 'saran', child: Text('Saran')),
                 DropdownMenuItem(value: 'keluhan', child: Text('Keluhan')),
@@ -51,18 +78,55 @@ class _AspirasiFormScreenState extends State<AspirasiFormScreen> {
               onChanged: (v) => setState(() => _kategori = v ?? 'saran'),
             ),
             const SizedBox(height: 16),
-            TextField(controller: _judul, decoration: const InputDecoration(labelText: 'Judul aspirasi', border: OutlineInputBorder())),
-            const SizedBox(height: 16),
-            TextField(controller: _isi, maxLines: 6, decoration: const InputDecoration(labelText: 'Isi aspirasi', border: OutlineInputBorder(), alignLabelWithHint: true)),
-            if (_galat != null)
-              Padding(padding: const EdgeInsets.only(top: 12), child: Text(_galat!, style: const TextStyle(color: Colors.red))),
-            const SizedBox(height: 24),
-            FilledButton(
-              onPressed: _memuat ? null : _kirim,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                child: _memuat ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Text('Kirim ke Pak RT'),
+            _label('Judul Aspirasi'),
+            TextField(
+              controller: _judul,
+              decoration: const InputDecoration(
+                hintText: 'Contoh: Perbaikan Lampu Jalan Gang 3',
+                prefixIcon: Icon(Icons.title_rounded, size: 20),
               ),
+            ),
+            const SizedBox(height: 16),
+            _label('Detail / Isi Aspirasi'),
+            TextField(
+              controller: _isi,
+              maxLines: 6,
+              decoration: const InputDecoration(
+                hintText: 'Jelaskan secara singkat detail masalah atau usulan anda...',
+                alignLabelWithHint: true,
+              ),
+            ),
+            if (_galat != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 14),
+                child: Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(color: const Color(0xFFFEF2F2), borderRadius: BorderRadius.circular(12)),
+                  child: Text(_galat!, style: const TextStyle(color: Color(0xFFB91C1C), fontSize: 13)),
+                ),
+              ),
+            const SizedBox(height: 26),
+            Row(
+              children: [
+                OutlinedButton(
+                  onPressed: _memuat ? null : () => Navigator.of(context).pop(false),
+                  style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    side: const BorderSide(color: kGaris),
+                  ),
+                  child: const Text('Batal', style: TextStyle(fontWeight: FontWeight.w700, color: kAbu)),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: TombolGradien(
+                    label: 'Kirim Aspirasi',
+                    ikon: Icons.send_rounded,
+                    memuat: _memuat,
+                    onTekan: _memuat ? null : _kirim,
+                  ),
+                ),
+              ],
             ),
           ],
         ),

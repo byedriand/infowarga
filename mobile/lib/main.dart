@@ -4,6 +4,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'services/api_service.dart';
 import 'screens/login_screen.dart';
 import 'screens/main_shell.dart';
+import 'tema.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -18,14 +19,51 @@ class InfoWargaApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dasar = ThemeData(
-      colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF1D4ED8)),
+      colorScheme: ColorScheme.fromSeed(seedColor: kBiru),
       useMaterial3: true,
+      scaffoldBackgroundColor: kLatar,
     );
     return MaterialApp(
       title: 'Info Warga',
       debugShowCheckedModeBanner: false,
       theme: dasar.copyWith(
         textTheme: GoogleFonts.plusJakartaSansTextTheme(dasar.textTheme),
+        inputDecorationTheme: InputDecorationTheme(
+          filled: true,
+          fillColor: Colors.white,
+          hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 14),
+          labelStyle: const TextStyle(color: kAbu, fontSize: 14),
+          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: const BorderSide(color: kGaris),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: const BorderSide(color: kGaris),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: const BorderSide(color: kBiru, width: 1.6),
+          ),
+        ),
+        navigationBarTheme: NavigationBarThemeData(
+          backgroundColor: Colors.white,
+          indicatorColor: const Color(0xFFDBEAFE),
+          height: 68,
+          labelTextStyle: WidgetStateProperty.resolveWith((states) {
+            final aktif = states.contains(WidgetState.selected);
+            return TextStyle(
+              fontSize: 11,
+              fontWeight: aktif ? FontWeight.w800 : FontWeight.w500,
+              color: aktif ? kBiru : kAbu,
+            );
+          }),
+          iconTheme: WidgetStateProperty.resolveWith((states) {
+            final aktif = states.contains(WidgetState.selected);
+            return IconThemeData(color: aktif ? kBiru : kAbu, size: 24);
+          }),
+        ),
       ),
       home: api.sudahLogin ? const MainShell() : const LoginScreen(),
     );
