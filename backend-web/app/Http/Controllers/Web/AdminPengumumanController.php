@@ -1,0 +1,56 @@
+<?php
+namespace App\Http\Controllers\Web;
+
+use App\Http\Controllers\Controller;
+use App\Models\Notifikasi;
+use App\Models\Pengumuman;
+use App\Support\Aktivitas;
+use Illuminate\Http\Request;
+
+class AdminPengumumanController extends Controller
+{
+    public function index(Request $request)
+    {
+        $list = Pengumuman::with('penerbit:id,nama,peran')
+            ->where('id_rt', $request->user()->id_rt)
+            ->orderByDesc('tanggal_terbit')->paginate(10);
+        return view('admin.pengumuman.index', compact('list'));
+    }
+
+    public function create() { return view('admin.pengumuman.form', ['item' => null]); }
+
+    public function store(Request $request)
+    {
+        $data = $request->validate(['judul' => 'required|string|max:150', 'isi' => 'required|string']);
+        $item = Pengumuman::create([
+            'id_rt' => $request->user()->id_rt, 'id_penerbit' => $request->user()->id,
+            'judul' => $data['judul'], 'isi' => $data['isi'], 'tanggal_terbit' => now(),
+        ]);
+        Notifikasi::siarkan($item->id_rt, 'pengumuman', 'Pengumuman baru', $item->judul, 'pengumuman', $item->id);
+        Aktivitas::catat('Menerbitkan pengumuman', $item->judul);
+        return redirect()->route('admin.pengumuman.index')->with('sukses', 'Pengumuman diterbitkan dan notifikasi terkirim ke warga.');
+    }
+
+    public function edit(Request $request, Pengumuman $pengumuman)
+    {
+        abort_if($pengumuman->id_rt !== $request->user()->id_rt, 404);
+        return view('admin.pengumuman.form', ['item' => $pengumuman]);
+    }
+
+    public function update(Request $request, Pengumuman $pengumuman)
+    {
+        abort_if($pengumuman->id_rt !== $request->user()->id_rt, 404);
+        $data = $request->validate(['judul' => 'required|string|max:150', 'isi' => 'required|string']);
+        $pengumuman->update($data);
+        Aktivitas::catat('Mengubah pengumuman', $pengumuman->judul);
+        return redirect()->route('admin.pengumuman.index')->with('sukses', 'Pengumuman diperbarui.');
+    }
+
+    public function destroy(Request $request, Pengumuman $pengumuman)
+    {
+        abort_if($pengumuman->id_rt !== $request->user()->id_rt, 404);
+        Aktivitas::catat('Menghapus pengumuman', $pengumuman->judul);
+        $pengumuman->delete();
+        return redirect()->route('admin.pengumuman.index')->with('sukses', 'Pengumuman dihapus.');
+    }
+}

@@ -1,0 +1,87 @@
+class Rt {
+  final int id;
+  final String nomorRt, nomorRw, namaWilayah;
+  Rt({required this.id, required this.nomorRt, required this.nomorRw, required this.namaWilayah});
+  factory Rt.fromJson(Map<String, dynamic> j) => Rt(
+        id: j['id'], nomorRt: j['nomor_rt'], nomorRw: j['nomor_rw'], namaWilayah: j['nama_wilayah']);
+  String get label => 'RT $nomorRt / RW $nomorRw — $namaWilayah';
+}
+
+class Pengguna {
+  final int id;
+  final String nama, email, peran;
+  final String? nomorRumah, nomorHp;
+  final Rt? rt;
+  Pengguna({required this.id, required this.nama, required this.email, required this.peran, this.nomorRumah, this.nomorHp, this.rt});
+  factory Pengguna.fromJson(Map<String, dynamic> j) => Pengguna(
+        id: j['id'], nama: j['nama'], email: j['email'], peran: j['peran'],
+        nomorRumah: j['nomor_rumah'], nomorHp: j['nomor_hp'],
+        rt: j['rt'] != null ? Rt.fromJson(j['rt']) : null);
+}
+
+class Pengumuman {
+  final int id;
+  final String judul, isi;
+  final DateTime tanggalTerbit;
+  final String penerbit;
+  Pengumuman({required this.id, required this.judul, required this.isi, required this.tanggalTerbit, required this.penerbit});
+  factory Pengumuman.fromJson(Map<String, dynamic> j) => Pengumuman(
+        id: j['id'], judul: j['judul'], isi: j['isi'],
+        tanggalTerbit: DateTime.parse(j['tanggal_terbit']),
+        penerbit: (j['penerbit']?['nama'] ?? 'Pengurus RT') as String);
+}
+
+class Berita {
+  final int id;
+  final String kategori, judul, deskripsi;
+  final DateTime tanggalLaporan;
+  Berita({required this.id, required this.kategori, required this.judul, required this.deskripsi, required this.tanggalLaporan});
+  factory Berita.fromJson(Map<String, dynamic> j) => Berita(
+        id: j['id'], kategori: j['kategori'], judul: j['judul'], deskripsi: j['deskripsi'],
+        tanggalLaporan: DateTime.parse(j['tanggal_laporan']));
+}
+
+class RiwayatStatus {
+  final String status;
+  final String? catatan;
+  final DateTime waktu;
+  RiwayatStatus({required this.status, this.catatan, required this.waktu});
+  factory RiwayatStatus.fromJson(Map<String, dynamic> j) => RiwayatStatus(
+        status: j['status'], catatan: j['catatan'], waktu: DateTime.parse(j['created_at']));
+}
+
+class Aspirasi {
+  final int id;
+  final String kategori, judul, isi, status;
+  final DateTime dibuat;
+  final List<RiwayatStatus> riwayat;
+  Aspirasi({required this.id, required this.kategori, required this.judul, required this.isi, required this.status, required this.dibuat, this.riwayat = const []});
+  factory Aspirasi.fromJson(Map<String, dynamic> j) => Aspirasi(
+        id: j['id'], kategori: j['kategori'], judul: j['judul'], isi: j['isi'], status: j['status'],
+        dibuat: DateTime.parse(j['created_at']),
+        riwayat: ((j['riwayat_status'] as List?) ?? []).map((e) => RiwayatStatus.fromJson(e)).toList());
+  static const Map<String, String> labelStatus = {
+    'menunggu': 'Menunggu',
+    'divalidasi': 'Divalidasi',
+    'diterima': 'Diterima',
+    'dapat_ditangani_rt': 'Dapat Ditangani RT',
+    'sedang_ditindaklanjuti': 'Sedang Ditindaklanjuti',
+    'selesai': 'Selesai',
+  };
+  String get label => labelStatus[status] ?? status;
+}
+
+class NotifikasiItem {
+  final int idPenerima;
+  final String judul, pesan, jenis;
+  final bool sudahDibaca;
+  final DateTime waktu;
+  NotifikasiItem({required this.idPenerima, required this.judul, required this.pesan, required this.jenis, required this.sudahDibaca, required this.waktu});
+  factory NotifikasiItem.fromJson(Map<String, dynamic> j) {
+    final n = j['notifikasi'] as Map<String, dynamic>;
+    return NotifikasiItem(
+      idPenerima: j['id'], judul: n['judul'], pesan: n['pesan'], jenis: n['jenis'],
+      sudahDibaca: j['sudah_dibaca'] == true || j['sudah_dibaca'] == 1,
+      waktu: DateTime.parse(j['created_at']));
+  }
+}

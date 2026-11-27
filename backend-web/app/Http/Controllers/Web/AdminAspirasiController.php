@@ -1,0 +1,58 @@
+<?php
+namespace App\Http\Controllers\Web;
+
+use App\Http\Controllers\Controller;
+use App\Models\Aspirasi;
+use App\Models\Notifikasi;
+use App\Models\PenerimaNotifikasi;
+use App\Models\RiwayatStatusAspirasi;
+use App\Support\Aktivitas;
+use Illuminate\Http\Request;
+
+class AdminAspirasiController extends Controller
+{
+    // Daftar aspirasi. Untuk Sekretaris, isi aspirasi TIDAK dikirim ke tampilan
+    // (judul tampil, isi dikunci) sesuai ketentuan proposal.
+    public function index(Request $request)
+    {
+        $list = Aspirasi::with('pengirim:id,nama')
+            ->where('id_rt', $request->user()->id_rt)
+            ->orderByDesc('created_at')->paginate(10);
+        $bisaLihatIsi = $request->user()->isPakRt();
+        return view('admin.aspirasi.index', compact('list', 'bisaLihatIsi'));
+    }
+
+    // Detail aspirasi hanya untuk Pak RT.
+    public function show(Request $request, Aspirasi $aspirasi)
+    {
+        abort_if($aspirasi->id_rt !== $request->user()->id_rt, 404);
+        abort_if(!$request->user()->isPakRt(), 403, 'Isi aspirasi hanya dapat dilihat Pak RT.');
+        $aspirasi->load(['pengirim', 'riwayatStatus.pengubah:id,nama,peran']);
+        return view('admin.aspirasi.show', compact('aspirasi'));
+    }
+
+    // Perubahan status hanya oleh Pak RT, mengikuti alur status proposal.
+    public function ubahStatus(Request $request, Aspirasi $aspirasi)
+    {
+        abort_if($aspirasi->id_rt !== $request->user()->id_rt, 404);
+        abort_if(!$request->user()->isPakRt(), 403, 'Hanya Pak RT yang dapat mengubah status aspirasi.');
+        $data = $request->validate([
+            'status' => 'required|in:' . implode(',', array_keys(Aspirasi::STATUS_ALUR)),
+            'catatan' => 'nullable|string|max:500',
+        ]);
+        $aspirasi->update(['status' => $data['status']]);
+        RiwayatStatusAspirasi::create([
+            'id_aspirasi' => $aspirasi->id, 'status' => $data['status'],
+            'catatan' => $data['catatan'] ?? null, 'diubah_oleh' => $request->user()->id,
+        ]);
+        $notif = Notifikasi::create([
+            'id_rt' => $aspirasi->id_rt, 'jenis' => 'status_aspirasi',
+            'judul' => 'Status aspirasi berubah',
+            'pesan' => 'Aspirasi "' . $aspirasi->judul . '" kini berstatus ' . $aspirasi->labelStatus() . '.',
+            'referensi_tipe' => 'aspirasi', 'referensi_id' => $aspirasi->id,
+        ]);
+        PenerimaNotifikasi::create(['id_notifikasi' => $notif->id, 'id_pengguna' => $aspirasi->id_pengirim]);
+        Aktivitas::catat('Mengubah status aspirasi', $aspirasi->judul . ' -> ' . $aspirasi->labelStatus());
+        return back()->with('sukses', 'Status aspirasi diperbarui.');
+    }
+}

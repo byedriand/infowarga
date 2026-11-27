@@ -1,0 +1,31 @@
+<?php
+namespace App\Models;
+
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
+
+class User extends Authenticatable
+{
+    use HasApiTokens, Notifiable;
+
+    protected $table = 'pengguna';
+
+    protected $fillable = [
+        'id_rt', 'nama', 'email', 'password', 'peran',
+        'nomor_rumah', 'nomor_hp', 'terverifikasi',
+    ];
+
+    protected $hidden = ['password', 'remember_token'];
+
+    protected function casts(): array
+    {
+        return ['password' => 'hashed', 'terverifikasi' => 'boolean'];
+    }
+
+    public function rt() { return $this->belongsTo(Rt::class, 'id_rt'); }
+    public function aspirasiKirim() { return $this->hasMany(Aspirasi::class, 'id_pengirim'); }
+    public function isPakRt(): bool { return $this->peran === 'pak_rt'; }
+    public function isSekretaris(): bool { return $this->peran === 'sekretaris'; }
+    public function isPengurus(): bool { return in_array($this->peran, ['pak_rt', 'sekretaris']); }
+}

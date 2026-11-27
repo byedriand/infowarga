@@ -1,0 +1,128 @@
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
+import '../config.dart';
+import '../models/models.dart';
+
+class ApiException implements Exception {
+  final String pesan;
+  ApiException(this.pesan);
+  @override
+  String toString() => pesan;
+}
+
+class ApiService {
+  String? _token;
+
+  Future<void> muatToken() async {
+    final prefs = await SharedPreferences.getInstance();
+    _token = prefs.getString('token');
+  }
+
+  bool get sudahLogin => _token != null;
+
+  Future<void> _simpanToken(String token) async {
+    _token = token;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('token', token);
+  }
+
+  Future<void> hapusToken() async {
+    _token = null;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove('token');
+  }
+
+  Map<String, String> get _headers => {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        if (_token != null) 'Authorization': 'Bearer $_token',
+      };
+
+  dynamic _decode(http.Response res) {
+    final body = res.body.isEmpty ? null : jsonDecode(res.body);
+    if (res.statusCode >= 200 && res.statusCode < 300) return body;
+    String pesan = 'Terjadi kesalahan (${res.statusCode}).';
+    if (body is Map && body['errors'] is Map) {
+      final errs = body['errors'] as Map;
+      if (errs.isNotEmpty) pesan = (errs.values.first as List).first.toString();
+    } else if (body is Map && body['message'] != null) {
+      pesan = body['message'].toString();
+    }
+    throw ApiException(pesan);
+  }
+
+  Future<dynamic> _get(String path) async =>
+      _decode(await http.get(Uri.parse('$kBaseUrl$path'), headers: _headers));
+
+  Future<dynamic> _post(String path, Map<String, dynamic> data) async => _decode(
+      await http.post(Uri.parse('$kBaseUrl$path'), headers: _headers, body: jsonEncode(data)));
+
+  Future<List<Rt>> daftarRt() async {
+    final data = await _get('/rt') as List;
+    return data.map((e) => Rt.fromJson(e)).toList();
+  }
+
+  Future<Pengguna> login(String email, String password) async {
+    final data = await _post('/login', {'email': email, 'password': password}) as Map<String, dynamic>;
+    await _simpanToken(data['token'] as String);
+    return Pengguna.fromJson(data['pengguna']);
+  }
+
+  Future<Pengguna> register({
+    required int idRt, required String nama, required String email, required String password,
+    String? nomorRumah, String? nomorHp,
+  }) async {
+    final data = await _post('/register', {
+      'id_rt': idRt, 'nama': nama, 'email': email, 'password': password,
+      'nomor_rumah': nomorRumah, 'nomor_hp': nomorHp,
+    }) as Map<String, dynamic>;
+    await _simpanToken(data['token'] as String);
+    return Pengguna.fromJson(data['pengguna']);
+  }
+
+  Future<Pengguna> profil() async => Pengguna.fromJson(await _get('/profil'));
+
+  Future<void> logout() async {
+    try { await _post('/logout', {}); } catch (_) {}
+    await hapusToken();
+  }
+
+  Future<List<Pengumuman>> pengumuman() async {
+    final data = await _get('/pengumuman') as List;
+    return data.map((e) => Pengumuman.fromJson(e)).toList();
+  }
+
+  Future<List<Berita>> berita() async {
+    final data = await _get('/berita') as List;
+    return data.map((e) => Berita.fromJson(e)).toList();
+  }
+
+  Future<List<Aspirasi>> aspirasiSaya() async {
+    final data = await _get('/aspirasi') as List;
+    return data.map((e) => Aspirasi.fromJson(e)).toList();
+  }
+
+  Future<Aspirasi> detailAspirasi(int id) async =>
+      Aspirasi.fromJson(await _get('/aspirasi/$id'));
+
+  Future<void> kirimAspirasi(String kategori, String judul, String isi) async {
+    await _post('/aspirasi', {'kategori': kategori, 'judul': judul, 'isi': isi});
+  }
+
+  Future<List<NotifikasiItem>> notifikasi() async {
+    final data = await _get('/notifikasi') as List;
+    return data.map((e) => NotifikasiItem.fromJson(e)).toList();
+  }
+
+  Future<int> notifikasiBelumDibaca() async {
+    final data = await _get('/notifikasi/belum-dibaca') as Map<String, dynamic>;
+    return data['belum_dibaca'] as int;
+  }
+
+  Future<void> bacaNotifikasi(int idPenerima) async {
+    await _post('/notifikasi/$idPenerima/baca', {});
+  }
+}
+
+final api = ApiService();
