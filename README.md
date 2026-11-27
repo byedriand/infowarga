@@ -1,5 +1,14 @@
 # Info Warga — Aplikasi Mobile Warga + Dashboard Web Pengurus
 
+![Laravel](https://img.shields.io/badge/Laravel-12.x-FF2D20?logo=laravel&logoColor=white)
+![PHP](https://img.shields.io/badge/PHP-8.2%2B-777BB4?logo=php&logoColor=white)
+![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter&logoColor=white)
+![Dart](https://img.shields.io/badge/Dart-3.x-0175C2?logo=dart&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.x-06B6D4?logo=tailwindcss&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
+![License](https://img.shields.io/badge/License-Academic%20%2F%20MIT-green)
+
 Dibangun mengikuti ketentuan Proposal UTS Startup Digital Info Warga (Kelompok 1): aplikasi informasi & komunikasi lingkungan RT/RW dengan pemisahan platform yang tegas — **warga memakai aplikasi mobile, pengurus memakai dashboard web**.
 
 | Bagian | Teknologi (sesuai proposal) | Isi |
