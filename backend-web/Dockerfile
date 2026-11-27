@@ -1,1 +1,17 @@
-IyBJbmZvIFdhcmdhIOKAlCBpbWFnZSBhcGxpa2FzaSBMYXJhdmVsICh1bnR1ayBkZXBsb3ltZW50IFZQUyBzZXN1YWkgcHJvcG9zYWwpCkZST00gcGhwOjguMy1jbGkKClJVTiBhcHQtZ2V0IHVwZGF0ZSAmJiBhcHQtZ2V0IGluc3RhbGwgLXkgLS1uby1pbnN0YWxsLXJlY29tbWVuZHMgXAogICAgICAgIGxpYnBxLWRldiBsaWJ6aXAtZGV2IHVuemlwIGdpdCBcCiAgICAmJiBkb2NrZXItcGhwLWV4dC1pbnN0YWxsIHBkbyBwZG9fcGdzcWwgcGdzcWwgemlwIGJjbWF0aCBcCiAgICAmJiBhcHQtZ2V0IGNsZWFuICYmIHJtIC1yZiAvdmFyL2xpYi9hcHQvbGlzdHMvKgoKQ09QWSAtLWZyb209Y29tcG9zZXI6MiAvdXNyL2Jpbi9jb21wb3NlciAvdXNyL2Jpbi9jb21wb3NlcgoKV09SS0RJUiAvdmFyL3d3dy9odG1sCkNPUFkgLiAuClJVTiBjb21wb3NlciBpbnN0YWxsIC0tbm8tZGV2IC0tb3B0aW1pemUtYXV0b2xvYWRlciBcCiAgICAmJiBjaG93biAtUiB3d3ctZGF0YTp3d3ctZGF0YSBzdG9yYWdlIGJvb3RzdHJhcC9jYWNoZQoKRVhQT1NFIDgwMDAKQ01EIFsic2giLCAiLWMiLCAicGhwIGFydGlzYW4gbWlncmF0ZSAtLWZvcmNlICYmIHBocCBhcnRpc2FuIHNlcnZlIC0taG9zdD0wLjAuMC4wIC0tcG9ydD04MDAwIl0K
+# Info Warga — image aplikasi Laravel (untuk deployment VPS sesuai proposal)
+FROM php:8.3-cli
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        libpq-dev libzip-dev unzip git \
+    && docker-php-ext-install pdo pdo_pgsql pgsql zip bcmath \
+    && apt-get clean && rm -rf /var/lib/apt/lists/*
+
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
+WORKDIR /var/www/html
+COPY . .
+RUN composer install --no-dev --optimize-autoloader \
+    && chown -R www-data:www-data storage bootstrap/cache
+
+EXPOSE 8000
+CMD ["sh", "-c", "php artisan migrate --force && php artisan serve --host=0.0.0.0 --port=8000"]

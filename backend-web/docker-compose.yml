@@ -1,1 +1,29 @@
-IyBJbmZvIFdhcmdhIOKAlCBkZXBsb3ltZW50IERvY2tlciAocHJvcG9zYWw6IGFwbGlrYXNpIGRpamFsYW5rYW4gZGkgVlBTIGRlbmdhbiBEb2NrZXIpCiMgQ2FyYSBwYWthaSAoZGkgZm9sZGVyIHByb3llayBMYXJhdmVsIHlhbmcgc3VkYWggZGl0aW1wYSBvdmVybGF5IGJhY2tlbmQtd2ViKToKIyAgIGRvY2tlciBjb21wb3NlIHVwIC1kIC0tYnVpbGQKIyAgIGRvY2tlciBjb21wb3NlIGV4ZWMgYXBwIHBocCBhcnRpc2FuIGRiOnNlZWQgICAoc2VrYWxpIHNhamEsIHVudHVrIGRhdGEgZGVtbykKIyBBcGxpa2FzaSB0ZXJiaXQgZGkgaHR0cDovL2xvY2FsaG9zdDo4MDAwIOKAlCBsb2dpbiBwZW5ndXJ1cyBkaSAvcGVuZ3VydXMvbWFzdWsKc2VydmljZXM6CiAgYXBwOgogICAgYnVpbGQ6IC4KICAgIHBvcnRzOgogICAgICAtICI4MDAwOjgwMDAiCiAgICBlbnZpcm9ubWVudDoKICAgICAgREJfQ09OTkVDVElPTjogcGdzcWwKICAgICAgREJfSE9TVDogZGIKICAgICAgREJfUE9SVDogNTQzMgogICAgICBEQl9EQVRBQkFTRTogaW5mb3dhcmdhCiAgICAgIERCX1VTRVJOQU1FOiBpbmZvd2FyZ2EKICAgICAgREJfUEFTU1dPUkQ6IGluZm93YXJnYQogICAgZGVwZW5kc19vbjoKICAgICAgLSBkYgogIGRiOgogICAgaW1hZ2U6IHBvc3RncmVzOjE2LWFscGluZQogICAgZW52aXJvbm1lbnQ6CiAgICAgIFBPU1RHUkVTX0RCOiBpbmZvd2FyZ2EKICAgICAgUE9TVEdSRVNfVVNFUjogaW5mb3dhcmdhCiAgICAgIFBPU1RHUkVTX1BBU1NXT1JEOiBpbmZvd2FyZ2EKICAgIHZvbHVtZXM6CiAgICAgIC0gcGdkYXRhOi92YXIvbGliL3Bvc3RncmVzcWwvZGF0YQp2b2x1bWVzOgogIHBnZGF0YToK
+# Info Warga — deployment Docker (proposal: aplikasi dijalankan di VPS dengan Docker)
+# Cara pakai (di folder proyek Laravel yang sudah ditimpa overlay backend-web):
+#   docker compose up -d --build
+#   docker compose exec app php artisan db:seed   (sekali saja, untuk data demo)
+# Aplikasi terbit di http://localhost:8000 — login pengurus di /pengurus/masuk
+services:
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      DB_CONNECTION: pgsql
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_DATABASE: infowarga
+      DB_USERNAME: infowarga
+      DB_PASSWORD: infowarga
+    depends_on:
+      - db
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: infowarga
+      POSTGRES_USER: infowarga
+      POSTGRES_PASSWORD: infowarga
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+volumes:
+  pgdata:
