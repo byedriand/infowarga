@@ -4,170 +4,223 @@ import 'login_screen.dart';
 import 'register_screen.dart';
 
 /// Halaman sambutan (landing khusus mobile): pintu masuk aplikasi warga.
-/// Dari sini warga memilih Masuk atau Daftar; pengurus tetap lewat web.
-class WelcomeScreen extends StatelessWidget {
+/// Latar gradiennya bergerak perlahan, logo & kartu contoh melayang —
+/// dari sini warga memilih Masuk atau Daftar; pengurus tetap lewat web.
+class WelcomeScreen extends StatefulWidget {
   const WelcomeScreen({super.key});
+
+  @override
+  State<WelcomeScreen> createState() => _WelcomeScreenState();
+}
+
+class _WelcomeScreenState extends State<WelcomeScreen> with SingleTickerProviderStateMixin {
+  late final AnimationController _latar;
+
+  @override
+  void initState() {
+    super.initState();
+    _latar = AnimationController(vsync: this, duration: const Duration(seconds: 8))..repeat(reverse: true);
+  }
+
+  @override
+  void dispose() {
+    _latar.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(gradient: gradBiru),
-        child: Stack(
-          children: [
-            const Positioned(top: -70, right: -50, child: _Lingkaran(ukuran: 210, alfa: 0.10)),
-            const Positioned(top: 200, left: -80, child: _Lingkaran(ukuran: 170, alfa: 0.07)),
-            const Positioned(bottom: -60, right: -30, child: _Lingkaran(ukuran: 190, alfa: 0.08)),
-            SafeArea(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(24, 16, 24, 28),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _Muncul(
-                      urutan: 0,
-                      child: Row(
-                        children: [
-                          const LogoBadge(ukuran: 52, diAtasGelap: true),
-                          const SizedBox(width: 12),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Text('Info Warga', style: TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w800)),
-                              Text('RT 005 / RW 012', style: TextStyle(color: Colors.white.withValues(alpha: 0.75), fontSize: 12, fontWeight: FontWeight.w600)),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 26),
-                    _Muncul(
-                      urutan: 1,
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(999),
-                            border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Container(width: 7, height: 7, decoration: const BoxDecoration(color: Color(0xFF34D399), shape: BoxShape.circle)),
-                              const SizedBox(width: 7),
-                              const Text('Aplikasi resmi lingkungan RT 005 / RW 012', style: TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w600)),
-                            ],
-                          ),
+      backgroundColor: kBiruGelap,
+      body: Stack(
+        children: [
+          // Latar gradien bergerak + lingkaran cahaya yang bergeser perlahan
+          AnimatedBuilder(
+            animation: _latar,
+            builder: (context, _) {
+              final t = Curves.easeInOut.transform(_latar.value);
+              return Stack(
+                children: [
+                  Positioned.fill(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: const [Color(0xFF1E40AF), Color(0xFF2563EB), Color(0xFF38BDF8)],
+                          begin: Alignment(-1 + 0.35 * t, -1),
+                          end: Alignment(1, 1 - 0.35 * t),
                         ),
                       ),
                     ),
-                    const SizedBox(height: 16),
-                    _Muncul(
-                      urutan: 2,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text(
-                            'Inspirasi, Aspirasi,\nHarmoni.',
-                            style: TextStyle(color: Colors.white, fontSize: 31, fontWeight: FontWeight.w800, height: 1.18),
-                          ),
-                          const SizedBox(height: 10),
-                          Text(
-                            'Satu aplikasi untuk informasi resmi lingkungan RT: pengumuman tidak lagi tertimbun chat, berita penting sampai ke semua warga, dan aspirasi bisa dipantau statusnya sampai selesai.',
-                            style: TextStyle(color: Colors.white.withValues(alpha: 0.78), fontSize: 13.5, height: 1.55),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 22),
-                    _Muncul(urutan: 3, child: const _KartuAspirasiContoh()),
-                    const SizedBox(height: 14),
-                    _Muncul(
-                      urutan: 4,
-                      child: const Column(
-                        children: [
-                          _Fitur(
-                            ikon: Icons.campaign_rounded,
-                            judul: 'Pengumuman Terpusat',
-                            deskripsi: 'Info resmi RT rapi di satu tempat, tidak tertimbun chat grup.',
-                          ),
-                          SizedBox(height: 10),
-                          _Fitur(
-                            ikon: Icons.notifications_active_rounded,
-                            judul: 'Berita Penting + Notifikasi',
-                            deskripsi: 'Duka, keamanan, darurat, fasilitas — langsung sampai ke HP warga.',
-                          ),
-                          SizedBox(height: 10),
-                          _Fitur(
-                            ikon: Icons.fact_check_rounded,
-                            judul: 'Aspirasi Terlacak',
-                            deskripsi: '6 tahap status yang jelas, dari Menunggu sampai Selesai.',
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 26),
-                    _Muncul(
-                      urutan: 5,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          FilledButton(
-                            onPressed: () => Navigator.of(context).push(
-                              MaterialPageRoute(builder: (_) => const LoginScreen())),
-                            style: FilledButton.styleFrom(
-                              backgroundColor: Colors.white,
-                              foregroundColor: kBiru,
-                              padding: const EdgeInsets.symmetric(vertical: 15),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                            ),
-                            child: const Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text('Masuk sebagai Warga', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
-                                SizedBox(width: 8),
-                                Icon(Icons.arrow_forward_rounded, size: 19),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 11),
-                          OutlinedButton(
-                            onPressed: () => Navigator.of(context).push(
-                              MaterialPageRoute(builder: (_) => const RegisterScreen())),
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: Colors.white,
-                              side: BorderSide(color: Colors.white.withValues(alpha: 0.55), width: 1.4),
-                              padding: const EdgeInsets.symmetric(vertical: 15),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                            ),
-                            child: const Text('Daftar Akun Baru', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
-                          ),
-                          const SizedBox(height: 16),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(Icons.admin_panel_settings_rounded, size: 14, color: Colors.white.withValues(alpha: 0.6)),
-                              const SizedBox(width: 5),
-                              Flexible(
-                                child: Text(
-                                  'Akun pengurus (Pak RT & Sekretaris) masuk lewat dashboard web.',
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 11.5),
-                                ),
-                              ),
+                  ),
+                  Positioned(top: -70 + 26 * t, right: -50 + 18 * t, child: const _Lingkaran(ukuran: 210, alfa: 0.10)),
+                  Positioned(top: 210 - 20 * t, left: -80 + 14 * t, child: const _Lingkaran(ukuran: 170, alfa: 0.07)),
+                  Positioned(bottom: -60 + 16 * t, right: -30 - 12 * t, child: const _Lingkaran(ukuran: 190, alfa: 0.08)),
+                ],
+              );
+            },
+          ),
+          SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(24, 16, 24, 28),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _Muncul(
+                    urutan: 0,
+                    child: Row(
+                      children: [
+                        Container(
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(17),
+                            boxShadow: [
+                              BoxShadow(color: const Color(0xFF7DD3FC).withValues(alpha: 0.45), blurRadius: 24, spreadRadius: 2),
                             ],
                           ),
-                        ],
+                          child: const Apung(jarak: 3, durasiMs: 3000, child: LogoBadge(ukuran: 54, diAtasGelap: true)),
+                        ),
+                        const SizedBox(width: 13),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text('Info Warga', style: TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w800)),
+                            Text('RT 005 / RW 012', style: TextStyle(color: Colors.white.withValues(alpha: 0.75), fontSize: 12, fontWeight: FontWeight.w600)),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 26),
+                  _Muncul(
+                    urutan: 1,
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(width: 7, height: 7, decoration: const BoxDecoration(color: Color(0xFF34D399), shape: BoxShape.circle)),
+                            const SizedBox(width: 7),
+                            const Text('Aplikasi resmi lingkungan RT 005 / RW 012', style: TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w600)),
+                          ],
+                        ),
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                  const SizedBox(height: 16),
+                  _Muncul(
+                    urutan: 2,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Inspirasi, Aspirasi,\nHarmoni.',
+                          style: TextStyle(color: Colors.white, fontSize: 31, fontWeight: FontWeight.w800, height: 1.18),
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          'Satu aplikasi untuk informasi resmi lingkungan RT: pengumuman tidak lagi tertimbun chat, berita penting sampai ke semua warga, dan aspirasi bisa dipantau statusnya sampai selesai.',
+                          style: TextStyle(color: Colors.white.withValues(alpha: 0.78), fontSize: 13.5, height: 1.55),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 22),
+                  _Muncul(
+                    urutan: 3,
+                    child: const Apung(jarak: 5, durasiMs: 3600, child: _KartuAspirasiContoh()),
+                  ),
+                  const SizedBox(height: 14),
+                  _Muncul(
+                    urutan: 4,
+                    child: const Column(
+                      children: [
+                        _Fitur(
+                          ikon: Icons.campaign_rounded,
+                          judul: 'Pengumuman Terpusat',
+                          deskripsi: 'Info resmi RT rapi di satu tempat, tidak tertimbun chat grup.',
+                        ),
+                        SizedBox(height: 10),
+                        _Fitur(
+                          ikon: Icons.notifications_active_rounded,
+                          judul: 'Berita Penting + Notifikasi',
+                          deskripsi: 'Duka, keamanan, darurat, fasilitas — langsung sampai ke HP warga.',
+                        ),
+                        SizedBox(height: 10),
+                        _Fitur(
+                          ikon: Icons.fact_check_rounded,
+                          judul: 'Aspirasi Terlacak',
+                          deskripsi: '6 tahap status yang jelas, dari Menunggu sampai Selesai.',
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 26),
+                  _Muncul(
+                    urutan: 5,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        FilledButton(
+                          onPressed: () => Navigator.of(context).push(
+                            MaterialPageRoute(builder: (_) => const LoginScreen())),
+                          style: FilledButton.styleFrom(
+                            backgroundColor: Colors.white,
+                            foregroundColor: kBiru,
+                            padding: const EdgeInsets.symmetric(vertical: 15),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                            elevation: 6,
+                            shadowColor: Colors.black.withValues(alpha: 0.3),
+                          ),
+                          child: const Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text('Masuk sebagai Warga', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+                              SizedBox(width: 8),
+                              Icon(Icons.arrow_forward_rounded, size: 19),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 11),
+                        OutlinedButton(
+                          onPressed: () => Navigator.of(context).push(
+                            MaterialPageRoute(builder: (_) => const RegisterScreen())),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: Colors.white,
+                            side: BorderSide(color: Colors.white.withValues(alpha: 0.55), width: 1.4),
+                            padding: const EdgeInsets.symmetric(vertical: 15),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                          ),
+                          child: const Text('Daftar Akun Baru', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                        ),
+                        const SizedBox(height: 16),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.admin_panel_settings_rounded, size: 14, color: Colors.white.withValues(alpha: 0.6)),
+                            const SizedBox(width: 5),
+                            Flexible(
+                              child: Text(
+                                'Akun pengurus (Pak RT & Sekretaris) masuk lewat dashboard web.',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 11.5),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -277,7 +330,14 @@ class _Fitur extends StatelessWidget {
           Container(
             width: 42,
             height: 42,
-            decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(13)),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [Colors.white.withValues(alpha: 0.28), Colors.white.withValues(alpha: 0.10)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.circular(13),
+            ),
             child: Icon(ikon, size: 21, color: Colors.white),
           ),
           const SizedBox(width: 12),

@@ -78,7 +78,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             style: IconButton.styleFrom(backgroundColor: Colors.white.withValues(alpha: 0.16)),
                           ),
                         const SizedBox(height: 10),
-                        const LogoBadge(ukuran: 58, diAtasGelap: true),
+                        const Apung(jarak: 3.5, durasiMs: 3000, child: LogoBadge(ukuran: 58, diAtasGelap: true)),
                         const SizedBox(height: 15),
                         const Text('Masuk sebagai Warga', style: TextStyle(color: Colors.white, fontSize: 25, fontWeight: FontWeight.w800)),
                         const SizedBox(height: 4),

@@ -33,7 +33,7 @@ BoxDecoration kartuPutih({double radius = 20}) => BoxDecoration(
       ],
     );
 
-/// Logo Info Warga: rumah + megafon dalam kotak gradien (atau putih di atas gradien).
+/// Logo resmi Info Warga (berkas aset), tampil sebagai ubin ikon aplikasi.
 class LogoBadge extends StatelessWidget {
   final double ukuran;
   final bool diAtasGelap;
@@ -41,33 +41,63 @@ class LogoBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final warnaIkon = diAtasGelap ? kBiru : Colors.white;
     return Container(
       width: ukuran,
       height: ukuran,
       decoration: BoxDecoration(
-        gradient: diAtasGelap ? null : gradBiru,
-        color: diAtasGelap ? Colors.white : null,
-        borderRadius: BorderRadius.circular(ukuran * 0.3),
+        borderRadius: BorderRadius.circular(ukuran * 0.28),
+        border: diAtasGelap ? Border.all(color: Colors.white.withValues(alpha: 0.35), width: 1) : null,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.12),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
+            color: Colors.black.withValues(alpha: 0.18),
+            blurRadius: 12,
+            offset: const Offset(0, 5),
           ),
         ],
       ),
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          Icon(Icons.house_rounded, size: ukuran * 0.58, color: warnaIkon),
-          Positioned(
-            right: ukuran * 0.1,
-            top: ukuran * 0.1,
-            child: Icon(Icons.campaign_rounded, size: ukuran * 0.3, color: diAtasGelap ? const Color(0xFFF59E0B) : const Color(0xFFFDE68A)),
-          ),
-        ],
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(ukuran * 0.28),
+        child: Image.asset('assets/logo.png', fit: BoxFit.cover),
       ),
+    );
+  }
+}
+
+/// Pembungkus animasi melayang halus (naik-turun) untuk elemen hero.
+class Apung extends StatefulWidget {
+  final Widget child;
+  final double jarak;
+  final int durasiMs;
+  const Apung({super.key, required this.child, this.jarak = 4, this.durasiMs = 2600});
+
+  @override
+  State<Apung> createState() => _ApungState();
+}
+
+class _ApungState extends State<Apung> with SingleTickerProviderStateMixin {
+  late final AnimationController _pengendali;
+
+  @override
+  void initState() {
+    super.initState();
+    _pengendali = AnimationController(vsync: this, duration: Duration(milliseconds: widget.durasiMs))..repeat(reverse: true);
+  }
+
+  @override
+  void dispose() {
+    _pengendali.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _pengendali,
+      builder: (context, child) {
+        final t = Curves.easeInOut.transform(_pengendali.value);
+        return Transform.translate(offset: Offset(0, -widget.jarak + 2 * widget.jarak * t), child: child);
+      },
+      child: widget.child,
     );
   }
 }
