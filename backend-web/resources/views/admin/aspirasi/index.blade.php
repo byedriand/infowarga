@@ -22,20 +22,38 @@
 </div>
 
 @if(!$bisaLihatIsi)
-<div class="muncul mt-5 flex items-start gap-3 bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-200 text-amber-800 rounded-[1.4rem] px-5 py-4 text-sm font-medium shadow-sm" style="animation-delay:90ms">
-  <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center shadow-md shadow-amber-500/30 shrink-0">
+<div class="muncul mt-5 flex items-start gap-3 bg-amber-50 border border-amber-200/80 text-amber-800 rounded-[1.25rem] px-5 py-4 text-sm font-medium" style="animation-delay:90ms">
+  <span class="w-9 h-9 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/></svg>
   </span>
   <p class="leading-relaxed">Anda masuk sebagai Sekretaris RT. Sesuai ketentuan, <b>isi aspirasi warga bersifat rahasia</b> dan hanya dapat dilihat Pak RT. Anda tetap dapat memantau jumlah dan status aspirasi.</p>
 </div>
 @endif
 
-<div class="kartu mt-6 overflow-hidden">
+<form method="GET" class="muncul mt-6 flex flex-wrap items-center gap-2.5" style="animation-delay:110ms">
+  <div class="relative flex-1 min-w-[200px] max-w-md">
+    <svg class="w-5 h-5 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
+    <input name="cari" value="{{ request('cari') }}" placeholder="Cari judul, isi, atau nama warga..." class="w-full bg-white border border-slate-200 rounded-xl pl-11 pr-4 py-2.5 text-sm font-medium placeholder-slate-400 shadow-sm focus:outline-none focus:ring-4 focus:ring-violet-100 focus:border-violet-400 transition">
+  </div>
+  <select name="status" class="bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-medium shadow-sm focus:outline-none focus:ring-4 focus:ring-violet-100 focus:border-violet-400 transition">
+    <option value="">Semua Status</option>
+    @foreach(\App\Models\Aspirasi::STATUS_ALUR as $val => $label)
+    <option value="{{ $val }}" @selected(request('status') === $val)>{{ $label }}</option>
+    @endforeach
+  </select>
+  <button class="px-5 py-2.5 bg-violet-600 hover:bg-violet-700 text-white rounded-xl font-bold text-sm shadow-sm transition-all">Terapkan</button>
+  @if(request('cari') || request('status'))
+  <a href="{{ route('admin.aspirasi.index') }}" class="px-4 py-2.5 bg-white border border-slate-300 hover:border-slate-400 rounded-xl font-bold text-sm text-slate-600 transition-all">Reset</a>
+  @endif
+  <span class="ml-auto text-xs text-slate-400 font-semibold">{{ $list->total() }} aspirasi tersimpan di arsip — halaman {{ $list->currentPage() }} dari {{ $list->lastPage() }}</span>
+</form>
+
+<div class="kartu mt-4 overflow-hidden">
   <ul class="divide-y divide-slate-100">
     @forelse($list as $a)
     @php $tahap = array_search($a->status, $alurStatus); @endphp
-    <li class="muncul p-5 lg:px-6 flex flex-wrap items-start gap-4 hover:bg-violet-50/40 transition-colors" style="animation-delay:{{ 120 + $loop->index * 70 }}ms">
-      <span class="w-11 h-11 rounded-full bg-gradient-to-br from-violet-500 to-purple-700 text-white flex items-center justify-center font-extrabold shadow-lg shadow-violet-500/25 shrink-0">{{ strtoupper(substr($a->pengirim->nama, 0, 1)) }}</span>
+    <li class="muncul p-5 lg:px-6 flex flex-wrap items-start gap-4 hover:bg-slate-50 transition-colors" style="animation-delay:{{ 120 + $loop->index * 70 }}ms">
+      <span class="w-11 h-11 rounded-full bg-violet-50 text-violet-700 ring-1 ring-violet-100 flex items-center justify-center font-extrabold shrink-0">{{ strtoupper(substr($a->pengirim->nama, 0, 1)) }}</span>
       <div class="min-w-0 flex-1">
         @if($bisaLihatIsi)
           <a href="{{ route('admin.aspirasi.show', $a) }}" class="font-bold text-slate-800 hover:text-blue-700 transition-colors">{{ $a->judul }}</a>
@@ -59,16 +77,29 @@
         </div>
         @if($tahap !== false)
         <div class="mt-2.5 h-1.5 w-48 max-w-full rounded-full bg-slate-100 overflow-hidden">
-          <div class="h-full rounded-full bg-gradient-to-r from-violet-500 to-purple-400" style="width:{{ round(($tahap + 1) / 6 * 100) }}%"></div>
+          <div class="h-full rounded-full bg-violet-500" style="width:{{ round(($tahap + 1) / 6 * 100) }}%"></div>
         </div>
         @endif
       </div>
-      <span class="shrink-0 text-[11px] font-bold rounded-full px-2.5 py-1 ring-1 {{ $warnaStatus[$a->status] ?? 'bg-slate-100 text-slate-600 ring-slate-200' }}">{{ $a->labelStatus() }}</span>
+      <div class="flex flex-col items-end gap-2 shrink-0">
+        <span class="text-[11px] font-bold rounded-full px-2.5 py-1 ring-1 {{ $warnaStatus[$a->status] ?? 'bg-slate-100 text-slate-600 ring-slate-200' }}">{{ $a->labelStatus() }}</span>
+        @if($bisaLihatIsi)
+        <a href="{{ route('admin.aspirasi.show', $a) }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-xs font-bold shadow-sm transition-all">
+          Buka &amp; Proses
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12l-7.5 7.5M21 12H3"/></svg>
+        </a>
+        @endif
+      </div>
     </li>
     @empty
     <li class="px-6 py-14 text-center">
+      @if(request('cari') || request('status'))
+      <div class="text-sm font-bold text-slate-600">Tidak ada aspirasi yang cocok</div>
+      <p class="text-xs text-slate-400 mt-1">Coba kata kunci atau status lain, atau klik Reset untuk melihat semua arsip.</p>
+      @else
       <div class="text-sm font-bold text-slate-600">Belum ada aspirasi masuk</div>
       <p class="text-xs text-slate-400 mt-1">Aspirasi warga akan muncul di sini begitu terkirim dari aplikasi.</p>
+      @endif
     </li>
     @endforelse
   </ul>

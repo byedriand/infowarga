@@ -17,7 +17,23 @@ class AdminAspirasiController extends Controller
     {
         $list = Aspirasi::with('pengirim:id,nama')
             ->where('id_rt', $request->user()->id_rt)
-            ->orderByDesc('created_at')->paginate(10);
+            ->when($request->filled('cari'), function ($q) use ($request) {
+                $cari = $request->input('cari');
+                $q->where(function ($sub) use ($cari) {
+                    $sub->where('judul', 'like', "%{$cari}%")
+                        ->orWhere('isi', 'like', "%{$cari}%")
+                        ->orWhereHas('pengirim', function ($w) use ($cari) {
+                            $w->where('nama', 'like', "%{$cari}%");
+                        });
+                });
+            })
+            ->when(
+                $request->filled('status') && array_key_exists($request->input('status'), Aspirasi::STATUS_ALUR),
+                function ($q) use ($request) {
+                    $q->where('status', $request->input('status'));
+                }
+            )
+            ->orderByDesc('created_at')->paginate(10)->withQueryString();
         $bisaLihatIsi = $request->user()->isPakRt();
         return view('admin.aspirasi.index', compact('list', 'bisaLihatIsi'));
     }

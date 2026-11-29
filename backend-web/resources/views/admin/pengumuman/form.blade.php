@@ -10,7 +10,7 @@
   <p class="mt-1 text-sm text-slate-500 font-medium">{{ $item ? 'Perbarui isi pengumuman di bawah ini.' : 'Pengumuman tampil di aplikasi warga begitu disimpan.' }}</p>
 </div>
 
-<form method="POST" enctype="multipart/form-data" action="{{ $item ? route('admin.pengumuman.update', $item) : route('admin.pengumuman.store') }}" class="muncul kartu p-6 lg:p-7 mt-6 max-w-2xl" style="animation-delay:100ms">
+<form method="POST" enctype="multipart/form-data" action="{{ $item ? route('admin.pengumuman.update', $item) : route('admin.pengumuman.store') }}" data-konfirmasi="{{ $item ? 'Simpan perubahan pengumuman ini? Pastikan judul dan isi sudah benar.' : 'Terbitkan pengumuman ini sekarang? Pengumuman langsung tampil di aplikasi warga dan mengirim notifikasi ke semua warga.' }}" class="muncul kartu p-6 lg:p-7 mt-6 max-w-2xl" style="animation-delay:100ms">
   @csrf
   @if($item) @method('PUT') @endif
 
@@ -58,9 +58,9 @@
   @endif
 
   <div class="mt-6 flex flex-wrap gap-2.5">
-    <button class="inline-flex items-center gap-2 bg-gradient-to-r from-blue-700 to-sky-500 hover:from-blue-800 hover:to-sky-600 text-white px-6 py-2.5 rounded-xl font-bold text-sm shadow-lg shadow-blue-600/25 transition-all hover:-translate-y-0.5">
+    <button class="inline-flex items-center gap-2 bg-blue-700 hover:bg-blue-800 text-white px-6 py-2.5 rounded-xl font-bold text-sm shadow-sm transition-all">
       <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
-      Simpan
+      {{ $item ? 'Simpan Perubahan' : 'Terbitkan Pengumuman' }}
     </button>
     <a href="{{ route('admin.pengumuman.index') }}" class="px-6 py-2.5 bg-white border border-slate-300 hover:border-slate-400 rounded-xl font-bold text-sm text-slate-600 transition-all">Batal</a>
   </div>
