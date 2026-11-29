@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'services/api_service.dart';
-import 'screens/login_screen.dart';
 import 'screens/main_shell.dart';
+import 'screens/welcome_screen.dart';
 import 'tema.dart';
 
 Future<void> main() async {
@@ -65,7 +65,7 @@ class InfoWargaApp extends StatelessWidget {
           }),
         ),
       ),
-      home: api.sudahLogin ? const MainShell() : const LoginScreen(),
+      home: api.sudahLogin ? const MainShell() : const WelcomeScreen(),
     );
   }
 }

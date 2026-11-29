@@ -64,18 +64,60 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Daftar sebagai Warga', style: TextStyle(fontWeight: FontWeight.w700, color: kTinta)),
-        backgroundColor: kLatar,
-        foregroundColor: kTinta,
-        elevation: 0,
-      ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(22, 4, 22, 30),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text('Registrasi berbasis alamat RT/RW — datamu terhubung ke lingkungan tempat tinggalmu.', style: TextStyle(color: kAbu, fontSize: 13, height: 1.45)),
+            Container(
+              decoration: const BoxDecoration(
+                gradient: gradBiru,
+                borderRadius: BorderRadius.vertical(bottom: Radius.circular(34)),
+              ),
+              child: Stack(
+                children: [
+                  Positioned(
+                    top: -46,
+                    right: -34,
+                    child: Container(
+                      width: 170,
+                      height: 170,
+                      decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: 0.09)),
+                    ),
+                  ),
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(22, MediaQuery.of(context).padding.top + 14, 22, 56),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (Navigator.canPop(context))
+                          IconButton(
+                            onPressed: () => Navigator.of(context).pop(),
+                            icon: const Icon(Icons.arrow_back_rounded, color: Colors.white, size: 21),
+                            style: IconButton.styleFrom(backgroundColor: Colors.white.withValues(alpha: 0.16)),
+                          ),
+                        const SizedBox(height: 10),
+                        const Text('Daftar sebagai Warga', style: TextStyle(color: Colors.white, fontSize: 25, fontWeight: FontWeight.w800)),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Registrasi berbasis alamat RT/RW — datamu terhubung ke lingkungan tempat tinggalmu.',
+                          style: TextStyle(color: Colors.white.withValues(alpha: 0.82), fontSize: 13.5, height: 1.45),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Transform.translate(
+              offset: const Offset(0, -30),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(22, 0, 22, 30),
+                child: Container(
+                  decoration: kartuPutih(radius: 26),
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 22),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
             _label('RT / RW Tempat Tinggal'),
             DropdownButtonFormField<Rt>(
               value: _rtPilihan,
@@ -104,6 +146,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
               ),
             const SizedBox(height: 24),
             TombolGradien(label: 'Daftar & Masuk', memuat: _memuat, onTekan: _memuat ? null : _daftar),
+                    ],
+                  ),
+                ),
+              ),
+            ),
           ],
         ),
       ),
