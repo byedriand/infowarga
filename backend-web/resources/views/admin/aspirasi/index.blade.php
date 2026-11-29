@@ -1,30 +1,77 @@
 @extends('layouts.admin')
 @section('judul', 'Aspirasi Warga')
 @section('konten')
-<h1 class="text-2xl font-extrabold">Aspirasi Warga</h1>
+@php
+  $warnaStatus = [
+    'menunggu' => 'bg-amber-100 text-amber-800 ring-amber-200',
+    'divalidasi' => 'bg-sky-100 text-sky-800 ring-sky-200',
+    'diterima' => 'bg-blue-100 text-blue-800 ring-blue-200',
+    'dapat_ditangani_rt' => 'bg-violet-100 text-violet-800 ring-violet-200',
+    'sedang_ditindaklanjuti' => 'bg-orange-100 text-orange-800 ring-orange-200',
+    'selesai' => 'bg-emerald-100 text-emerald-800 ring-emerald-200',
+  ];
+  $alurStatus = array_keys(\App\Models\Aspirasi::STATUS_ALUR);
+@endphp
+<div class="muncul">
+  <div class="inline-flex items-center gap-2 text-[11px] font-extrabold tracking-[0.14em] uppercase text-violet-700 bg-violet-100/80 border border-violet-200 rounded-full px-3 py-1">
+    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 01-2.555-.337A5.972 5.972 0 015.41 20.97a5.969 5.969 0 01-.474-.065 4.48 4.48 0 00.978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25z"/></svg>
+    Aspirasi Warga
+  </div>
+  <h2 class="mt-2.5 text-2xl lg:text-[28px] font-extrabold text-slate-900 tracking-tight">Aspirasi Warga</h2>
+  <p class="mt-1 text-sm text-slate-500 font-medium">Usulan dan laporan warga beserta tahap penanganannya.</p>
+</div>
+
 @if(!$bisaLihatIsi)
-<div class="mt-3 bg-amber-50 border border-amber-200 text-amber-800 text-sm rounded-xl px-4 py-3">
-  Anda masuk sebagai Sekretaris RT. Sesuai ketentuan, <b>isi aspirasi warga bersifat rahasia</b> dan hanya dapat dilihat Pak RT. Anda tetap dapat memantau jumlah dan status aspirasi.
+<div class="muncul mt-5 flex items-start gap-3 bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-200 text-amber-800 rounded-[1.4rem] px-5 py-4 text-sm font-medium shadow-sm" style="animation-delay:90ms">
+  <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center shadow-md shadow-amber-500/30 shrink-0">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/></svg>
+  </span>
+  <p class="leading-relaxed">Anda masuk sebagai Sekretaris RT. Sesuai ketentuan, <b>isi aspirasi warga bersifat rahasia</b> dan hanya dapat dilihat Pak RT. Anda tetap dapat memantau jumlah dan status aspirasi.</p>
 </div>
 @endif
-<div class="bg-white rounded-2xl border mt-5 divide-y">
-  @forelse($list as $a)
-  <div class="p-4 flex justify-between gap-4">
-    <div>
-      @if($bisaLihatIsi)
-        <a href="{{ route('admin.aspirasi.show', $a) }}" class="font-bold text-blue-700 hover:underline">{{ $a->judul }}</a>
-        <p class="text-sm text-slate-600 mt-1">{{ \Illuminate\Support\Str::limit($a->isi, 140) }}</p>
-      @else
-        <span class="font-bold">{{ $a->judul }}</span>
-        <p class="text-sm text-slate-400 mt-1 flex items-center gap-1">🔒 Isi aspirasi terkunci untuk Sekretaris RT.</p>
-      @endif
-      <div class="text-xs text-slate-400 mt-1">{{ ucfirst($a->kategori) }} — {{ $a->pengirim->nama }} — {{ $a->created_at->format('d M Y H:i') }}</div>
-    </div>
-    <span class="shrink-0 text-xs font-bold bg-blue-100 text-blue-800 rounded-full px-2 py-1 h-fit">{{ $a->labelStatus() }}</span>
-  </div>
-  @empty
-  <div class="p-6 text-slate-500 text-sm">Belum ada aspirasi masuk.</div>
-  @endforelse
+
+<div class="kartu mt-6 overflow-hidden">
+  <ul class="divide-y divide-slate-100">
+    @forelse($list as $a)
+    @php $tahap = array_search($a->status, $alurStatus); @endphp
+    <li class="muncul p-5 lg:px-6 flex flex-wrap items-start gap-4 hover:bg-violet-50/40 transition-colors" style="animation-delay:{{ 120 + $loop->index * 70 }}ms">
+      <span class="w-11 h-11 rounded-full bg-gradient-to-br from-violet-500 to-purple-700 text-white flex items-center justify-center font-extrabold shadow-lg shadow-violet-500/25 shrink-0">{{ strtoupper(substr($a->pengirim->nama, 0, 1)) }}</span>
+      <div class="min-w-0 flex-1">
+        @if($bisaLihatIsi)
+          <a href="{{ route('admin.aspirasi.show', $a) }}" class="font-bold text-slate-800 hover:text-blue-700 transition-colors">{{ $a->judul }}</a>
+          <p class="text-sm text-slate-500 font-medium mt-1 leading-relaxed">{{ \Illuminate\Support\Str::limit($a->isi, 140) }}</p>
+        @else
+          <span class="font-bold text-slate-800">{{ $a->judul }}</span>
+          <p class="flex items-center gap-1.5 text-sm text-slate-400 font-medium mt-1">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/></svg>
+            Isi aspirasi terkunci untuk Sekretaris RT.
+          </p>
+        @endif
+        <div class="flex flex-wrap items-center gap-x-2 gap-y-1 mt-2 text-[11px] text-slate-400 font-medium">
+          <span class="inline-flex text-[10px] font-bold uppercase tracking-wide bg-slate-100 text-slate-600 rounded-full px-2 py-0.5">{{ ucfirst($a->kategori) }}</span>
+          <span>{{ $a->pengirim->nama }}</span>
+          <span class="w-0.5 h-0.5 rounded-full bg-slate-300"></span>
+          <span>{{ $a->created_at->format('d M Y H:i') }}</span>
+          @if($tahap !== false)
+          <span class="w-0.5 h-0.5 rounded-full bg-slate-300"></span>
+          <span>Tahap {{ $tahap + 1 }} dari 6</span>
+          @endif
+        </div>
+        @if($tahap !== false)
+        <div class="mt-2.5 h-1.5 w-48 max-w-full rounded-full bg-slate-100 overflow-hidden">
+          <div class="h-full rounded-full bg-gradient-to-r from-violet-500 to-purple-400" style="width:{{ round(($tahap + 1) / 6 * 100) }}%"></div>
+        </div>
+        @endif
+      </div>
+      <span class="shrink-0 text-[11px] font-bold rounded-full px-2.5 py-1 ring-1 {{ $warnaStatus[$a->status] ?? 'bg-slate-100 text-slate-600 ring-slate-200' }}">{{ $a->labelStatus() }}</span>
+    </li>
+    @empty
+    <li class="px-6 py-14 text-center">
+      <div class="text-sm font-bold text-slate-600">Belum ada aspirasi masuk</div>
+      <p class="text-xs text-slate-400 mt-1">Aspirasi warga akan muncul di sini begitu terkirim dari aplikasi.</p>
+    </li>
+    @endforelse
+  </ul>
 </div>
-<div class="mt-4">{{ $list->links() }}</div>
+<div class="mt-5">{{ $list->links() }}</div>
 @endsection

@@ -1,18 +1,47 @@
 @extends('layouts.admin')
 @section('judul', $item ? 'Ubah Pengumuman' : 'Terbitkan Pengumuman')
 @section('konten')
-<h1 class="text-2xl font-extrabold">{{ $item ? 'Ubah Pengumuman' : 'Terbitkan Pengumuman' }}</h1>
-<form method="POST" action="{{ $item ? route('admin.pengumuman.update', $item) : route('admin.pengumuman.store') }}" class="bg-white rounded-2xl border p-6 mt-5 max-w-2xl">
+<div class="muncul">
+  <a href="{{ route('admin.pengumuman.index') }}" class="inline-flex items-center gap-1.5 text-sm font-bold text-blue-700 hover:text-blue-900 transition-colors">
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12l7.5-7.5M3 12h18"/></svg>
+    Kembali ke daftar
+  </a>
+  <h2 class="mt-3 text-2xl lg:text-[28px] font-extrabold text-slate-900 tracking-tight">{{ $item ? 'Ubah Pengumuman' : 'Terbitkan Pengumuman' }}</h2>
+  <p class="mt-1 text-sm text-slate-500 font-medium">{{ $item ? 'Perbarui isi pengumuman di bawah ini.' : 'Pengumuman tampil di aplikasi warga begitu disimpan.' }}</p>
+</div>
+
+<form method="POST" action="{{ $item ? route('admin.pengumuman.update', $item) : route('admin.pengumuman.store') }}" class="muncul kartu p-6 lg:p-7 mt-6 max-w-2xl" style="animation-delay:100ms">
   @csrf
   @if($item) @method('PUT') @endif
-  <label class="block text-sm font-semibold">Judul</label>
-  <input name="judul" value="{{ old('judul', $item?->judul) }}" required class="mt-1 w-full border rounded-xl px-3 py-2">
-  <label class="block mt-4 text-sm font-semibold">Isi Pengumuman</label>
-  <textarea name="isi" rows="6" required class="mt-1 w-full border rounded-xl px-3 py-2">{{ old('isi', $item?->isi) }}</textarea>
-  @if(!$item)<p class="text-xs text-slate-400 mt-2">Pengumuman baru otomatis mengirim notifikasi ke aplikasi warga.</p>@endif
-  <div class="mt-5 flex gap-2">
-    <button class="bg-blue-700 text-white px-5 py-2 rounded-xl font-bold">Simpan</button>
-    <a href="{{ route('admin.pengumuman.index') }}" class="px-5 py-2 border rounded-xl font-semibold">Batal</a>
+
+  @if($errors->any())
+  <div class="mb-5 bg-red-50 border border-red-200 text-red-700 rounded-2xl px-4 py-3.5 text-sm font-medium">
+    <div class="font-bold mb-1">Periksa lagi isian berikut:</div>
+    <ul class="list-disc list-inside space-y-0.5">
+      @foreach($errors->all() as $e)<li>{{ $e }}</li>@endforeach
+    </ul>
+  </div>
+  @endif
+
+  <label class="block text-sm font-bold text-slate-700">Judul</label>
+  <input name="judul" value="{{ old('judul', $item?->judul) }}" required placeholder="Mis. Kerja Bakti Minggu Ini" class="mt-1.5 w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-medium placeholder-slate-400 focus:outline-none focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition">
+
+  <label class="block mt-5 text-sm font-bold text-slate-700">Isi Pengumuman</label>
+  <textarea name="isi" rows="6" required placeholder="Tulis isi pengumuman untuk warga..." class="mt-1.5 w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-medium placeholder-slate-400 focus:outline-none focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition">{{ old('isi', $item?->isi) }}</textarea>
+
+  @if(!$item)
+  <div class="mt-4 flex items-start gap-2.5 bg-blue-50 border border-blue-100 text-blue-800 rounded-2xl px-4 py-3 text-xs font-medium leading-relaxed">
+    <svg class="w-4 h-4 shrink-0 mt-px text-blue-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0"/></svg>
+    <span>Pengumuman baru otomatis mengirim notifikasi ke aplikasi warga.</span>
+  </div>
+  @endif
+
+  <div class="mt-6 flex flex-wrap gap-2.5">
+    <button class="inline-flex items-center gap-2 bg-gradient-to-r from-blue-700 to-sky-500 hover:from-blue-800 hover:to-sky-600 text-white px-6 py-2.5 rounded-xl font-bold text-sm shadow-lg shadow-blue-600/25 transition-all hover:-translate-y-0.5">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+      Simpan
+    </button>
+    <a href="{{ route('admin.pengumuman.index') }}" class="px-6 py-2.5 bg-white border border-slate-300 hover:border-slate-400 rounded-xl font-bold text-sm text-slate-600 transition-all">Batal</a>
   </div>
 </form>
 @endsection

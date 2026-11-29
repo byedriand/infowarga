@@ -1,29 +1,53 @@
 @extends('layouts.admin')
 @section('judul', 'Pengumuman')
 @section('konten')
-<div class="flex items-center justify-between">
-  <h1 class="text-2xl font-extrabold">Pengumuman</h1>
-  <a href="{{ route('admin.pengumuman.create') }}" class="bg-blue-700 text-white px-4 py-2 rounded-xl font-bold text-sm">+ Terbitkan Pengumuman</a>
-</div>
-<div class="bg-white rounded-2xl border mt-5 divide-y">
-  @forelse($list as $p)
-  <div class="p-4 flex justify-between gap-4">
-    <div>
-      <div class="font-bold">{{ $p->judul }}</div>
-      <p class="text-sm text-slate-600 mt-1">{{ \Illuminate\Support\Str::limit($p->isi, 160) }}</p>
-      <div class="text-xs text-slate-400 mt-1">{{ $p->tanggal_terbit->format('d M Y H:i') }} — {{ $p->penerbit->nama }} ({{ $p->penerbit->peran === 'pak_rt' ? 'Pak RT' : 'Sekretaris' }})</div>
+<div class="muncul flex flex-wrap items-end gap-4">
+  <div>
+    <div class="inline-flex items-center gap-2 text-[11px] font-extrabold tracking-[0.14em] uppercase text-sky-700 bg-sky-100/80 border border-sky-200 rounded-full px-3 py-1">
+      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.34 15.84c-.688-.06-1.386-.09-2.09-.09H7.5a4.5 4.5 0 110-9h.75c.704 0 1.402-.03 2.09-.09m0 9.18c.253.962.584 1.892.985 2.783.247.55.06 1.21-.463 1.511l-.657.38c-.551.318-1.26.117-1.527-.461a20.845 20.845 0 01-1.44-4.282m3.102.069a18.03 18.03 0 01-.59-4.59c0-1.586.205-3.124.59-4.59m0 9.18a23.848 23.848 0 018.835 2.535M10.34 6.66a23.847 23.847 0 008.835-2.535m0 0A23.74 23.74 0 0018.795 3m.38 1.125a23.91 23.91 0 011.014 5.395m-1.014 8.855c-.118.38-.245.754-.38 1.125m.38-1.125a23.91 23.91 0 001.014-5.395m0-3.46c.495.413.811 1.035.811 1.73 0 .695-.316 1.317-.811 1.73m0-3.46a24.347 24.347 0 010 3.46"/></svg>
+      Pengumuman
     </div>
-    <div class="flex gap-2 shrink-0 h-fit text-sm">
-      <a href="{{ route('admin.pengumuman.edit', $p) }}" class="px-3 py-1.5 border rounded-lg font-semibold">Ubah</a>
-      <form method="POST" action="{{ route('admin.pengumuman.destroy', $p) }}" onsubmit="return confirm('Hapus pengumuman ini?')">
-        @csrf @method('DELETE')
-        <button class="px-3 py-1.5 border border-red-300 text-red-600 rounded-lg font-semibold">Hapus</button>
-      </form>
-    </div>
+    <h2 class="mt-2.5 text-2xl lg:text-[28px] font-extrabold text-slate-900 tracking-tight">Pengumuman</h2>
+    <p class="mt-1 text-sm text-slate-500 font-medium">Informasi resmi RT yang terkirim ke semua warga lewat aplikasi.</p>
   </div>
-  @empty
-  <div class="p-6 text-slate-500 text-sm">Belum ada pengumuman.</div>
-  @endforelse
+  <a href="{{ route('admin.pengumuman.create') }}" class="muncul ml-auto inline-flex items-center gap-2 bg-gradient-to-r from-blue-700 to-sky-500 hover:from-blue-800 hover:to-sky-600 text-white text-sm font-bold rounded-xl px-4 py-2.5 shadow-lg shadow-blue-600/25 transition-all hover:-translate-y-0.5" style="animation-delay:80ms">
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+    Terbitkan Pengumuman
+  </a>
 </div>
-<div class="mt-4">{{ $list->links() }}</div>
+
+<div class="kartu mt-6 overflow-hidden">
+  <ul class="divide-y divide-slate-100">
+    @forelse($list as $p)
+    <li class="muncul p-5 lg:px-6 flex flex-wrap items-start gap-4 hover:bg-blue-50/50 transition-colors" style="animation-delay:{{ 100 + $loop->index * 70 }}ms">
+      <span class="w-11 h-11 rounded-2xl bg-gradient-to-br from-cyan-400 to-sky-600 text-white flex items-center justify-center shadow-lg shadow-sky-500/25 shrink-0">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.34 15.84c-.688-.06-1.386-.09-2.09-.09H7.5a4.5 4.5 0 110-9h.75c.704 0 1.402-.03 2.09-.09m0 9.18c.253.962.584 1.892.985 2.783.247.55.06 1.21-.463 1.511l-.657.38c-.551.318-1.26.117-1.527-.461a20.845 20.845 0 01-1.44-4.282m3.102.069a18.03 18.03 0 01-.59-4.59c0-1.586.205-3.124.59-4.59m0 9.18a23.848 23.848 0 018.835 2.535M10.34 6.66a23.847 23.847 0 008.835-2.535m0 0A23.74 23.74 0 0018.795 3m.38 1.125a23.91 23.91 0 011.014 5.395m-1.014 8.855c-.118.38-.245.754-.38 1.125m.38-1.125a23.91 23.91 0 001.014-5.395m0-3.46c.495.413.811 1.035.811 1.73 0 .695-.316 1.317-.811 1.73m0-3.46a24.347 24.347 0 010 3.46"/></svg>
+      </span>
+      <div class="min-w-0 flex-1">
+        <div class="font-bold text-slate-800">{{ $p->judul }}</div>
+        <p class="text-sm text-slate-500 font-medium mt-1 leading-relaxed">{{ \Illuminate\Support\Str::limit($p->isi, 160) }}</p>
+        <div class="flex flex-wrap items-center gap-x-2 gap-y-1 mt-2 text-[11px] text-slate-400 font-medium">
+          <span>{{ $p->tanggal_terbit->format('d M Y H:i') }}</span>
+          <span class="w-0.5 h-0.5 rounded-full bg-slate-300"></span>
+          <span>{{ $p->penerbit->nama }}</span>
+          <span class="inline-flex text-[10px] font-bold rounded-full px-2 py-0.5 {{ $p->penerbit->peran === 'pak_rt' ? 'bg-blue-100 text-blue-700' : 'bg-cyan-100 text-cyan-700' }}">{{ $p->penerbit->peran === 'pak_rt' ? 'Pak RT' : 'Sekretaris' }}</span>
+        </div>
+      </div>
+      <div class="flex gap-2 shrink-0 text-sm">
+        <a href="{{ route('admin.pengumuman.edit', $p) }}" class="px-3.5 py-2 bg-white border border-slate-300 hover:border-blue-400 hover:text-blue-700 rounded-xl font-bold transition-all">Ubah</a>
+        <form method="POST" action="{{ route('admin.pengumuman.destroy', $p) }}" onsubmit="return confirm('Hapus pengumuman ini?')">
+          @csrf @method('DELETE')
+          <button class="px-3.5 py-2 bg-white border border-red-200 text-red-600 hover:bg-red-600 hover:text-white rounded-xl font-bold transition-all">Hapus</button>
+        </form>
+      </div>
+    </li>
+    @empty
+    <li class="px-6 py-14 text-center">
+      <div class="text-sm font-bold text-slate-600">Belum ada pengumuman</div>
+      <p class="text-xs text-slate-400 mt-1">Klik "Terbitkan Pengumuman" untuk membuat pengumuman pertama.</p>
+    </li>
+    @endforelse
+  </ul>
+</div>
+<div class="mt-5">{{ $list->links() }}</div>
 @endsection
