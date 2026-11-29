@@ -6,8 +6,14 @@ use Illuminate\Database\Eloquent\Model;
 class BeritaPenting extends Model
 {
     protected $table = 'laporan_berita';
-    protected $fillable = ['id_rt', 'id_pelapor', 'kategori', 'judul', 'deskripsi', 'status_verifikasi', 'tanggal_laporan'];
+    protected $fillable = ['id_rt', 'id_pelapor', 'kategori', 'judul', 'deskripsi', 'gambar', 'status_verifikasi', 'tanggal_laporan'];
+    protected $appends = ['gambar_url'];
     protected function casts(): array { return ['tanggal_laporan' => 'datetime']; }
+    // URL lengkap lampiran foto, mengikuti host yang sedang dipakai (localhost / IP LAN / domain).
+    public function getGambarUrlAttribute(): ?string
+    {
+        return $this->gambar ? request()->getSchemeAndHttpHost() . '/storage/' . $this->gambar : null;
+    }
     public function pelapor() { return $this->belongsTo(User::class, 'id_pelapor'); }
     public function rt() { return $this->belongsTo(Rt::class, 'id_rt'); }
 }

@@ -6,6 +6,7 @@ use App\Models\BeritaPenting;
 use App\Models\Notifikasi;
 use App\Support\Aktivitas;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class AdminBeritaController extends Controller
 {
@@ -13,7 +14,11 @@ class AdminBeritaController extends Controller
     {
         $list = BeritaPenting::with('pelapor:id,nama,peran')
             ->where('id_rt', $request->user()->id_rt)
-            ->orderByDesc('tanggal_laporan')->paginate(10);
+            ->when($request->filled('cari'), function ($q) use ($request) {
+                $kata = '%' . $request->input('cari') . '%';
+                $q->where(fn ($w) => $w->where('judul', 'like', $kata)->orWhere('deskripsi', 'like', $kata));
+            })
+            ->orderByDesc('tanggal_laporan')->paginate(10)->withQueryString();
         return view('admin.berita.index', compact('list'));
     }
 
@@ -24,10 +29,13 @@ class AdminBeritaController extends Controller
         $data = $request->validate([
             'kategori' => 'required|in:duka,keamanan,darurat,fasilitas,lainnya',
             'judul' => 'required|string|max:150', 'deskripsi' => 'required|string',
+            'gambar' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
+        $gambar = $request->hasFile('gambar') ? $request->file('gambar')->store('berita', 'public') : null;
         $item = BeritaPenting::create([
             'id_rt' => $request->user()->id_rt, 'id_pelapor' => $request->user()->id,
             'kategori' => $data['kategori'], 'judul' => $data['judul'], 'deskripsi' => $data['deskripsi'],
+            'gambar' => $gambar,
             'status_verifikasi' => $request->user()->isPakRt() ? 'terverifikasi' : 'menunggu',
             'tanggal_laporan' => now(),
         ]);
@@ -50,8 +58,18 @@ class AdminBeritaController extends Controller
         $data = $request->validate([
             'kategori' => 'required|in:duka,keamanan,darurat,fasilitas,lainnya',
             'judul' => 'required|string|max:150', 'deskripsi' => 'required|string',
+            'gambar' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'hapus_gambar' => 'nullable|boolean',
         ]);
-        $berita->update($data);
+        $isi = ['kategori' => $data['kategori'], 'judul' => $data['judul'], 'deskripsi' => $data['deskripsi']];
+        if ($request->hasFile('gambar')) {
+            if ($berita->gambar) Storage::disk('public')->delete($berita->gambar);
+            $isi['gambar'] = $request->file('gambar')->store('berita', 'public');
+        } elseif ($request->boolean('hapus_gambar')) {
+            if ($berita->gambar) Storage::disk('public')->delete($berita->gambar);
+            $isi['gambar'] = null;
+        }
+        $berita->update($isi);
         Aktivitas::catat('Mengubah berita penting', $berita->judul);
         return redirect()->route('admin.berita.index')->with('sukses', 'Berita penting diperbarui.');
     }
@@ -73,6 +91,7 @@ class AdminBeritaController extends Controller
     {
         abort_if($berita->id_rt !== $request->user()->id_rt, 404);
         Aktivitas::catat('Menghapus berita penting', $berita->judul);
+        if ($berita->gambar) Storage::disk('public')->delete($berita->gambar);
         $berita->delete();
         return redirect()->route('admin.berita.index')->with('sukses', 'Berita penting dihapus.');
     }

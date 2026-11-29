@@ -74,6 +74,7 @@ class _BerandaScreenState extends State<BerandaScreen> {
       judul: b.judul,
       meta: '${_tgl(b.tanggalLaporan)} • Berita terverifikasi Pak RT',
       isi: b.deskripsi,
+      gambarUrl: b.gambarUrl,
     );
   }
 
@@ -84,6 +85,7 @@ class _BerandaScreenState extends State<BerandaScreen> {
       judul: p.judul,
       meta: '${_tgl(p.tanggalTerbit)} • oleh ${p.penerbit}',
       isi: p.isi,
+      gambarUrl: p.gambarUrl,
     );
   }
 

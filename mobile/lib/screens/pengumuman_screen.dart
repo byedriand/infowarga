@@ -39,6 +39,7 @@ class _PengumumanScreenState extends State<PengumumanScreen> {
       judul: p.judul,
       meta: '${_tgl(p.tanggalTerbit)} • oleh ${p.penerbit}',
       isi: p.isi,
+      gambarUrl: p.gambarUrl,
     );
   }
 

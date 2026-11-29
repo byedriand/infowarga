@@ -6,6 +6,7 @@ use App\Models\Notifikasi;
 use App\Models\Pengumuman;
 use App\Support\Aktivitas;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class AdminPengumumanController extends Controller
 {
@@ -13,7 +14,11 @@ class AdminPengumumanController extends Controller
     {
         $list = Pengumuman::with('penerbit:id,nama,peran')
             ->where('id_rt', $request->user()->id_rt)
-            ->orderByDesc('tanggal_terbit')->paginate(10);
+            ->when($request->filled('cari'), function ($q) use ($request) {
+                $kata = '%' . $request->input('cari') . '%';
+                $q->where(fn ($w) => $w->where('judul', 'like', $kata)->orWhere('isi', 'like', $kata));
+            })
+            ->orderByDesc('tanggal_terbit')->paginate(10)->withQueryString();
         return view('admin.pengumuman.index', compact('list'));
     }
 
@@ -21,10 +26,14 @@ class AdminPengumumanController extends Controller
 
     public function store(Request $request)
     {
-        $data = $request->validate(['judul' => 'required|string|max:150', 'isi' => 'required|string']);
+        $data = $request->validate([
+            'judul' => 'required|string|max:150', 'isi' => 'required|string',
+            'gambar' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+        ]);
+        $gambar = $request->hasFile('gambar') ? $request->file('gambar')->store('pengumuman', 'public') : null;
         $item = Pengumuman::create([
             'id_rt' => $request->user()->id_rt, 'id_penerbit' => $request->user()->id,
-            'judul' => $data['judul'], 'isi' => $data['isi'], 'tanggal_terbit' => now(),
+            'judul' => $data['judul'], 'isi' => $data['isi'], 'gambar' => $gambar, 'tanggal_terbit' => now(),
         ]);
         Notifikasi::siarkan($item->id_rt, 'pengumuman', 'Pengumuman baru', $item->judul, 'pengumuman', $item->id);
         Aktivitas::catat('Menerbitkan pengumuman', $item->judul);
@@ -40,8 +49,20 @@ class AdminPengumumanController extends Controller
     public function update(Request $request, Pengumuman $pengumuman)
     {
         abort_if($pengumuman->id_rt !== $request->user()->id_rt, 404);
-        $data = $request->validate(['judul' => 'required|string|max:150', 'isi' => 'required|string']);
-        $pengumuman->update($data);
+        $data = $request->validate([
+            'judul' => 'required|string|max:150', 'isi' => 'required|string',
+            'gambar' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'hapus_gambar' => 'nullable|boolean',
+        ]);
+        $isi = ['judul' => $data['judul'], 'isi' => $data['isi']];
+        if ($request->hasFile('gambar')) {
+            if ($pengumuman->gambar) Storage::disk('public')->delete($pengumuman->gambar);
+            $isi['gambar'] = $request->file('gambar')->store('pengumuman', 'public');
+        } elseif ($request->boolean('hapus_gambar')) {
+            if ($pengumuman->gambar) Storage::disk('public')->delete($pengumuman->gambar);
+            $isi['gambar'] = null;
+        }
+        $pengumuman->update($isi);
         Aktivitas::catat('Mengubah pengumuman', $pengumuman->judul);
         return redirect()->route('admin.pengumuman.index')->with('sukses', 'Pengumuman diperbarui.');
     }
@@ -50,6 +71,7 @@ class AdminPengumumanController extends Controller
     {
         abort_if($pengumuman->id_rt !== $request->user()->id_rt, 404);
         Aktivitas::catat('Menghapus pengumuman', $pengumuman->judul);
+        if ($pengumuman->gambar) Storage::disk('public')->delete($pengumuman->gambar);
         $pengumuman->delete();
         return redirect()->route('admin.pengumuman.index')->with('sukses', 'Pengumuman dihapus.');
     }

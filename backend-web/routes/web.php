@@ -6,6 +6,7 @@ use App\Http\Controllers\Web\AdminPengumumanController;
 use App\Http\Controllers\Web\AdminWargaController;
 use App\Http\Controllers\Web\DashboardController;
 use App\Http\Controllers\Web\LandingController;
+use App\Http\Controllers\Web\ProfilController;
 use Illuminate\Support\Facades\Route;
 
 // ---------- Publik: landing page ----------
@@ -33,4 +34,11 @@ Route::prefix('pengurus')->middleware(['auth', 'peran:pak_rt,sekretaris'])->name
     Route::get('/warga', [AdminWargaController::class, 'index'])->name('warga.index');
     Route::post('/warga/{warga}/verifikasi', [AdminWargaController::class, 'verifikasi'])
         ->middleware('peran:pak_rt')->name('warga.verifikasi');
+    Route::get('/warga/{warga}/ubah', [AdminWargaController::class, 'edit'])
+        ->middleware('peran:pak_rt')->name('warga.edit');
+    Route::put('/warga/{warga}', [AdminWargaController::class, 'update'])
+        ->middleware('peran:pak_rt')->name('warga.update');
+    Route::get('/profil', [ProfilController::class, 'edit'])->name('profil.edit');
+    Route::put('/profil', [ProfilController::class, 'update'])->name('profil.update');
+    Route::put('/profil/sandi', [ProfilController::class, 'updateSandi'])->name('profil.sandi');
 });

@@ -10,7 +10,7 @@
   <p class="mt-1 text-sm text-slate-500 font-medium">{{ $item ? 'Perbarui isi pengumuman di bawah ini.' : 'Pengumuman tampil di aplikasi warga begitu disimpan.' }}</p>
 </div>
 
-<form method="POST" action="{{ $item ? route('admin.pengumuman.update', $item) : route('admin.pengumuman.store') }}" class="muncul kartu p-6 lg:p-7 mt-6 max-w-2xl" style="animation-delay:100ms">
+<form method="POST" enctype="multipart/form-data" action="{{ $item ? route('admin.pengumuman.update', $item) : route('admin.pengumuman.store') }}" class="muncul kartu p-6 lg:p-7 mt-6 max-w-2xl" style="animation-delay:100ms">
   @csrf
   @if($item) @method('PUT') @endif
 
@@ -27,7 +27,28 @@
   <input name="judul" value="{{ old('judul', $item?->judul) }}" required placeholder="Mis. Kerja Bakti Minggu Ini" class="mt-1.5 w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-medium placeholder-slate-400 focus:outline-none focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition">
 
   <label class="block mt-5 text-sm font-bold text-slate-700">Isi Pengumuman</label>
-  <textarea name="isi" rows="6" required placeholder="Tulis isi pengumuman untuk warga..." class="mt-1.5 w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-medium placeholder-slate-400 focus:outline-none focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition">{{ old('isi', $item?->isi) }}</textarea>
+  <textarea name="isi" rows="8" required placeholder="Tulis isi pengumuman untuk warga..." oninput="this.style.height='auto';this.style.height=(this.scrollHeight+2)+'px'" class="mt-1.5 w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-medium placeholder-slate-400 focus:outline-none focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition overflow-hidden resize-none leading-relaxed">{{ old('isi', $item?->isi) }}</textarea>
+  <p class="text-[11px] text-slate-400 font-medium mt-1.5">Kolom ini memanjang otomatis mengikuti isi tulisan — tidak perlu ditarik manual.</p>
+
+  <label class="block mt-5 text-sm font-bold text-slate-700">Foto Lampiran <span class="font-semibold text-slate-400">(opsional)</span></label>
+  @if($item?->gambar_url)
+  <div class="mt-2 flex items-center gap-4 bg-slate-50 border border-slate-100 rounded-2xl p-3">
+    <img src="{{ $item->gambar_url }}" alt="Foto lampiran saat ini" class="w-20 h-20 rounded-xl object-cover border border-slate-200">
+    <div>
+      <div class="text-xs font-bold text-slate-600">Foto saat ini</div>
+      <label class="mt-1.5 flex items-center gap-2 text-xs font-semibold text-red-600 cursor-pointer"><input type="checkbox" name="hapus_gambar" value="1" class="rounded border-slate-300"> Hapus foto ini</label>
+    </div>
+  </div>
+  @endif
+  <input type="file" name="gambar" accept="image/*" class="mt-2 w-full border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-500 font-medium bg-white file:mr-3 file:px-4 file:py-1.5 file:rounded-lg file:border-0 file:bg-blue-50 file:text-blue-700 file:font-bold file:text-xs hover:file:bg-blue-100 transition">
+  <p class="text-[11px] text-slate-400 font-medium mt-1.5">JPG, PNG, atau WebP — maks 2 MB. Foto tampil di web dan di aplikasi warga.</p>
+  <img id="pratinjauGambar" alt="Pratinjau foto baru" class="hidden mt-3 w-full max-h-60 object-cover rounded-2xl border border-slate-200">
+  <script>
+    document.querySelector('input[name="gambar"]').addEventListener('change', function (e) {
+      var f = e.target.files[0], img = document.getElementById('pratinjauGambar');
+      if (f) { img.src = URL.createObjectURL(f); img.classList.remove('hidden'); }
+    });
+  </script>
 
   @if(!$item)
   <div class="mt-4 flex items-start gap-2.5 bg-blue-50 border border-blue-100 text-blue-800 rounded-2xl px-4 py-3 text-xs font-medium leading-relaxed">

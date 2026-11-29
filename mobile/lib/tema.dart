@@ -183,6 +183,7 @@ void tampilLembarDetail(
   required String judul,
   required String meta,
   required String isi,
+  String? gambarUrl,
 }) {
   showModalBottomSheet(
     context: context,
@@ -210,6 +211,25 @@ void tampilLembarDetail(
           Text(judul, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: kTinta)),
           const SizedBox(height: 6),
           Text(meta, style: const TextStyle(color: kAbu, fontSize: 13)),
+          if (gambarUrl != null) ...[
+            const SizedBox(height: 16),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(18),
+              child: Image.network(
+                gambarUrl,
+                width: double.infinity,
+                fit: BoxFit.cover,
+                loadingBuilder: (context, child, progres) => progres == null
+                    ? child
+                    : Container(
+                        height: 180,
+                        color: kLatar,
+                        child: const Center(child: CircularProgressIndicator()),
+                      ),
+                errorBuilder: (context, error, stack) => const SizedBox.shrink(),
+              ),
+            ),
+          ],
           const SizedBox(height: 16),
           Text(isi, style: const TextStyle(fontSize: 15, height: 1.55, color: Color(0xFF1E293B))),
         ],

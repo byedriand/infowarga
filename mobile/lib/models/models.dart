@@ -24,21 +24,25 @@ class Pengumuman {
   final String judul, isi;
   final DateTime tanggalTerbit;
   final String penerbit;
-  Pengumuman({required this.id, required this.judul, required this.isi, required this.tanggalTerbit, required this.penerbit});
+  final String? gambarUrl;
+  Pengumuman({required this.id, required this.judul, required this.isi, required this.tanggalTerbit, required this.penerbit, this.gambarUrl});
   factory Pengumuman.fromJson(Map<String, dynamic> j) => Pengumuman(
         id: j['id'], judul: j['judul'], isi: j['isi'],
         tanggalTerbit: DateTime.parse(j['tanggal_terbit']),
-        penerbit: (j['penerbit']?['nama'] ?? 'Pengurus RT') as String);
+        penerbit: (j['penerbit']?['nama'] ?? 'Pengurus RT') as String,
+        gambarUrl: j['gambar_url'] as String?);
 }
 
 class Berita {
   final int id;
   final String kategori, judul, deskripsi;
   final DateTime tanggalLaporan;
-  Berita({required this.id, required this.kategori, required this.judul, required this.deskripsi, required this.tanggalLaporan});
+  final String? gambarUrl;
+  Berita({required this.id, required this.kategori, required this.judul, required this.deskripsi, required this.tanggalLaporan, this.gambarUrl});
   factory Berita.fromJson(Map<String, dynamic> j) => Berita(
         id: j['id'], kategori: j['kategori'], judul: j['judul'], deskripsi: j['deskripsi'],
-        tanggalLaporan: DateTime.parse(j['tanggal_laporan']));
+        tanggalLaporan: DateTime.parse(j['tanggal_laporan']),
+        gambarUrl: j['gambar_url'] as String?);
 }
 
 class RiwayatStatus {

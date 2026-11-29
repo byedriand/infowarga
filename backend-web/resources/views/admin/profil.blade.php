@@ -1,0 +1,99 @@
+@extends('layouts.admin')
+@section('judul', 'Profil Saya')
+@section('konten')
+<div class="muncul">
+  <div class="inline-flex items-center gap-2 text-[11px] font-extrabold tracking-[0.14em] uppercase text-blue-700 bg-blue-100/80 border border-blue-200 rounded-full px-3 py-1">
+    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.982 18.725A7.488 7.488 0 0012 15.75a7.488 7.488 0 00-5.982 2.975m11.963 0a9 9 0 10-11.963 0m11.963 0A8.966 8.966 0 0112 21a8.966 8.966 0 01-5.982-2.275M15 9.75a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+    Profil Saya
+  </div>
+  <h2 class="mt-2.5 text-2xl lg:text-[28px] font-extrabold text-slate-900 tracking-tight">Profil Saya</h2>
+  <p class="mt-1 text-sm text-slate-500 font-medium">Kelola foto, data akun, dan kata sandi akun pengurus Anda.</p>
+</div>
+
+<div class="grid lg:grid-cols-2 gap-6 mt-6 items-start">
+  <form method="POST" enctype="multipart/form-data" action="{{ route('admin.profil.update') }}" class="muncul kartu p-6 lg:p-7" style="animation-delay:100ms">
+    @csrf
+    @method('PUT')
+    <h3 class="font-extrabold text-slate-900">Data &amp; Foto Profil</h3>
+
+    @if($errors->any() && !$errors->hasAny(['kata_sandi_lama', 'kata_sandi_baru']))
+    <div class="mt-4 bg-red-50 border border-red-200 text-red-700 rounded-2xl px-4 py-3.5 text-sm font-medium">
+      <ul class="list-disc list-inside space-y-0.5">
+        @foreach($errors->all() as $e)<li>{{ $e }}</li>@endforeach
+      </ul>
+    </div>
+    @endif
+
+    <div class="flex items-center gap-4 mt-5">
+      @if($user->foto_url)
+      <img id="fotoSaatIni" src="{{ $user->foto_url }}" alt="Foto profil {{ $user->nama }}" class="w-20 h-20 rounded-full object-cover ring-4 ring-blue-100 shadow-md">
+      @else
+      <span id="fotoSaatIni" class="w-20 h-20 rounded-full bg-gradient-to-br from-sky-400 to-blue-700 text-white flex items-center justify-center text-2xl font-extrabold ring-4 ring-blue-100 shadow-md">{{ strtoupper(substr($user->nama, 0, 1)) }}</span>
+      @endif
+      <img id="pratinjauFoto" alt="Pratinjau foto baru" class="hidden w-20 h-20 rounded-full object-cover ring-4 ring-emerald-100 shadow-md">
+      <div class="min-w-0">
+        <div class="font-bold text-slate-800 truncate">{{ $user->nama }}</div>
+        <div class="text-xs text-slate-400 font-medium">{{ $user->peran === 'pak_rt' ? 'Pak RT — Admin Utama' : 'Sekretaris RT' }} • {{ $user->rt->label() }}</div>
+        @if($user->foto)
+        <label class="mt-2 flex items-center gap-2 text-xs font-semibold text-red-600 cursor-pointer"><input type="checkbox" name="hapus_foto" value="1" class="rounded border-slate-300"> Hapus foto profil</label>
+        @endif
+      </div>
+    </div>
+
+    <label class="block mt-5 text-sm font-bold text-slate-700">Foto Baru</label>
+    <input type="file" name="foto" accept="image/*" class="mt-1.5 w-full border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-500 font-medium bg-white file:mr-3 file:px-4 file:py-1.5 file:rounded-lg file:border-0 file:bg-blue-50 file:text-blue-700 file:font-bold file:text-xs hover:file:bg-blue-100 transition">
+    <p class="text-[11px] text-slate-400 font-medium mt-1.5">JPG, PNG, atau WebP — maks 2 MB. Foto tampil di sidebar dan kepala halaman dashboard.</p>
+    <script>
+      document.querySelector('input[name="foto"]').addEventListener('change', function (e) {
+        var f = e.target.files[0], img = document.getElementById('pratinjauFoto'), lama = document.getElementById('fotoSaatIni');
+        if (f) { img.src = URL.createObjectURL(f); img.classList.remove('hidden'); lama.classList.add('hidden'); }
+      });
+    </script>
+
+    <label class="block mt-5 text-sm font-bold text-slate-700">Nama Lengkap</label>
+    <input name="nama" value="{{ old('nama', $user->nama) }}" required class="mt-1.5 w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-medium focus:outline-none focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition">
+
+    <label class="block mt-5 text-sm font-bold text-slate-700">Email</label>
+    <input type="email" name="email" value="{{ old('email', $user->email) }}" required class="mt-1.5 w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-medium focus:outline-none focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition">
+    <p class="text-[11px] text-slate-400 font-medium mt-1.5">Email ini dipakai untuk masuk dashboard — perubahan berlaku pada login berikutnya.</p>
+
+    <label class="block mt-5 text-sm font-bold text-slate-700">No. HP</label>
+    <input name="nomor_hp" value="{{ old('nomor_hp', $user->nomor_hp) }}" placeholder="Mis. 0812xxxxxxx" class="mt-1.5 w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-medium placeholder-slate-400 focus:outline-none focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition">
+
+    <button class="mt-6 inline-flex items-center gap-2 bg-gradient-to-r from-blue-700 to-sky-500 hover:from-blue-800 hover:to-sky-600 text-white px-6 py-2.5 rounded-xl font-bold text-sm shadow-lg shadow-blue-600/25 transition-all hover:-translate-y-0.5">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+      Simpan Profil
+    </button>
+  </form>
+
+  <form method="POST" action="{{ route('admin.profil.sandi') }}" class="muncul kartu p-6 lg:p-7" style="animation-delay:180ms">
+    @csrf
+    @method('PUT')
+    <h3 class="font-extrabold text-slate-900">Ganti Kata Sandi</h3>
+    <p class="text-xs text-slate-400 font-medium mt-1">Ganti kata sandi awal dari tim dengan kata sandi Anda sendiri.</p>
+
+    @if($errors->hasAny(['kata_sandi_lama', 'kata_sandi_baru']))
+    <div class="mt-4 bg-red-50 border border-red-200 text-red-700 rounded-2xl px-4 py-3.5 text-sm font-medium">
+      <ul class="list-disc list-inside space-y-0.5">
+        @foreach($errors->all() as $e)<li>{{ $e }}</li>@endforeach
+      </ul>
+    </div>
+    @endif
+
+    <label class="block mt-5 text-sm font-bold text-slate-700">Kata Sandi Lama</label>
+    <input type="password" name="kata_sandi_lama" required autocomplete="current-password" class="mt-1.5 w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-medium focus:outline-none focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition">
+
+    <label class="block mt-5 text-sm font-bold text-slate-700">Kata Sandi Baru</label>
+    <input type="password" name="kata_sandi_baru" required autocomplete="new-password" class="mt-1.5 w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-medium focus:outline-none focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition">
+    <p class="text-[11px] text-slate-400 font-medium mt-1.5">Minimal 8 karakter.</p>
+
+    <label class="block mt-5 text-sm font-bold text-slate-700">Ulangi Kata Sandi Baru</label>
+    <input type="password" name="kata_sandi_baru_confirmation" required autocomplete="new-password" class="mt-1.5 w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-medium focus:outline-none focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition">
+
+    <button class="mt-6 inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white px-6 py-2.5 rounded-xl font-bold text-sm shadow-lg shadow-slate-900/20 transition-all hover:-translate-y-0.5">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/></svg>
+      Ubah Kata Sandi
+    </button>
+  </form>
+</div>
+@endsection

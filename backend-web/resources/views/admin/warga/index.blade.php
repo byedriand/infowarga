@@ -50,14 +50,17 @@
           </td>
           <td class="px-5 py-3.5 text-right">
             @if(auth()->user()->isPakRt())
-            <form method="POST" action="{{ route('admin.warga.verifikasi', $w) }}">
-              @csrf
-              @if($w->terverifikasi)
-              <button class="px-3.5 py-1.5 bg-white border border-slate-300 hover:border-red-300 hover:text-red-600 rounded-lg text-xs font-bold transition-all">Batalkan</button>
-              @else
-              <button class="px-3.5 py-1.5 bg-gradient-to-r from-blue-700 to-sky-500 hover:from-blue-800 hover:to-sky-600 text-white rounded-lg text-xs font-bold shadow-md shadow-blue-600/25 transition-all">Verifikasi</button>
-              @endif
-            </form>
+            <div class="flex items-center justify-end gap-2">
+              <a href="{{ route('admin.warga.edit', $w) }}" class="px-3.5 py-1.5 bg-white border border-slate-300 hover:border-blue-400 hover:text-blue-700 rounded-lg text-xs font-bold transition-all">Ubah Data</a>
+              <form method="POST" action="{{ route('admin.warga.verifikasi', $w) }}">
+                @csrf
+                @if($w->terverifikasi)
+                <button class="px-3.5 py-1.5 bg-white border border-slate-300 hover:border-red-300 hover:text-red-600 rounded-lg text-xs font-bold transition-all">Batalkan</button>
+                @else
+                <button class="px-3.5 py-1.5 bg-gradient-to-r from-blue-700 to-sky-500 hover:from-blue-800 hover:to-sky-600 text-white rounded-lg text-xs font-bold shadow-md shadow-blue-600/25 transition-all">Verifikasi</button>
+                @endif
+              </form>
+            </div>
             @endif
           </td>
         </tr>

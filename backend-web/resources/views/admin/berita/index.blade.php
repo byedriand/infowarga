@@ -30,11 +30,26 @@
   </a>
 </div>
 
-<div class="kartu mt-6 overflow-hidden">
+<form method="GET" class="muncul mt-6 flex flex-wrap items-center gap-2.5" style="animation-delay:120ms">
+  <div class="relative flex-1 min-w-[220px] max-w-md">
+    <svg class="w-5 h-5 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
+    <input name="cari" value="{{ request('cari') }}" placeholder="Cari di arsip berita penting..." class="w-full bg-white border border-slate-200 rounded-xl pl-11 pr-4 py-2.5 text-sm font-medium placeholder-slate-400 shadow-sm focus:outline-none focus:ring-4 focus:ring-rose-100 focus:border-rose-400 transition">
+  </div>
+  <button class="px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-bold text-sm shadow-md shadow-rose-600/20 transition-all">Cari</button>
+  @if(request('cari'))
+  <a href="{{ route('admin.berita.index') }}" class="px-4 py-2.5 bg-white border border-slate-300 hover:border-slate-400 rounded-xl font-bold text-sm text-slate-600 transition-all">Reset</a>
+  @endif
+  <span class="ml-auto text-xs text-slate-400 font-semibold">{{ $list->total() }} berita tersimpan di arsip — halaman {{ $list->currentPage() }} dari {{ $list->lastPage() }}</span>
+</form>
+
+<div class="kartu mt-4 overflow-hidden">
   <ul class="divide-y divide-slate-100">
     @forelse($list as $b)
     @php $verif = $pilVerif[$b->status_verifikasi] ?? ['bg-slate-100 text-slate-600 ring-slate-200', $b->status_verifikasi]; @endphp
     <li class="muncul p-5 lg:px-6 flex flex-wrap items-start gap-4 hover:bg-rose-50/40 transition-colors" style="animation-delay:{{ 100 + $loop->index * 70 }}ms">
+      @if($b->gambar_url)
+      <img src="{{ $b->gambar_url }}" alt="Foto lampiran {{ $b->judul }}" class="w-14 h-14 rounded-2xl object-cover border border-slate-200 shrink-0">
+      @endif
       <div class="min-w-0 flex-1">
         <div class="flex flex-wrap items-center gap-2">
           <span class="text-[10px] font-extrabold uppercase tracking-wide rounded-full px-2.5 py-1 ring-1 {{ $warnaKategori[strtolower($b->kategori)] ?? 'bg-slate-100 text-slate-600 ring-slate-200' }}">{{ $b->kategori }}</span>
@@ -70,8 +85,13 @@
     </li>
     @empty
     <li class="px-6 py-14 text-center">
+      @if(request('cari'))
+      <div class="text-sm font-bold text-slate-600">Tidak ditemukan untuk "{{ request('cari') }}"</div>
+      <p class="text-xs text-slate-400 mt-1">Coba kata kunci lain, atau klik Reset untuk melihat semua arsip.</p>
+      @else
       <div class="text-sm font-bold text-slate-600">Belum ada berita penting</div>
       <p class="text-xs text-slate-400 mt-1">Klik "Terbitkan Berita" untuk membuat berita pertama.</p>
+      @endif
     </li>
     @endforelse
   </ul>

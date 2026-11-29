@@ -44,14 +44,19 @@
         </span>
       </a>
 
-      <div class="kaca rounded-2xl p-4 mt-6 flex items-center gap-3">
+      <a href="{{ route('admin.profil.edit') }}" class="kaca rounded-2xl p-4 mt-6 flex items-center gap-3 transition-all hover:bg-white/15 group">
+        @if(auth()->user()->foto_url)
+        <img src="{{ auth()->user()->foto_url }}" alt="Foto {{ auth()->user()->nama }}" class="w-11 h-11 rounded-full object-cover ring-2 ring-white/40 shadow-lg shadow-blue-950/30 shrink-0">
+        @else
         <span class="w-11 h-11 rounded-full bg-gradient-to-br from-sky-300 to-blue-600 flex items-center justify-center font-extrabold text-lg shadow-lg shadow-blue-950/30 shrink-0">{{ strtoupper(substr(auth()->user()->nama, 0, 1)) }}</span>
+        @endif
         <span class="min-w-0">
           <span class="block font-bold truncate">{{ auth()->user()->nama }}</span>
           <span class="inline-flex items-center gap-1 mt-0.5 text-[11px] font-bold bg-sky-400/25 border border-sky-200/30 text-sky-100 rounded-full px-2 py-0.5">{{ auth()->user()->peran === 'pak_rt' ? 'Pak RT — Admin Utama' : 'Sekretaris RT' }}</span>
           <span class="block text-[11px] text-blue-200 mt-1">{{ auth()->user()->rt->label() }}</span>
+          <span class="block text-[11px] font-bold text-sky-300 mt-1 group-hover:text-white transition-colors">Ubah Profil &rsaquo;</span>
         </span>
-      </div>
+      </a>
     </div>
 
     <nav class="relative flex-1 px-4 py-5 space-y-1.5 text-sm">
@@ -112,10 +117,14 @@
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/></svg>
             {{ auth()->user()->rt->label() }}
           </span>
-          <span class="flex items-center gap-2.5 bg-white border border-slate-200 rounded-full pl-1.5 pr-3.5 py-1.5 shadow-sm">
+          <a href="{{ route('admin.profil.edit') }}" class="flex items-center gap-2.5 bg-white border border-slate-200 hover:border-blue-300 rounded-full pl-1.5 pr-3.5 py-1.5 shadow-sm transition-all" title="Ubah profil">
+            @if(auth()->user()->foto_url)
+            <img src="{{ auth()->user()->foto_url }}" alt="Foto {{ auth()->user()->nama }}" class="w-7 h-7 rounded-full object-cover">
+            @else
             <span class="w-7 h-7 rounded-full bg-gradient-to-br from-sky-400 to-blue-700 text-white flex items-center justify-center text-xs font-extrabold">{{ strtoupper(substr(auth()->user()->nama, 0, 1)) }}</span>
+            @endif
             <span class="text-xs font-bold text-slate-700 hidden lg:block">{{ auth()->user()->nama }}</span>
-          </span>
+          </a>
         </div>
       </div>
     </header>

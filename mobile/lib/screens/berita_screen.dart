@@ -39,6 +39,7 @@ class _BeritaScreenState extends State<BeritaScreen> {
       judul: b.judul,
       meta: '${_tgl(b.tanggalLaporan)} • Terverifikasi Pak RT',
       isi: b.deskripsi,
+      gambarUrl: b.gambarUrl,
     );
   }
 
