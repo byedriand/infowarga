@@ -446,5 +446,28 @@ if (bungkusHp && matchMedia('(hover:hover)').matches) {
   bungkusHp.addEventListener('mouseleave', () => hp.style.transform = '');
 }
 </script>
+<script>
+// Jalan pintas pengurus: halaman masuk SENGAJA tidak ditautkan di halaman publik
+// (sesuai proposal), jadi pengurus memakai pintasan keyboard ini:
+// tekan Ctrl+Shift+L, atau tekan huruf P tiga kali berurutan.
+(function () {
+  var tujuan = '{{ route('pengurus.login') }}';
+  var ketikP = 0, terakhir = 0;
+  document.addEventListener('keydown', function (e) {
+    if (e.ctrlKey && e.shiftKey && (e.key === 'L' || e.key === 'l')) {
+      window.location.href = tujuan;
+      return;
+    }
+    var target = e.target;
+    if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
+    if (e.key === 'p' || e.key === 'P') {
+      var kini = Date.now();
+      ketikP = (kini - terakhir < 700) ? ketikP + 1 : 1;
+      terakhir = kini;
+      if (ketikP >= 3) window.location.href = tujuan;
+    }
+  });
+})();
+</script>
 </body>
 </html>
