@@ -31,76 +31,169 @@ class _AspirasiDetailScreenState extends State<AspirasiDetailScreen> {
   Widget build(BuildContext context) {
     final a = _a;
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Detail Aspirasi', style: TextStyle(fontWeight: FontWeight.w700)),
-        backgroundColor: kBiru,
-        foregroundColor: Colors.white,
-      ),
-      body: _memuat
-          ? const Center(child: CircularProgressIndicator())
-          : a == null
-              ? const Center(child: Text('Aspirasi tidak ditemukan.'))
-              : ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(17),
-                      decoration: kartuPutih(radius: 20),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              PilKategori(teks: a.kategori, warna: warnaKategoriAspirasi(a.kategori)),
-                              const Spacer(),
-                              PilStatus(status: a.status, label: a.label),
-                            ],
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            decoration: const BoxDecoration(
+              gradient: gradBiru,
+              borderRadius: BorderRadius.vertical(bottom: Radius.circular(28)),
+            ),
+            child: Stack(
+              children: [
+                Positioned(
+                  top: -40,
+                  right: -26,
+                  child: Container(
+                    width: 130,
+                    height: 130,
+                    decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: 0.09)),
+                  ),
+                ),
+                SafeArea(
+                  bottom: false,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(14, 8, 18, 20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            IconButton(
+                              onPressed: () => Navigator.of(context).pop(),
+                              icon: const Icon(Icons.arrow_back_rounded, color: Colors.white, size: 21),
+                              style: IconButton.styleFrom(backgroundColor: Colors.white.withValues(alpha: 0.16)),
+                            ),
+                            const SizedBox(width: 4),
+                            const Text('Detail Aspirasi', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800)),
+                          ],
+                        ),
+                        if (a != null) ...[
+                          const SizedBox(height: 14),
+                          Padding(
+                            padding: const EdgeInsets.only(left: 6),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(999)),
+                                      child: Text(
+                                        a.kategori.toUpperCase(),
+                                        style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 0.6, color: warnaKategoriAspirasi(a.kategori)),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white.withValues(alpha: 0.18),
+                                        borderRadius: BorderRadius.circular(999),
+                                        border: Border.all(color: Colors.white.withValues(alpha: 0.3)),
+                                      ),
+                                      child: Text(a.label, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Colors.white)),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 10),
+                                Text(a.judul, style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800, height: 1.25)),
+                                const SizedBox(height: 5),
+                                Row(
+                                  children: [
+                                    Icon(Icons.schedule_rounded, size: 14, color: Colors.white.withValues(alpha: 0.8)),
+                                    const SizedBox(width: 4),
+                                    Text('Dikirim ${_tgl(a.dibuat)}', style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 12.5)),
+                                  ],
+                                ),
+                              ],
+                            ),
                           ),
-                          const SizedBox(height: 11),
-                          Text(a.judul, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: kTinta)),
-                          const SizedBox(height: 5),
-                          Row(
-                            children: [
-                              const Icon(Icons.schedule_rounded, size: 14, color: kAbu),
-                              const SizedBox(width: 4),
-                              Text('Dikirim ${_tgl(a.dibuat)}', style: const TextStyle(color: kAbu, fontSize: 12.5)),
-                            ],
-                          ),
-                          const SizedBox(height: 12),
-                          Text(a.isi, style: const TextStyle(fontSize: 14.5, height: 1.55, color: Color(0xFF1E293B))),
                         ],
-                      ),
+                      ],
                     ),
-                    const SizedBox(height: 22),
-                    const Text('Status Laporan Anda', style: TextStyle(fontSize: 16.5, fontWeight: FontWeight.w800, color: kTinta)),
-                    const SizedBox(height: 10),
-                    Container(
-                      padding: const EdgeInsets.fromLTRB(17, 17, 17, 7),
-                      decoration: kartuPutih(radius: 20),
-                      child: Column(
-                        children: _bangunLinimasa(a),
-                      ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: _memuat
+                ? const Padding(
+                    padding: EdgeInsets.fromLTRB(16, 18, 16, 0),
+                    child: Column(
+                      children: [
+                        BlokKerangka(tinggi: 110, radius: 20),
+                        SizedBox(height: 14),
+                        BlokKerangka(tinggi: 240, radius: 20),
+                      ],
                     ),
-                    const SizedBox(height: 14),
-                    Container(
-                      padding: const EdgeInsets.all(13),
-                      decoration: BoxDecoration(color: const Color(0xFFEFF6FF), borderRadius: BorderRadius.circular(14)),
-                      child: const Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                  )
+                : a == null
+                    ? const Center(child: Text('Aspirasi tidak ditemukan.'))
+                    : ListView(
+                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
                         children: [
-                          Icon(Icons.lock_rounded, size: 16, color: kBiru),
-                          SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              'Isi aspirasi ini hanya dapat dilihat oleh kamu dan Pak RT.',
-                              style: TextStyle(fontSize: 12.5, color: kBiruGelap),
+                          Muncul(
+                            child: Container(
+                              padding: const EdgeInsets.all(17),
+                              decoration: kartuPutih(radius: 20),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Row(
+                                    children: [
+                                      UbinIkon(ikon: Icons.description_rounded, gradien: gradLangit, ukuran: 36, ikonUkuran: 18),
+                                      SizedBox(width: 10),
+                                      Text('Isi Aspirasi', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: kTinta)),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 12),
+                                  Text(a.isi, style: const TextStyle(fontSize: 14.5, height: 1.55, color: Color(0xFF1E293B))),
+                                ],
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 22),
+                          const Text('Status Laporan Anda', style: TextStyle(fontSize: 16.5, fontWeight: FontWeight.w800, color: kTinta)),
+                          const SizedBox(height: 4),
+                          const Text('Pantau perjalanan aspirasimu dari diterima sampai selesai.',
+                              style: TextStyle(color: kAbu, fontSize: 12.5)),
+                          const SizedBox(height: 10),
+                          Muncul(
+                            tundaMs: 110,
+                            child: Container(
+                              padding: const EdgeInsets.fromLTRB(17, 17, 17, 7),
+                              decoration: kartuPutih(radius: 20),
+                              child: Column(
+                                children: _bangunLinimasa(a),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          Container(
+                            padding: const EdgeInsets.all(13),
+                            decoration: BoxDecoration(color: const Color(0xFFEFF6FF), borderRadius: BorderRadius.circular(14)),
+                            child: const Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Icon(Icons.lock_rounded, size: 16, color: kBiru),
+                                SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    'Isi aspirasi ini hanya dapat dilihat oleh kamu dan Pak RT.',
+                                    style: TextStyle(fontSize: 12.5, color: kBiruGelap),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ],
                       ),
-                    ),
-                  ],
-                ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -125,15 +218,16 @@ class _AspirasiDetailScreenState extends State<AspirasiDetailScreen> {
                   width: 28,
                   height: 28,
                   decoration: BoxDecoration(
+                    gradient: tercapai ? gradHijau : null,
                     color: tercapai
-                        ? const Color(0xFF16A34A)
+                        ? null
                         : saatIni
                             ? const Color(0xFFF59E0B)
                             : Colors.white,
                     shape: BoxShape.circle,
                     border: Border.all(
                       color: tercapai
-                          ? const Color(0xFF16A34A)
+                          ? const Color(0xFF059669)
                           : saatIni
                               ? const Color(0xFFF59E0B)
                               : const Color(0xFFCBD5E1),
@@ -154,7 +248,11 @@ class _AspirasiDetailScreenState extends State<AspirasiDetailScreen> {
                     width: 2,
                     height: 30,
                     margin: const EdgeInsets.symmetric(vertical: 3),
-                    color: i < idxKini ? const Color(0xFF16A34A) : kGaris,
+                    decoration: BoxDecoration(
+                      gradient: i < idxKini ? gradHijau : null,
+                      color: i < idxKini ? null : kGaris,
+                      borderRadius: BorderRadius.circular(99),
+                    ),
                   ),
               ],
             ),

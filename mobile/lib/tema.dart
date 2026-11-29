@@ -308,6 +308,250 @@ class TombolGradien extends StatelessWidget {
   }
 }
 
+const gradHijau = LinearGradient(
+  colors: [Color(0xFF047857), Color(0xFF059669), Color(0xFF34D399)],
+  begin: Alignment.topLeft,
+  end: Alignment.bottomRight,
+);
+
+const gradOranye = LinearGradient(
+  colors: [Color(0xFFB45309), Color(0xFFD97706), Color(0xFFFBBF24)],
+  begin: Alignment.topLeft,
+  end: Alignment.bottomRight,
+);
+
+const gradUngu = LinearGradient(
+  colors: [Color(0xFF4338CA), Color(0xFF6366F1), Color(0xFFA5B4FC)],
+  begin: Alignment.topLeft,
+  end: Alignment.bottomRight,
+);
+
+const gradMerahMuda = LinearGradient(
+  colors: [Color(0xFFBE123C), Color(0xFFE11D48), Color(0xFFFB7185)],
+  begin: Alignment.topLeft,
+  end: Alignment.bottomRight,
+);
+
+const gradLangit = LinearGradient(
+  colors: [Color(0xFF0369A1), Color(0xFF0284C7), Color(0xFF38BDF8)],
+  begin: Alignment.topLeft,
+  end: Alignment.bottomRight,
+);
+
+/// Animasi masuk berjenjang: elemen memudar sambil naik perlahan.
+class Muncul extends StatefulWidget {
+  final Widget child;
+  final int tundaMs;
+  const Muncul({super.key, required this.child, this.tundaMs = 0});
+
+  @override
+  State<Muncul> createState() => _MunculState();
+}
+
+class _MunculState extends State<Muncul> with SingleTickerProviderStateMixin {
+  late final AnimationController _pengendali;
+
+  @override
+  void initState() {
+    super.initState();
+    _pengendali = AnimationController(vsync: this, duration: const Duration(milliseconds: 480));
+    if (widget.tundaMs == 0) {
+      _pengendali.forward();
+    } else {
+      Future.delayed(Duration(milliseconds: widget.tundaMs), () {
+        if (mounted) _pengendali.forward();
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _pengendali.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _pengendali,
+      builder: (context, child) {
+        final t = Curves.easeOutCubic.transform(_pengendali.value);
+        return Opacity(
+          opacity: t,
+          child: Transform.translate(offset: Offset(0, 16 * (1 - t)), child: child),
+        );
+      },
+      child: widget.child,
+    );
+  }
+}
+
+/// Blok kerangka berdenyut untuk keadaan memuat (skeleton).
+class BlokKerangka extends StatefulWidget {
+  final double? lebar;
+  final double tinggi;
+  final double radius;
+  const BlokKerangka({super.key, this.lebar, required this.tinggi, this.radius = 10});
+
+  @override
+  State<BlokKerangka> createState() => _BlokKerangkaState();
+}
+
+class _BlokKerangkaState extends State<BlokKerangka> with SingleTickerProviderStateMixin {
+  late final AnimationController _pengendali;
+
+  @override
+  void initState() {
+    super.initState();
+    _pengendali = AnimationController(vsync: this, duration: const Duration(milliseconds: 850))..repeat(reverse: true);
+  }
+
+  @override
+  void dispose() {
+    _pengendali.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _pengendali,
+      builder: (context, _) {
+        final t = 0.45 + 0.55 * _pengendali.value;
+        return Container(
+          width: widget.lebar,
+          height: widget.tinggi,
+          decoration: BoxDecoration(
+            color: const Color(0xFFE2E8F0).withValues(alpha: t),
+            borderRadius: BorderRadius.circular(widget.radius),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Kerangka daftar: beberapa kartu tiruan selama data dimuat.
+class KerangkaDaftar extends StatelessWidget {
+  final int jumlah;
+  const KerangkaDaftar({super.key, this.jumlah = 4});
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView.builder(
+      padding: const EdgeInsets.fromLTRB(16, 2, 16, 24),
+      itemCount: jumlah,
+      itemBuilder: (_, i) => Container(
+        margin: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.all(14),
+        decoration: kartuPutih(radius: 18),
+        child: const Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            BlokKerangka(lebar: 44, tinggi: 44, radius: 13),
+            SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  BlokKerangka(lebar: 170, tinggi: 13),
+                  SizedBox(height: 8),
+                  BlokKerangka(tinggi: 11),
+                  SizedBox(height: 6),
+                  BlokKerangka(lebar: 210, tinggi: 11),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Ubin ikon bergradien dengan bayangan berwarna.
+class UbinIkon extends StatelessWidget {
+  final IconData ikon;
+  final Gradient gradien;
+  final double ukuran;
+  final double ikonUkuran;
+  const UbinIkon({super.key, required this.ikon, required this.gradien, this.ukuran = 44, this.ikonUkuran = 21});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: ukuran,
+      height: ukuran,
+      decoration: BoxDecoration(
+        gradient: gradien,
+        borderRadius: BorderRadius.circular(ukuran * 0.3),
+        boxShadow: [
+          BoxShadow(color: gradien.colors.last.withValues(alpha: 0.45), blurRadius: 10, offset: const Offset(0, 4)),
+        ],
+      ),
+      child: Icon(ikon, color: Colors.white, size: ikonUkuran),
+    );
+  }
+}
+
+/// Keadaan kosong yang ramah: ikon besar, judul, penjelasan, aksi opsional.
+class KeadaanKosong extends StatelessWidget {
+  final IconData ikon;
+  final Gradient gradien;
+  final String judul;
+  final String pesan;
+  final String? aksiLabel;
+  final VoidCallback? onAksi;
+  const KeadaanKosong({
+    super.key,
+    required this.ikon,
+    required this.gradien,
+    required this.judul,
+    required this.pesan,
+    this.aksiLabel,
+    this.onAksi,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      children: [
+        const SizedBox(height: 84),
+        Center(
+          child: Container(
+            width: 92,
+            height: 92,
+            decoration: BoxDecoration(
+              gradient: gradien,
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(color: gradien.colors.last.withValues(alpha: 0.4), blurRadius: 24, offset: const Offset(0, 10)),
+              ],
+            ),
+            child: Icon(ikon, color: Colors.white, size: 42),
+          ),
+        ),
+        const SizedBox(height: 20),
+        Text(judul, textAlign: TextAlign.center, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: kTinta)),
+        const SizedBox(height: 6),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 40),
+          child: Text(pesan, textAlign: TextAlign.center, style: const TextStyle(color: kAbu, fontSize: 13.5, height: 1.5)),
+        ),
+        if (aksiLabel != null && onAksi != null) ...[
+          const SizedBox(height: 20),
+          Center(
+            child: SizedBox(
+              width: 220,
+              child: TombolGradien(label: aksiLabel!, onTekan: onAksi),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
 String inisialNama(String nama) {
   final bagian = nama.trim().split(RegExp(r'\s+')).where((s) => s.isNotEmpty).toList();
   if (bagian.isEmpty) return '?';

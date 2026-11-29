@@ -95,6 +95,31 @@ class _AspirasiScreenState extends State<AspirasiScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Row(
             children: [
+              Expanded(
+                child: _KartuRingkasan(
+                  ikon: Icons.hourglass_top_rounded,
+                  gradien: gradOranye,
+                  angka: '$_nBerlangsung',
+                  label: 'Sedang Diproses',
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _KartuRingkasan(
+                  ikon: Icons.check_circle_rounded,
+                  gradien: gradHijau,
+                  angka: '$_nSelesai',
+                  label: 'Sudah Selesai',
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 14),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Row(
+            children: [
               _ChipFilter(label: 'Semua (${_list.length})', aktif: _filter == 'semua', onTekan: () => setState(() => _filter = 'semua')),
               const SizedBox(width: 8),
               _ChipFilter(label: 'Diproses ($_nBerlangsung)', aktif: _filter == 'berlangsung', onTekan: () => setState(() => _filter = 'berlangsung')),
@@ -108,32 +133,59 @@ class _AspirasiScreenState extends State<AspirasiScreen> {
           child: RefreshIndicator(
             onRefresh: _muat,
             child: _memuat
-                ? const Center(child: CircularProgressIndicator())
+                ? const KerangkaDaftar()
                 : tampil.isEmpty
-                    ? ListView(
-                        children: const [
-                          SizedBox(height: 100),
-                          Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 32),
-                            child: Text(
-                              'Belum ada aspirasi di kategori ini. Tekan "Aspirasi Baru" untuk menyampaikan saran, keluhan, atau laporan ke Pak RT.',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(color: kAbu),
-                            ),
-                          ),
-                        ],
+                    ? KeadaanKosong(
+                        ikon: Icons.forum_rounded,
+                        gradien: gradHijau,
+                        judul: 'Belum Ada Aspirasi',
+                        pesan: 'Sampaikan saran, keluhan, atau laporanmu ke Pak RT — statusnya bisa kamu pantau tahap demi tahap di sini.',
+                        aksiLabel: 'Buat Aspirasi',
+                        onAksi: _baru,
                       )
                     : ListView.builder(
                         padding: const EdgeInsets.fromLTRB(16, 2, 16, 24),
                         itemCount: tampil.length,
                         itemBuilder: (_, i) => Padding(
                           padding: const EdgeInsets.only(bottom: 10),
-                          child: _KartuAspirasi(a: tampil[i]),
+                          child: Muncul(
+                            tundaMs: (i * 60).clamp(0, 360),
+                            child: _KartuAspirasi(a: tampil[i]),
+                          ),
                         ),
                       ),
           ),
         ),
       ],
+    );
+  }
+}
+
+class _KartuRingkasan extends StatelessWidget {
+  final IconData ikon;
+  final Gradient gradien;
+  final String angka;
+  final String label;
+  const _KartuRingkasan({required this.ikon, required this.gradien, required this.angka, required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
+      decoration: kartuPutih(radius: 16),
+      child: Row(
+        children: [
+          UbinIkon(ikon: ikon, gradien: gradien, ukuran: 38, ikonUkuran: 18),
+          const SizedBox(width: 10),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(angka, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: kTinta)),
+              Text(label, style: const TextStyle(fontSize: 11, color: kAbu), maxLines: 1, overflow: TextOverflow.ellipsis),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
@@ -157,6 +209,9 @@ class _ChipFilter extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(999),
             border: Border.all(color: aktif ? kBiru : kGaris),
+            boxShadow: aktif
+                ? [BoxShadow(color: kBiru.withValues(alpha: 0.3), blurRadius: 8, offset: const Offset(0, 3))]
+                : null,
           ),
           child: Text(
             label,
@@ -202,13 +257,18 @@ class _KartuAspirasi extends StatelessWidget {
               const SizedBox(height: 3),
               Text(a.isi, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFF475569), fontSize: 13, height: 1.35)),
               const SizedBox(height: 12),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(99),
-                child: LinearProgressIndicator(
-                  value: tahap / kunci.length,
-                  minHeight: 5,
-                  backgroundColor: kGaris,
-                  color: PilStatus.warna(a.status),
+              TweenAnimationBuilder<double>(
+                tween: Tween(begin: 0, end: tahap / kunci.length),
+                duration: const Duration(milliseconds: 800),
+                curve: Curves.easeOutCubic,
+                builder: (context, nilai, _) => ClipRRect(
+                  borderRadius: BorderRadius.circular(99),
+                  child: LinearProgressIndicator(
+                    value: nilai,
+                    minHeight: 6,
+                    backgroundColor: kGaris,
+                    color: PilStatus.warna(a.status),
+                  ),
                 ),
               ),
               const SizedBox(height: 8),

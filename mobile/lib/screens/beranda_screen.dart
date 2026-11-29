@@ -61,10 +61,10 @@ class _BerandaScreenState extends State<BerandaScreen> {
 
   String _sapaan() {
     final jam = DateTime.now().hour;
-    if (jam < 11) return 'Selamat pagi,';
-    if (jam < 15) return 'Selamat siang,';
-    if (jam < 19) return 'Selamat sore,';
-    return 'Selamat malam,';
+    if (jam < 11) return 'Selamat pagi';
+    if (jam < 15) return 'Selamat siang';
+    if (jam < 19) return 'Selamat sore';
+    return 'Selamat malam';
   }
 
   void _bukaBerita(Berita b) {
@@ -96,25 +96,85 @@ class _BerandaScreenState extends State<BerandaScreen> {
     return RefreshIndicator(
       onRefresh: _muat,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+        padding: const EdgeInsets.fromLTRB(16, 2, 16, 26),
         children: [
-          Text(_sapaan(), style: const TextStyle(color: kAbu, fontSize: 13.5)),
-          const SizedBox(height: 2),
-          Text(_saya?.nama ?? 'Warga', style: const TextStyle(fontSize: 23, fontWeight: FontWeight.w800, color: kTinta)),
-          const SizedBox(height: 8),
-          Align(
-            alignment: Alignment.centerLeft,
+          Muncul(
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-              decoration: BoxDecoration(color: const Color(0xFFEFF6FF), borderRadius: BorderRadius.circular(999)),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
+              decoration: BoxDecoration(
+                gradient: gradBiru,
+                borderRadius: BorderRadius.circular(26),
+                boxShadow: [
+                  BoxShadow(color: kBiru.withValues(alpha: 0.38), blurRadius: 22, offset: const Offset(0, 10)),
+                ],
+              ),
+              child: Stack(
                 children: [
-                  const Icon(Icons.location_on_rounded, size: 13, color: kBiru),
-                  const SizedBox(width: 4),
-                  Text(
-                    rt == null ? 'Warga' : 'Warga • RT ${rt.nomorRt} / RW ${rt.nomorRw}',
-                    style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: kBiru),
+                  Positioned(
+                    top: -38,
+                    right: -22,
+                    child: Container(
+                      width: 140,
+                      height: 140,
+                      decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: 0.10)),
+                    ),
+                  ),
+                  Positioned(
+                    bottom: -52,
+                    left: -18,
+                    child: Container(
+                      width: 120,
+                      height: 120,
+                      decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: 0.07)),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(19, 18, 19, 18),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          _sapaan(),
+                          style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 13, fontWeight: FontWeight.w600),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          _saya?.nama ?? 'Warga',
+                          style: const TextStyle(color: Colors.white, fontSize: 23, fontWeight: FontWeight.w800),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const SizedBox(height: 10),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.18),
+                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(color: Colors.white.withValues(alpha: 0.25)),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.location_on_rounded, size: 13, color: Colors.white),
+                              const SizedBox(width: 4),
+                              Text(
+                                rt == null ? 'Warga' : 'Warga • RT ${rt.nomorRt} / RW ${rt.nomorRw} — ${rt.namaWilayah}',
+                                style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: Colors.white),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        Row(
+                          children: [
+                            _StatKaca(angka: '${_pengumuman.length}', label: 'Pengumuman'),
+                            const SizedBox(width: 9),
+                            _StatKaca(angka: '${_berita.length}', label: 'Berita Penting'),
+                            const SizedBox(width: 9),
+                            _StatKaca(angka: '${_aspirasi.length}', label: 'Aspirasi Saya'),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
@@ -123,92 +183,124 @@ class _BerandaScreenState extends State<BerandaScreen> {
           if (_galat != null)
             Padding(
               padding: const EdgeInsets.only(top: 14),
-              child: Text(_galat!, style: const TextStyle(color: Colors.red, fontSize: 13)),
+              child: Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(color: const Color(0xFFFEF2F2), borderRadius: BorderRadius.circular(12)),
+                child: Text(_galat!, style: const TextStyle(color: Color(0xFFB91C1C), fontSize: 13)),
+              ),
             ),
-          if (_memuat) const Padding(padding: EdgeInsets.only(top: 36), child: Center(child: CircularProgressIndicator())),
+          if (_memuat) ...[
+            const SizedBox(height: 20),
+            const BlokKerangka(tinggi: 120, radius: 22),
+            const SizedBox(height: 14),
+            const Row(
+              children: [
+                Expanded(child: BlokKerangka(tinggi: 104, radius: 20)),
+                SizedBox(width: 12),
+                Expanded(child: BlokKerangka(tinggi: 104, radius: 20)),
+              ],
+            ),
+          ],
           if (beritaUtama != null) ...[
             const SizedBox(height: 18),
-            _KartuBeritaPenting(berita: beritaUtama, onTekan: () => _bukaBerita(beritaUtama)),
+            Muncul(
+              tundaMs: 90,
+              child: _KartuBeritaPenting(berita: beritaUtama, onTekan: () => _bukaBerita(beritaUtama)),
+            ),
           ],
           const SizedBox(height: 18),
-          GridView.count(
-            crossAxisCount: 2,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 12,
-            crossAxisSpacing: 12,
-            childAspectRatio: 1.32,
-            children: [
-              _KartuMenu(
-                ikon: Icons.campaign_rounded,
-                warna: kBiru,
-                judul: 'Pengumuman',
-                sub: '${_pengumuman.length} info terbit',
-                onTekan: () => widget.keTab(1),
-              ),
-              _KartuMenu(
-                ikon: Icons.newspaper_rounded,
-                warna: const Color(0xFFD97706),
-                judul: 'Berita Penting',
-                sub: '${_berita.length} berita terverifikasi',
-                onTekan: () => widget.keTab(2),
-              ),
-              _KartuMenu(
-                ikon: Icons.forum_rounded,
-                warna: const Color(0xFF059669),
-                judul: 'Aspirasi Saya',
-                sub: '${_aspirasi.length} terkirim',
-                onTekan: () => widget.keTab(3),
-              ),
-              _KartuMenu(
-                ikon: Icons.notifications_rounded,
-                warna: const Color(0xFFE11D48),
-                judul: 'Notifikasi',
-                sub: _belumDibaca > 0 ? '$_belumDibaca belum dibaca' : 'Tidak ada yang baru',
-                onTekan: () => widget.keTab(4),
-              ),
-            ],
+          Muncul(
+            tundaMs: 140,
+            child: GridView.count(
+              crossAxisCount: 2,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              mainAxisSpacing: 12,
+              crossAxisSpacing: 12,
+              childAspectRatio: 1.28,
+              children: [
+                _KartuMenu(
+                  ikon: Icons.campaign_rounded,
+                  gradien: gradBiru,
+                  judul: 'Pengumuman',
+                  sub: '${_pengumuman.length} info terbit',
+                  onTekan: () => widget.keTab(1),
+                ),
+                _KartuMenu(
+                  ikon: Icons.newspaper_rounded,
+                  gradien: gradOranye,
+                  judul: 'Berita Penting',
+                  sub: '${_berita.length} berita terverifikasi',
+                  onTekan: () => widget.keTab(2),
+                ),
+                _KartuMenu(
+                  ikon: Icons.forum_rounded,
+                  gradien: gradHijau,
+                  judul: 'Aspirasi Saya',
+                  sub: '${_aspirasi.length} terkirim',
+                  onTekan: () => widget.keTab(3),
+                ),
+                _KartuMenu(
+                  ikon: Icons.notifications_rounded,
+                  gradien: gradMerahMuda,
+                  judul: 'Notifikasi',
+                  sub: _belumDibaca > 0 ? '$_belumDibaca belum dibaca' : 'Tidak ada yang baru',
+                  onTekan: () => widget.keTab(4),
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 22),
           JudulSeksi(teks: 'Pengumuman Terbaru', aksiLabel: 'Lihat Semua', onAksi: () => widget.keTab(1)),
           const SizedBox(height: 10),
           if (!_memuat && _pengumuman.isEmpty)
             const Text('Belum ada pengumuman dari pengurus RT.', style: TextStyle(color: kAbu)),
-          ..._pengumuman.take(3).map((p) => Padding(
+          ..._pengumuman.take(3).toList().asMap().entries.map((e) => Padding(
                 padding: const EdgeInsets.only(bottom: 10),
-                child: _BarisPengumuman(p: p, tgl: _tgl(p.tanggalTerbit), onTekan: () => _bukaPengumuman(p)),
+                child: Muncul(
+                  tundaMs: 180 + e.key * 70,
+                  child: _BarisPengumuman(p: e.value, tgl: _tgl(e.value.tanggalTerbit), onTekan: () => _bukaPengumuman(e.value)),
+                ),
               )),
           if (_aspirasi.isNotEmpty) ...[
             const SizedBox(height: 12),
             JudulSeksi(teks: 'Aspirasi Terakhir', aksiLabel: 'Semua', onAksi: () => widget.keTab(3)),
             const SizedBox(height: 10),
-            ..._aspirasi.take(2).map((a) => Padding(
+            ..._aspirasi.take(2).toList().asMap().entries.map((e) => Padding(
                   padding: const EdgeInsets.only(bottom: 10),
-                  child: Material(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(18),
-                    child: InkWell(
+                  child: Muncul(
+                    tundaMs: 200 + e.key * 70,
+                    child: Material(
+                      color: Colors.white,
                       borderRadius: BorderRadius.circular(18),
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute(builder: (_) => AspirasiDetailScreen(id: a.id)),
-                      ),
-                      child: Container(
-                        padding: const EdgeInsets.all(14),
-                        decoration: kartuPutih(radius: 18),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(a.judul, style: const TextStyle(fontWeight: FontWeight.w700, color: kTinta), maxLines: 1, overflow: TextOverflow.ellipsis),
-                                  const SizedBox(height: 3),
-                                  Text(_tgl(a.dibuat), style: const TextStyle(color: kAbu, fontSize: 12)),
-                                ],
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(18),
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute(builder: (_) => AspirasiDetailScreen(id: e.value.id)),
+                        ),
+                        child: Container(
+                          padding: const EdgeInsets.all(14),
+                          decoration: kartuPutih(radius: 18),
+                          child: Row(
+                            children: [
+                              const UbinIkon(ikon: Icons.forum_rounded, gradien: gradHijau, ukuran: 40, ikonUkuran: 19),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(e.value.judul,
+                                        style: const TextStyle(fontWeight: FontWeight.w700, color: kTinta),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis),
+                                    const SizedBox(height: 3),
+                                    Text(_tgl(e.value.dibuat), style: const TextStyle(color: kAbu, fontSize: 12)),
+                                  ],
+                                ),
                               ),
-                            ),
-                            PilStatus(status: a.status, label: a.label),
-                          ],
+                              PilStatus(status: e.value.status, label: e.value.label),
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -216,6 +308,33 @@ class _BerandaScreenState extends State<BerandaScreen> {
                 )),
           ],
         ],
+      ),
+    );
+  }
+}
+
+class _StatKaca extends StatelessWidget {
+  final String angka;
+  final String label;
+  const _StatKaca({required this.angka, required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.14),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(angka, style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w800)),
+            Text(label, style: TextStyle(color: Colors.white.withValues(alpha: 0.8), fontSize: 10.5), maxLines: 1, overflow: TextOverflow.ellipsis),
+          ],
+        ),
       ),
     );
   }
@@ -247,13 +366,23 @@ class _KartuBeritaPenting extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Container(
-                    padding: const EdgeInsets.all(7),
-                    decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-                    child: const Icon(Icons.warning_amber_rounded, color: Color(0xFFDC2626), size: 18),
+                  Apung(
+                    jarak: 2,
+                    durasiMs: 1800,
+                    child: Container(
+                      padding: const EdgeInsets.all(7),
+                      decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                      child: const Icon(Icons.warning_amber_rounded, color: Color(0xFFDC2626), size: 18),
+                    ),
                   ),
                   const SizedBox(width: 9),
                   const Text('Berita Penting Baru', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15)),
+                  const Spacer(),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.22), borderRadius: BorderRadius.circular(999)),
+                    child: const Text('DARURAT', style: TextStyle(color: Colors.white, fontSize: 9.5, fontWeight: FontWeight.w800, letterSpacing: 0.8)),
+                  ),
                 ],
               ),
               const SizedBox(height: 10),
@@ -291,11 +420,11 @@ class _KartuBeritaPenting extends StatelessWidget {
 
 class _KartuMenu extends StatelessWidget {
   final IconData ikon;
-  final Color warna;
+  final Gradient gradien;
   final String judul;
   final String sub;
   final VoidCallback onTekan;
-  const _KartuMenu({required this.ikon, required this.warna, required this.judul, required this.sub, required this.onTekan});
+  const _KartuMenu({required this.ikon, required this.gradien, required this.judul, required this.sub, required this.onTekan});
 
   @override
   Widget build(BuildContext context) {
@@ -312,11 +441,7 @@ class _KartuMenu extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Container(
-                padding: const EdgeInsets.all(9),
-                decoration: BoxDecoration(color: warna.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(13)),
-                child: Icon(ikon, color: warna, size: 21),
-              ),
+              UbinIkon(ikon: ikon, gradien: gradien, ukuran: 46, ikonUkuran: 22),
               const SizedBox(height: 10),
               Text(judul, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5, color: kTinta)),
               const SizedBox(height: 1),
@@ -349,11 +474,19 @@ class _BarisPengumuman extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(color: const Color(0xFFEFF6FF), borderRadius: BorderRadius.circular(13)),
-                child: const Icon(Icons.campaign_rounded, color: kBiru, size: 20),
-              ),
+              if (p.gambarUrl != null)
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(13),
+                  child: Image.network(
+                    p.gambarUrl!,
+                    width: 52,
+                    height: 52,
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stack) => const UbinIkon(ikon: Icons.campaign_rounded, gradien: gradBiru, ukuran: 52, ikonUkuran: 22),
+                  ),
+                )
+              else
+                const UbinIkon(ikon: Icons.campaign_rounded, gradien: gradBiru, ukuran: 52, ikonUkuran: 22),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(

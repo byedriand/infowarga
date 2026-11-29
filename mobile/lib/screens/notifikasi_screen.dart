@@ -30,11 +30,13 @@ class _NotifikasiScreenState extends State<NotifikasiScreen> {
     }
   }
 
-  (IconData, Color) _gaya(String jenis) => switch (jenis) {
-        'berita_penting' => (Icons.newspaper_rounded, const Color(0xFFD97706)),
-        'status_aspirasi' => (Icons.forum_rounded, const Color(0xFF059669)),
-        'pengumuman' => (Icons.campaign_rounded, kBiru),
-        _ => (Icons.notifications_rounded, kBiru),
+  int get _belumDibaca => _list.where((n) => !n.sudahDibaca).length;
+
+  (IconData, Gradient) _gaya(String jenis) => switch (jenis) {
+        'berita_penting' => (Icons.newspaper_rounded, gradOranye),
+        'status_aspirasi' => (Icons.forum_rounded, gradHijau),
+        'pengumuman' => (Icons.campaign_rounded, gradBiru),
+        _ => (Icons.notifications_rounded, gradUngu),
       };
 
   @override
@@ -42,14 +44,27 @@ class _NotifikasiScreenState extends State<NotifikasiScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Padding(
-          padding: EdgeInsets.fromLTRB(16, 4, 16, 0),
-          child: Column(
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+          child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Notifikasi', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: kTinta)),
-              SizedBox(height: 2),
-              Text('Pengumuman baru, berita penting & perubahan status aspirasimu.', style: TextStyle(color: kAbu, fontSize: 13)),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Notifikasi', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: kTinta)),
+                    SizedBox(height: 2),
+                    Text('Pengumuman baru, berita penting & perubahan status aspirasimu.', style: TextStyle(color: kAbu, fontSize: 13)),
+                  ],
+                ),
+              ),
+              if (!_memuat && _belumDibaca > 0)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+                  decoration: BoxDecoration(color: const Color(0xFFFEF2F2), borderRadius: BorderRadius.circular(999)),
+                  child: Text('$_belumDibaca baru', style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: Color(0xFFDC2626))),
+                ),
             ],
           ),
         ),
@@ -58,68 +73,73 @@ class _NotifikasiScreenState extends State<NotifikasiScreen> {
           child: RefreshIndicator(
             onRefresh: _muat,
             child: _memuat
-                ? const Center(child: CircularProgressIndicator())
+                ? const KerangkaDaftar()
                 : _list.isEmpty
-                    ? ListView(
-                        children: const [
-                          SizedBox(height: 120),
-                          Center(child: Text('Belum ada notifikasi.', style: TextStyle(color: kAbu))),
-                        ],
+                    ? const KeadaanKosong(
+                        ikon: Icons.notifications_rounded,
+                        gradien: gradUngu,
+                        judul: 'Belum Ada Notifikasi',
+                        pesan: 'Notifikasi pengumuman baru, berita penting, dan perubahan status aspirasimu akan muncul di sini.',
                       )
                     : ListView.builder(
                         padding: const EdgeInsets.fromLTRB(16, 2, 16, 24),
                         itemCount: _list.length,
                         itemBuilder: (_, i) {
                           final n = _list[i];
-                          final (ikon, warna) = _gaya(n.jenis);
+                          final (ikon, gradien) = _gaya(n.jenis);
                           return Padding(
                             padding: const EdgeInsets.only(bottom: 10),
-                            child: Material(
-                              color: n.sudahDibaca ? Colors.white : const Color(0xFFEFF6FF),
-                              borderRadius: BorderRadius.circular(18),
-                              child: InkWell(
+                            child: Muncul(
+                              tundaMs: (i * 60).clamp(0, 360),
+                              child: Material(
+                                color: n.sudahDibaca ? Colors.white : const Color(0xFFEFF6FF),
                                 borderRadius: BorderRadius.circular(18),
-                                onTap: () async {
-                                  if (!n.sudahDibaca) {
-                                    await api.bacaNotifikasi(n.idPenerima);
-                                    _muat();
-                                  }
-                                },
-                                child: Container(
-                                  padding: const EdgeInsets.all(14),
-                                  decoration: kartuPutih(radius: 18),
-                                  child: Row(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Container(
-                                        padding: const EdgeInsets.all(10),
-                                        decoration: BoxDecoration(color: warna.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(13)),
-                                        child: Icon(ikon, color: warna, size: 20),
-                                      ),
-                                      const SizedBox(width: 12),
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              n.judul,
-                                              style: TextStyle(fontWeight: n.sudahDibaca ? FontWeight.w600 : FontWeight.w800, color: kTinta),
-                                            ),
-                                            const SizedBox(height: 2),
-                                            Text(n.pesan, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFF475569), fontSize: 13, height: 1.35)),
-                                            const SizedBox(height: 3),
-                                            Text(DateFormat('d MMM y • HH:mm', 'id_ID').format(n.waktu), style: const TextStyle(color: kAbu, fontSize: 11.5)),
-                                          ],
+                                child: InkWell(
+                                  borderRadius: BorderRadius.circular(18),
+                                  onTap: () async {
+                                    if (!n.sudahDibaca) {
+                                      await api.bacaNotifikasi(n.idPenerima);
+                                      _muat();
+                                    }
+                                  },
+                                  child: Container(
+                                    padding: const EdgeInsets.all(14),
+                                    decoration: kartuPutih(radius: 18),
+                                    child: Row(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        UbinIkon(ikon: ikon, gradien: gradien, ukuran: 46, ikonUkuran: 21),
+                                        const SizedBox(width: 12),
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                n.judul,
+                                                style: TextStyle(fontWeight: n.sudahDibaca ? FontWeight.w600 : FontWeight.w800, color: kTinta),
+                                              ),
+                                              const SizedBox(height: 2),
+                                              Text(n.pesan, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFF475569), fontSize: 13, height: 1.35)),
+                                              const SizedBox(height: 4),
+                                              Row(
+                                                children: [
+                                                  const Icon(Icons.schedule_rounded, size: 12.5, color: kAbu),
+                                                  const SizedBox(width: 4),
+                                                  Text(DateFormat('d MMM y • HH:mm', 'id_ID').format(n.waktu), style: const TextStyle(color: kAbu, fontSize: 11.5)),
+                                                ],
+                                              ),
+                                            ],
+                                          ),
                                         ),
-                                      ),
-                                      if (!n.sudahDibaca)
-                                        Container(
-                                          margin: const EdgeInsets.only(top: 5),
-                                          width: 9,
-                                          height: 9,
-                                          decoration: const BoxDecoration(color: kBiru, shape: BoxShape.circle),
-                                        ),
-                                    ],
+                                        if (!n.sudahDibaca)
+                                          Container(
+                                            margin: const EdgeInsets.only(top: 5),
+                                            width: 9,
+                                            height: 9,
+                                            decoration: const BoxDecoration(color: kBiru, shape: BoxShape.circle),
+                                          ),
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ),

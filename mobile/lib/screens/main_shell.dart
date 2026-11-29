@@ -61,13 +61,13 @@ class _MainShellState extends State<MainShell> {
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
               child: Row(
                 children: [
-                  const LogoBadge(ukuran: 42),
+                  const LogoBadge(ukuran: 44),
                   const SizedBox(width: 11),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('Info Warga', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: kTinta)),
+                        const Text('Info Warga', style: TextStyle(fontSize: 17.5, fontWeight: FontWeight.w800, color: kTinta)),
                         Text(
                           rt == null ? 'Aplikasi Warga' : 'Aplikasi Warga • RT ${rt.nomorRt} / RW ${rt.nomorRw}',
                           style: const TextStyle(fontSize: 11.5, color: kAbu),
@@ -88,13 +88,23 @@ class _MainShellState extends State<MainShell> {
                   GestureDetector(
                     onTap: () => _keTab(5),
                     child: Container(
-                      width: 40,
-                      height: 40,
+                      padding: const EdgeInsets.all(2.2),
                       decoration: const BoxDecoration(gradient: gradBiru, shape: BoxShape.circle),
-                      alignment: Alignment.center,
-                      child: Text(
-                        inisialNama(_saya?.nama ?? 'Warga'),
-                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 14),
+                      child: Container(
+                        width: 38,
+                        height: 38,
+                        decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                        alignment: Alignment.center,
+                        child: Container(
+                          width: 34,
+                          height: 34,
+                          decoration: const BoxDecoration(gradient: gradBiru, shape: BoxShape.circle),
+                          alignment: Alignment.center,
+                          child: Text(
+                            inisialNama(_saya?.nama ?? 'Warga'),
+                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13),
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -105,21 +115,91 @@ class _MainShellState extends State<MainShell> {
           ],
         ),
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: _keTab,
-        destinations: [
-          const NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home_rounded), label: 'Beranda'),
-          const NavigationDestination(icon: Icon(Icons.campaign_outlined), selectedIcon: Icon(Icons.campaign_rounded), label: 'Pengumuman'),
-          const NavigationDestination(icon: Icon(Icons.newspaper_outlined), selectedIcon: Icon(Icons.newspaper_rounded), label: 'Berita'),
-          const NavigationDestination(icon: Icon(Icons.forum_outlined), selectedIcon: Icon(Icons.forum_rounded), label: 'Aspirasi'),
-          NavigationDestination(
-            icon: Badge(isLabelVisible: _belumDibaca > 0, label: Text('$_belumDibaca'), child: const Icon(Icons.notifications_outlined)),
-            selectedIcon: Badge(isLabelVisible: _belumDibaca > 0, label: Text('$_belumDibaca'), child: const Icon(Icons.notifications_rounded)),
-            label: 'Notifikasi',
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 4, 14, 12),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(26),
+              boxShadow: [
+                BoxShadow(color: const Color(0xFF0B1B33).withValues(alpha: 0.13), blurRadius: 24, offset: const Offset(0, 10)),
+              ],
+            ),
+            child: Row(
+              children: [
+                _ItemNav(ikon: Icons.home_rounded, label: 'Beranda', aktif: _index == 0, onTekan: () => _keTab(0)),
+                _ItemNav(ikon: Icons.campaign_rounded, label: 'Info', aktif: _index == 1, onTekan: () => _keTab(1)),
+                _ItemNav(ikon: Icons.newspaper_rounded, label: 'Berita', aktif: _index == 2, onTekan: () => _keTab(2)),
+                _ItemNav(ikon: Icons.forum_rounded, label: 'Aspirasi', aktif: _index == 3, onTekan: () => _keTab(3)),
+                _ItemNav(
+                  ikon: Icons.notifications_rounded,
+                  label: 'Notif',
+                  aktif: _index == 4,
+                  lencana: _belumDibaca,
+                  onTekan: () => _keTab(4),
+                ),
+                _ItemNav(ikon: Icons.person_rounded, label: 'Profil', aktif: _index == 5, onTekan: () => _keTab(5)),
+              ],
+            ),
           ),
-          const NavigationDestination(icon: Icon(Icons.person_outline_rounded), selectedIcon: Icon(Icons.person_rounded), label: 'Profil'),
-        ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ItemNav extends StatelessWidget {
+  final IconData ikon;
+  final String label;
+  final bool aktif;
+  final int lencana;
+  final VoidCallback onTekan;
+  const _ItemNav({required this.ikon, required this.label, required this.aktif, required this.onTekan, this.lencana = 0});
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: onTekan,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 3),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 280),
+                curve: Curves.easeOutCubic,
+                padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 5),
+                decoration: BoxDecoration(
+                  gradient: aktif ? gradBiru : null,
+                  color: aktif ? null : Colors.transparent,
+                  borderRadius: BorderRadius.circular(999),
+                  boxShadow: aktif
+                      ? [BoxShadow(color: kBiru.withValues(alpha: 0.35), blurRadius: 10, offset: const Offset(0, 4))]
+                      : null,
+                ),
+                child: Badge(
+                  isLabelVisible: lencana > 0,
+                  label: Text('$lencana'),
+                  child: Icon(ikon, size: 21, color: aktif ? Colors.white : const Color(0xFF94A3B8)),
+                ),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 10.5,
+                  fontWeight: aktif ? FontWeight.w800 : FontWeight.w500,
+                  color: aktif ? kBiru : const Color(0xFF94A3B8),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -132,15 +212,22 @@ class _TombolKepala extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.white,
-      shape: const CircleBorder(),
-      elevation: 1,
-      shadowColor: Colors.black12,
-      child: InkWell(
-        customBorder: const CircleBorder(),
-        onTap: onTekan,
-        child: Padding(padding: const EdgeInsets.all(9), child: child),
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        shape: BoxShape.circle,
+        boxShadow: [
+          BoxShadow(color: const Color(0xFF0B1B33).withValues(alpha: 0.08), blurRadius: 12, offset: const Offset(0, 4)),
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        shape: const CircleBorder(),
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: onTekan,
+          child: Padding(padding: const EdgeInsets.all(10), child: child),
+        ),
       ),
     );
   }
