@@ -35,6 +35,15 @@ DB_PASSWORD=isi_sendiri
 ```
 Atau MySQL: ganti DB_CONNECTION=mysql, port 3306.
 
+## 4b. Atur zona waktu di .env (WAJIB agar jam tampil WIB)
+Laravel bawaan memakai UTC, jadi semua jam di dashboard & aplikasi tampil
+7 jam lebih awal. Tambahkan/ubah baris ini di `.env`:
+```
+APP_TIMEZONE=Asia/Jakarta
+```
+Lalu jalankan `php artisan config:clear`. Catatan lama yang sudah tersimpan
+saat masih UTC tetap terbaca jam UTC-nya; catatan baru akurat WIB.
+
 ## 5. Migrasi + data awal
 ```powershell
 php artisan migrate:fresh --seed
