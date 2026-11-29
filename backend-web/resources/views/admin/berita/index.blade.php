@@ -61,6 +61,7 @@
           <span>{{ $b->tanggal_laporan->format('d M Y H:i') }}</span>
           <span class="w-0.5 h-0.5 rounded-full bg-slate-300"></span>
           <span>{{ $b->pelapor->nama }}</span>
+          <span class="inline-flex text-[10px] font-bold rounded-full px-2 py-0.5 {{ $b->pelapor->peran === 'pak_rt' ? 'bg-blue-100 text-blue-700' : 'bg-cyan-100 text-cyan-700' }}">{{ $b->pelapor->peran === 'pak_rt' ? 'Pak RT' : 'Sekretaris' }}</span>
         </div>
       </div>
       <div class="flex flex-col gap-2 shrink-0 text-sm w-32">
