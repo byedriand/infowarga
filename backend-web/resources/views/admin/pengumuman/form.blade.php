@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 @section('judul', $item ? 'Ubah Pengumuman' : 'Terbitkan Pengumuman')
 @section('konten')
-<div class="muncul">
+<div class="muncul max-w-4xl mx-auto">
   <a href="{{ route('admin.pengumuman.index') }}" class="inline-flex items-center gap-1.5 text-sm font-bold text-blue-700 hover:text-blue-900 transition-colors">
     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12l7.5-7.5M3 12h18"/></svg>
     Kembali ke daftar
@@ -10,7 +10,7 @@
   <p class="mt-1 text-sm text-slate-500 font-medium">{{ $item ? 'Perbarui isi pengumuman di bawah ini.' : 'Pengumuman tampil di aplikasi warga begitu disimpan.' }}</p>
 </div>
 
-<form method="POST" enctype="multipart/form-data" action="{{ $item ? route('admin.pengumuman.update', $item) : route('admin.pengumuman.store') }}" data-konfirmasi="{{ $item ? 'Simpan perubahan pengumuman ini? Pastikan judul dan isi sudah benar.' : 'Terbitkan pengumuman ini sekarang? Pengumuman langsung tampil di aplikasi warga dan mengirim notifikasi ke semua warga.' }}" class="muncul kartu p-6 lg:p-7 mt-6 max-w-2xl" style="animation-delay:100ms">
+<form method="POST" enctype="multipart/form-data" action="{{ $item ? route('admin.pengumuman.update', $item) : route('admin.pengumuman.store') }}" data-konfirmasi="{{ $item ? 'Simpan perubahan pengumuman ini? Pastikan judul dan isi sudah benar.' : 'Terbitkan pengumuman ini sekarang? Pengumuman langsung tampil di aplikasi warga dan mengirim notifikasi ke semua warga.' }}" class="muncul kartu p-6 lg:p-7 mt-6 max-w-4xl mx-auto" style="animation-delay:100ms">
   @csrf
   @if($item) @method('PUT') @endif
 
@@ -42,7 +42,7 @@
   @endif
   <input type="file" name="gambar" accept="image/*" class="mt-2 w-full border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-500 font-medium bg-white file:mr-3 file:px-4 file:py-1.5 file:rounded-lg file:border-0 file:bg-blue-50 file:text-blue-700 file:font-bold file:text-xs hover:file:bg-blue-100 transition">
   <p class="text-[11px] text-slate-400 font-medium mt-1.5">JPG, PNG, atau WebP — maks 2 MB. Foto tampil di web dan di aplikasi warga.</p>
-  <img id="pratinjauGambar" alt="Pratinjau foto baru" class="hidden mt-3 w-full max-h-60 object-cover rounded-2xl border border-slate-200">
+  <img id="pratinjauGambar" alt="Pratinjau foto baru" class="hidden mt-3 w-full max-h-80 object-contain bg-slate-50 rounded-2xl border border-slate-200 p-2">
   <script>
     document.querySelector('input[name="gambar"]').addEventListener('change', function (e) {
       var f = e.target.files[0], img = document.getElementById('pratinjauGambar');

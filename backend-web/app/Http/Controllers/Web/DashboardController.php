@@ -25,7 +25,7 @@ class DashboardController extends Controller
         $aspirasiTerbaru = Aspirasi::with('pengirim:id,nama')
             ->where('id_rt', $idRt)->orderByDesc('created_at')->limit(5)->get();
         $aktivitas = RiwayatAktivitas::with('pengguna:id,nama,peran')
-            ->orderByDesc('created_at')->limit(8)->get();
+            ->orderByDesc('created_at')->limit(5)->get();
         return view('admin.dashboard', compact('statistik', 'aspirasiTerbaru', 'aktivitas', 'user'));
     }
 }

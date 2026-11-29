@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 @section('judul', $item ? 'Ubah Berita Penting' : 'Terbitkan Berita Penting')
 @section('konten')
-<div class="muncul">
+<div class="muncul max-w-4xl mx-auto">
   <a href="{{ route('admin.berita.index') }}" class="inline-flex items-center gap-1.5 text-sm font-bold text-blue-700 hover:text-blue-900 transition-colors">
     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12l7.5-7.5M3 12h18"/></svg>
     Kembali ke daftar
@@ -10,7 +10,7 @@
   <p class="mt-1 text-sm text-slate-500 font-medium">{{ $item ? 'Perbarui isi berita di bawah ini.' : 'Berita penting sampai ke warga setelah terverifikasi.' }}</p>
 </div>
 
-<form method="POST" enctype="multipart/form-data" action="{{ $item ? route('admin.berita.update', $item) : route('admin.berita.store') }}" data-konfirmasi="{{ $item ? 'Simpan perubahan berita penting ini? Pastikan kategori, judul, dan deskripsi sudah benar.' : 'Terbitkan berita penting ini sekarang? Pastikan kategori, judul, dan deskripsi sudah benar sebelum terkirim.' }}" class="muncul kartu p-6 lg:p-7 mt-6 max-w-2xl" style="animation-delay:100ms">
+<form method="POST" enctype="multipart/form-data" action="{{ $item ? route('admin.berita.update', $item) : route('admin.berita.store') }}" data-konfirmasi="{{ $item ? 'Simpan perubahan berita penting ini? Pastikan kategori, judul, dan deskripsi sudah benar.' : 'Terbitkan berita penting ini sekarang? Pastikan kategori, judul, dan deskripsi sudah benar sebelum terkirim.' }}" class="muncul kartu p-6 lg:p-7 mt-6 max-w-4xl mx-auto" style="animation-delay:100ms">
   @csrf
   @if($item) @method('PUT') @endif
 
@@ -49,7 +49,7 @@
   @endif
   <input type="file" name="gambar" accept="image/*" class="mt-2 w-full border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-500 font-medium bg-white file:mr-3 file:px-4 file:py-1.5 file:rounded-lg file:border-0 file:bg-rose-50 file:text-rose-700 file:font-bold file:text-xs hover:file:bg-rose-100 transition">
   <p class="text-[11px] text-slate-400 font-medium mt-1.5">JPG, PNG, atau WebP — maks 2 MB. Berguna untuk foto lokasi kejadian, fasilitas rusak, atau poster kegiatan.</p>
-  <img id="pratinjauGambar" alt="Pratinjau foto baru" class="hidden mt-3 w-full max-h-60 object-cover rounded-2xl border border-slate-200">
+  <img id="pratinjauGambar" alt="Pratinjau foto baru" class="hidden mt-3 w-full max-h-80 object-contain bg-slate-50 rounded-2xl border border-slate-200 p-2">
   <script>
     document.querySelector('input[name="gambar"]').addEventListener('change', function (e) {
       var f = e.target.files[0], img = document.getElementById('pratinjauGambar');
