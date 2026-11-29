@@ -24,7 +24,7 @@
   @endif
 
   <div class="flex items-center gap-3.5 bg-slate-50 border border-slate-100 rounded-2xl px-4 py-3.5">
-    <span class="w-11 h-11 rounded-full bg-blue-50 text-blue-700 ring-1 ring-blue-100 flex items-center justify-center font-extrabold shrink-0">{{ strtoupper(substr($item->nama, 0, 1)) }}</span>
+    <span class="w-11 h-11 rounded-full bg-gradient-to-br from-sky-400 to-blue-700 text-white flex items-center justify-center font-extrabold shrink-0">{{ strtoupper(substr($item->nama, 0, 1)) }}</span>
     <div>
       <div class="font-bold text-slate-800 leading-tight">{{ $item->nama }}</div>
       <div class="text-xs text-slate-400 font-medium">Status: {{ $item->terverifikasi ? 'Terverifikasi' : 'Belum terverifikasi' }}</div>
@@ -50,7 +50,7 @@
   </div>
 
   <div class="mt-6 flex flex-wrap gap-2.5">
-    <button class="inline-flex items-center gap-2 bg-blue-700 hover:bg-blue-800 text-white px-6 py-2.5 rounded-xl font-bold text-sm shadow-sm transition-all">
+    <button class="inline-flex items-center gap-2 bg-gradient-to-r from-blue-700 to-sky-500 hover:from-blue-800 hover:to-sky-600 text-white px-6 py-2.5 rounded-xl font-bold text-sm shadow-lg shadow-blue-600/25 transition-all hover:-translate-y-0.5">
       <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
       Simpan Perubahan
     </button>

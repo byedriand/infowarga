@@ -14,7 +14,7 @@
   <div class="overflow-x-auto">
     <table class="w-full text-sm min-w-[720px]">
       <thead>
-        <tr class="bg-slate-50 text-slate-600 text-left border-b border-slate-200">
+        <tr class="bg-gradient-to-r from-blue-800 to-blue-600 text-white text-left">
           <th class="px-5 py-3.5 font-bold">Nama</th>
           <th class="px-5 py-3.5 font-bold">Email</th>
           <th class="px-5 py-3.5 font-bold">No. Rumah</th>
@@ -28,7 +28,7 @@
         <tr class="muncul hover:bg-blue-50/50 transition-colors" style="animation-delay:{{ 80 + $loop->index * 60 }}ms">
           <td class="px-5 py-3.5">
             <span class="flex items-center gap-3">
-              <span class="w-9 h-9 rounded-full bg-blue-50 text-blue-700 ring-1 ring-blue-100 flex items-center justify-center text-xs font-extrabold shrink-0">{{ strtoupper(substr($w->nama, 0, 1)) }}</span>
+              <span class="w-9 h-9 rounded-full bg-gradient-to-br from-sky-400 to-blue-700 text-white flex items-center justify-center text-xs font-extrabold shrink-0">{{ strtoupper(substr($w->nama, 0, 1)) }}</span>
               <span class="font-bold text-slate-700">{{ $w->nama }}</span>
             </span>
           </td>
@@ -57,7 +57,7 @@
                 @if($w->terverifikasi)
                 <button class="px-3.5 py-1.5 bg-white border border-slate-300 hover:border-red-300 hover:text-red-600 rounded-lg text-xs font-bold transition-all">Batalkan</button>
                 @else
-                <button class="px-3.5 py-1.5 bg-blue-700 hover:bg-blue-800 text-white rounded-lg text-xs font-bold shadow-sm transition-all">Verifikasi</button>
+                <button class="px-3.5 py-1.5 bg-gradient-to-r from-blue-700 to-sky-500 hover:from-blue-800 hover:to-sky-600 text-white rounded-lg text-xs font-bold shadow-md shadow-blue-600/25 transition-all">Verifikasi</button>
                 @endif
               </form>
             </div>

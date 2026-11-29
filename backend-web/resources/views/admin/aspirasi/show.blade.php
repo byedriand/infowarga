@@ -30,7 +30,7 @@
       </div>
       <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight mt-3">{{ $aspirasi->judul }}</h2>
       <div class="flex items-center gap-3 mt-3">
-        <span class="w-9 h-9 rounded-full bg-blue-50 text-blue-700 ring-1 ring-blue-100 flex items-center justify-center text-xs font-extrabold shrink-0">{{ strtoupper(substr($aspirasi->pengirim->nama, 0, 1)) }}</span>
+        <span class="w-9 h-9 rounded-full bg-gradient-to-br from-sky-400 to-blue-700 text-white flex items-center justify-center text-xs font-extrabold shrink-0">{{ strtoupper(substr($aspirasi->pengirim->nama, 0, 1)) }}</span>
         <p class="text-sm text-slate-500 font-medium">{{ $aspirasi->pengirim->nama }} <span class="text-slate-300 mx-0.5">•</span> {{ $aspirasi->pengirim->nomor_rumah }} <span class="text-slate-300 mx-0.5">•</span> {{ $aspirasi->created_at->format('d M Y H:i') }}</p>
       </div>
       <div class="mt-5 bg-slate-50 border border-slate-100 rounded-2xl px-5 py-4 text-[15px] leading-relaxed text-slate-700 whitespace-pre-line">{{ $aspirasi->isi }}</div>
@@ -42,7 +42,7 @@
         <li class="relative flex gap-4 pb-6 last:pb-0">
           @if(!$loop->last)<span class="absolute left-[15px] top-9 bottom-0 w-0.5 rounded {{ $lewat || $kini ? 'bg-gradient-to-b from-blue-500 to-sky-300' : 'bg-slate-200' }}"></span>@endif
           @if($lewat)
-          <span class="relative w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center shrink-0">
+          <span class="relative w-8 h-8 rounded-full bg-gradient-to-br from-blue-600 to-sky-500 text-white flex items-center justify-center shadow-md shadow-blue-500/30 shrink-0">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
           </span>
           @elseif($kini)
@@ -79,7 +79,7 @@
   <form method="POST" action="{{ route('admin.aspirasi.status', $aspirasi) }}" data-konfirmasi="Simpan perubahan status aspirasi ini? Warga pengirim langsung menerima notifikasi status baru di aplikasi." class="muncul kartu p-6 lg:p-7 lg:sticky lg:top-24" style="animation-delay:220ms">
     @csrf
     <div class="flex items-center gap-3">
-      <span class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+      <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-sky-500 text-white flex items-center justify-center shadow-md shadow-blue-500/30">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
       </span>
       <h3 class="font-extrabold text-slate-900">Ubah Status</h3>
@@ -103,7 +103,7 @@
     <label class="block mt-4 text-sm font-bold text-slate-700">Catatan (opsional)</label>
     <textarea name="catatan" rows="3" placeholder="Mis. sudah diteruskan ke petugas kebersihan" class="mt-1.5 w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-medium placeholder-slate-400 focus:outline-none focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition"></textarea>
 
-    <button class="mt-5 w-full inline-flex items-center justify-center gap-2 bg-blue-700 hover:bg-blue-800 text-white font-bold rounded-xl py-3 text-sm shadow-sm transition-all">
+    <button class="mt-5 w-full inline-flex items-center justify-center gap-2 bg-gradient-to-r from-blue-700 to-sky-500 hover:from-blue-800 hover:to-sky-600 text-white font-bold rounded-xl py-3 text-sm shadow-lg shadow-blue-600/25 transition-all hover:-translate-y-0.5">
       <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
       Simpan Status
     </button>

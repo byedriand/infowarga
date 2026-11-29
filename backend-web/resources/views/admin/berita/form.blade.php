@@ -65,7 +65,7 @@
   @endif
 
   <div class="mt-6 flex flex-wrap gap-2.5">
-    <button class="inline-flex items-center gap-2 bg-rose-600 hover:bg-rose-700 text-white px-6 py-2.5 rounded-xl font-bold text-sm shadow-sm transition-all">
+    <button class="inline-flex items-center gap-2 bg-gradient-to-r from-rose-600 to-red-500 hover:from-rose-700 hover:to-red-600 text-white px-6 py-2.5 rounded-xl font-bold text-sm shadow-lg shadow-rose-600/25 transition-all hover:-translate-y-0.5">
       <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
       {{ $item ? 'Simpan Perubahan' : 'Terbitkan Berita' }}
     </button>

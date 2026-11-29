@@ -24,7 +24,7 @@
     <h2 class="mt-2.5 text-2xl lg:text-[28px] font-extrabold text-slate-900 tracking-tight">Berita Penting</h2>
     <p class="mt-1 text-sm text-slate-500 font-medium">Berita duka, keamanan, darurat, dan fasilitas — terverifikasi Pak RT sebelum sampai ke warga.</p>
   </div>
-  <a href="{{ route('admin.berita.create') }}" class="muncul ml-auto inline-flex items-center gap-2 bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold rounded-xl px-4 py-2.5 shadow-sm transition-all" style="animation-delay:80ms">
+  <a href="{{ route('admin.berita.create') }}" class="muncul ml-auto inline-flex items-center gap-2 bg-gradient-to-r from-rose-600 to-red-500 hover:from-rose-700 hover:to-red-600 text-white text-sm font-bold rounded-xl px-4 py-2.5 shadow-lg shadow-rose-600/25 transition-all hover:-translate-y-0.5" style="animation-delay:80ms">
     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
     Terbitkan Berita
   </a>
@@ -70,7 +70,7 @@
         <form method="POST" action="{{ route('admin.berita.verifikasi', $b) }}" data-konfirmasi="Verifikasi berita ini? Berita langsung tampil di aplikasi warga dan mengirim notifikasi.">
           @csrf
           <input type="hidden" name="status_verifikasi" value="terverifikasi">
-          <button class="w-full px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold shadow-sm transition-all">Verifikasi</button>
+          <button class="w-full px-3 py-2 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white rounded-xl font-bold shadow-md shadow-emerald-500/25 transition-all">Verifikasi</button>
         </form>
         <form method="POST" action="{{ route('admin.berita.verifikasi', $b) }}" data-konfirmasi="Tolak berita ini? Berita tidak akan tampil ke warga.">
           @csrf
