@@ -11,6 +11,11 @@ Salin `lib/` dan `pubspec.yaml` dari folder `mobile` ini ke proyek Flutter, timp
 flutter pub get
 ```
 
+**Logo (file biner, tidak disimpan di repo):** buat folder `assets/` di proyek
+Flutter dan simpan logo resmi Info Warga di sana dengan nama persis
+`assets/logo.png`. Tanpa file ini build gagal karena pubspec mendaftarkannya.
+Ikon peluncur Android (mipmap) dibuat dari logo yang sama.
+
 ## 3. Atur alamat API
 Edit `lib/config.dart`:
 - Emulator Android: `http://10.0.2.2:8000/api` (bawaan)
