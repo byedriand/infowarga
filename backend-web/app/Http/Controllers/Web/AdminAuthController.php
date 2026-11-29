@@ -27,7 +27,10 @@ class AdminAuthController extends Controller
         }
         $request->session()->regenerate();
         Aktivitas::catat('Pengurus masuk dashboard');
-        return redirect()->route('admin.dashboard');
+        $user = Auth::user();
+        $labelPeran = $user->peran === 'pak_rt' ? 'Pak RT' : 'Sekretaris RT';
+        return redirect()->route('admin.dashboard')
+            ->with('sukses', 'Selamat datang, '.$user->nama.'! Kamu masuk sebagai '.$labelPeran.'.');
     }
 
     public function logout(Request $request)

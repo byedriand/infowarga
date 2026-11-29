@@ -118,7 +118,7 @@
         <span class="font-bold text-white">Satu pintu resmi lingkungan.</span><br>
         Pengumuman, berita penting, dan aspirasi warga {{ auth()->user()->rt->label() }} terkelola dari sini.
       </div>
-      <form method="POST" action="{{ route('pengurus.logout') }}" class="mt-3">
+      <form method="POST" action="{{ route('pengurus.logout') }}" data-konfirmasi="Keluar dari dashboard sekarang? Sesi kamu akan berakhir, dan untuk masuk lagi kamu perlu membuka halaman login pengurus." class="mt-3">
         @csrf
         <button class="w-full flex items-center justify-center gap-2 rounded-xl bg-white/10 border border-white/20 hover:bg-red-500/85 hover:border-red-300/40 transition-all py-2.5 text-sm font-bold">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"/></svg>
