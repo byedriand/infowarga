@@ -75,7 +75,7 @@
       @forelse($aspirasiTerbaru as $a)
       @php $tahap = array_search($a->status, $alurStatus); @endphp
       <li class="flex items-center gap-3.5 px-6 py-4 hover:bg-blue-50/50 transition-colors">
-        <span class="w-10 h-10 rounded-full bg-gradient-to-br from-sky-400 to-blue-700 text-white flex items-center justify-center text-sm font-extrabold shrink-0">{{ strtoupper(substr($a->pengirim->nama, 0, 1)) }}</span>
+        @if($a->pengirim->foto)<img src="{{ $a->pengirim->foto_url }}" alt="Foto {{ $a->pengirim->nama }}" class="w-10 h-10 rounded-full object-cover ring-2 ring-sky-100 shrink-0">@else<span class="w-10 h-10 rounded-full bg-gradient-to-br from-sky-400 to-blue-700 text-white flex items-center justify-center text-sm font-extrabold shrink-0">{{ strtoupper(substr($a->pengirim->nama, 0, 1)) }}</span>@endif
         <div class="min-w-0 flex-1">
           @if($user->isPakRt())
             <a class="font-bold text-slate-800 hover:text-blue-700 transition-colors block truncate" href="{{ route('admin.aspirasi.show', $a) }}">{{ $a->judul }}</a>

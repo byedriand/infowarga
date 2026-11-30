@@ -53,7 +53,7 @@
     @forelse($list as $a)
     @php $tahap = array_search($a->status, $alurStatus); @endphp
     <li class="muncul p-5 lg:px-6 flex flex-wrap items-start gap-4 hover:bg-violet-50/40 transition-colors" style="animation-delay:{{ 120 + $loop->index * 70 }}ms">
-      <span class="w-11 h-11 rounded-full bg-gradient-to-br from-violet-500 to-purple-700 text-white flex items-center justify-center font-extrabold shadow-lg shadow-violet-500/25 shrink-0">{{ strtoupper(substr($a->pengirim->nama, 0, 1)) }}</span>
+      @if($a->pengirim->foto)<img src="{{ $a->pengirim->foto_url }}" alt="Foto {{ $a->pengirim->nama }}" class="w-11 h-11 rounded-full object-cover ring-2 ring-violet-100 shadow-lg shadow-violet-500/20 shrink-0">@else<span class="w-11 h-11 rounded-full bg-gradient-to-br from-violet-500 to-purple-700 text-white flex items-center justify-center font-extrabold shadow-lg shadow-violet-500/25 shrink-0">{{ strtoupper(substr($a->pengirim->nama, 0, 1)) }}</span>@endif
       <div class="min-w-0 flex-1">
         @if($bisaLihatIsi)
           <a href="{{ route('admin.aspirasi.show', $a) }}" class="font-bold text-slate-800 hover:text-blue-700 transition-colors">{{ $a->judul }}</a>

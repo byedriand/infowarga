@@ -12,6 +12,6 @@ class RiwayatAktivitas extends Model
     // peran untuk pengurus (Pak RT / Sekretaris RT), nama untuk warga.
     public function getLabelPelakuAttribute(): string
     {
-        return $this->pengguna?->label_tampil ?? 'Sistem';
+        return $this->pengguna?->label_tampil ?? $this->pengguna?->nama ?? 'Sistem';
     }
 }

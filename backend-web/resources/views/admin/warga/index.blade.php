@@ -28,7 +28,7 @@
         <tr class="muncul hover:bg-blue-50/50 transition-colors" style="animation-delay:{{ 80 + $loop->index * 60 }}ms">
           <td class="px-5 py-3.5">
             <span class="flex items-center gap-3">
-              <span class="w-9 h-9 rounded-full bg-gradient-to-br from-sky-400 to-blue-700 text-white flex items-center justify-center text-xs font-extrabold shrink-0">{{ strtoupper(substr($w->nama, 0, 1)) }}</span>
+              @if($w->foto)<img src="{{ $w->foto_url }}" alt="Foto {{ $w->nama }}" class="w-9 h-9 rounded-full object-cover ring-2 ring-sky-100 shrink-0">@else<span class="w-9 h-9 rounded-full bg-gradient-to-br from-sky-400 to-blue-700 text-white flex items-center justify-center text-xs font-extrabold shrink-0">{{ strtoupper(substr($w->nama, 0, 1)) }}</span>@endif
               <span class="font-bold text-slate-700">{{ $w->nama }}</span>
             </span>
           </td>

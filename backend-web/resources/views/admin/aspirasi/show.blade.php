@@ -30,7 +30,7 @@
       </div>
       <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight mt-3">{{ $aspirasi->judul }}</h2>
       <div class="flex items-center gap-3 mt-3">
-        <span class="w-9 h-9 rounded-full bg-gradient-to-br from-sky-400 to-blue-700 text-white flex items-center justify-center text-xs font-extrabold shrink-0">{{ strtoupper(substr($aspirasi->pengirim->nama, 0, 1)) }}</span>
+        @if($aspirasi->pengirim->foto)<img src="{{ $aspirasi->pengirim->foto_url }}" alt="Foto {{ $aspirasi->pengirim->nama }}" class="w-9 h-9 rounded-full object-cover ring-2 ring-sky-100 shrink-0">@else<span class="w-9 h-9 rounded-full bg-gradient-to-br from-sky-400 to-blue-700 text-white flex items-center justify-center text-xs font-extrabold shrink-0">{{ strtoupper(substr($aspirasi->pengirim->nama, 0, 1)) }}</span>@endif
         <p class="text-sm text-slate-500 font-medium">{{ $aspirasi->pengirim->nama }} <span class="text-slate-300 mx-0.5">•</span> {{ $aspirasi->pengirim->nomor_rumah }} <span class="text-slate-300 mx-0.5">•</span> {{ $aspirasi->created_at->format('d M Y H:i') }}</p>
       </div>
       <div class="mt-5 bg-slate-50 border border-slate-100 rounded-2xl px-5 py-4 text-[15px] leading-relaxed text-slate-700 whitespace-pre-line">{{ $aspirasi->isi }}</div>
@@ -74,7 +74,7 @@
           @if(!$loop->last)<span class="absolute left-[5px] top-3 bottom-0 w-px bg-slate-200"></span>@endif
           <span class="absolute left-0 top-1.5 w-[11px] h-[11px] rounded-full bg-blue-600 ring-4 ring-blue-100"></span>
           <div class="text-sm font-bold text-slate-700">{{ \App\Models\Aspirasi::STATUS_ALUR[$r->status] ?? $r->status }}</div>
-          <div class="text-[11px] text-slate-400 font-medium mt-0.5">{{ $r->created_at->format('d M Y H:i') }} oleh {{ $r->pengubah?->label_tampil ?? 'Sistem' }}</div>
+          <div class="text-[11px] text-slate-400 font-medium mt-0.5">{{ $r->created_at->format('d M Y H:i') }} oleh {{ $r->pengubah?->label_tampil ?? $r->pengubah?->nama ?? 'Sistem' }}</div>
           @if($r->catatan)<p class="text-sm text-slate-600 font-medium mt-1.5 bg-slate-50 border border-slate-100 rounded-xl px-3.5 py-2.5">{{ $r->catatan }}</p>@endif
           @if($r->gambar)<a href="{{ $r->gambar_url }}" target="_blank" title="Lihat foto bukti ukuran penuh"><img src="{{ $r->gambar_url }}" alt="Foto bukti penanganan" class="mt-2 h-28 rounded-xl border border-slate-200 object-cover"></a>@endif
         </li>

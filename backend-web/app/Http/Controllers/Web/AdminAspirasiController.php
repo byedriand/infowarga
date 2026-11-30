@@ -15,7 +15,7 @@ class AdminAspirasiController extends Controller
     // (judul tampil, isi dikunci) sesuai ketentuan proposal.
     public function index(Request $request)
     {
-        $list = Aspirasi::with('pengirim:id,nama')
+        $list = Aspirasi::with('pengirim:id,nama,foto')
             ->where('id_rt', $request->user()->id_rt)
             ->when($request->filled('cari'), function ($q) use ($request) {
                 $cari = $request->input('cari');

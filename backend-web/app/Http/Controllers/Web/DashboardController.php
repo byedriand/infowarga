@@ -22,7 +22,7 @@ class DashboardController extends Controller
             'aspirasi_masuk' => Aspirasi::where('id_rt', $idRt)->count(),
             'aspirasi_menunggu' => Aspirasi::where('id_rt', $idRt)->where('status', 'menunggu')->count(),
         ];
-        $aspirasiTerbaru = Aspirasi::with('pengirim:id,nama')
+        $aspirasiTerbaru = Aspirasi::with('pengirim:id,nama,foto')
             ->where('id_rt', $idRt)->orderByDesc('created_at')->limit(5)->get();
         $aktivitas = RiwayatAktivitas::with('pengguna:id,nama,peran')
             ->orderByDesc('created_at')->limit(5)->get();
