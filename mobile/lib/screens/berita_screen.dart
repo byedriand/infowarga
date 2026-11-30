@@ -39,7 +39,9 @@ class _BeritaScreenState extends State<BeritaScreen> {
       judul: b.judul,
       meta: '${_tgl(b.tanggalLaporan)} • oleh ${b.labelPelapor} • Terverifikasi Pak RT',
       isi: b.deskripsi,
-      gambarUrl: b.gambarUrl,
+      gambarUrl: b.lampiranGambar ? b.gambarUrl : null,
+      dokumenUrl: b.lampiranGambar ? null : b.gambarUrl,
+      dokumenNama: b.namaLampiran,
     );
   }
 
@@ -173,7 +175,7 @@ class _KartuBerita extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (b.gambarUrl != null)
+              if (b.gambarUrl != null && b.lampiranGambar)
                 Stack(
                   children: [
                     ClipRRect(
@@ -215,6 +217,17 @@ class _KartuBerita extends StatelessWidget {
                   children: [
                     Text(b.judul, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: kTinta)),
                     const SizedBox(height: 4),
+                    if (b.gambarUrl != null && !b.lampiranGambar)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 5),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.description_rounded, size: 13.5, color: kBiru),
+                            const SizedBox(width: 5),
+                            Expanded(child: Text(b.namaLampiran ?? 'Lampiran dokumen', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: kBiru, fontSize: 12, fontWeight: FontWeight.w600))),
+                          ],
+                        ),
+                      ),
                     Row(
                       children: [
                         const Icon(Icons.schedule_rounded, size: 13, color: kAbu),

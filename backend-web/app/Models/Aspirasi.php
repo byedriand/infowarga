@@ -6,12 +6,23 @@ class Aspirasi extends Model
 {
     protected $table = 'aspirasi';
     protected $fillable = ['id_rt', 'id_pengirim', 'kategori', 'judul', 'isi', 'gambar', 'status'];
-    protected $appends = ['gambar_url'];
+    protected $appends = ['gambar_url', 'lampiran_nama', 'lampiran_gambar'];
     // URL foto lampiran warga lewat rute media API (ber-header CORS),
     // mengikuti host yang sedang dipakai (localhost / IP LAN / domain).
     public function getGambarUrlAttribute(): ?string
     {
         return $this->gambar ? request()->getSchemeAndHttpHost() . '/api/media/' . $this->gambar : null;
+    }
+
+    // Nama berkas lampiran (foto atau dokumen) untuk ditampilkan ke pengguna.
+    public function getLampiranNamaAttribute(): ?string
+    {
+        return $this->gambar ? basename($this->gambar) : null;
+    }
+    // True bila lampiran berupa gambar yang dapat ditampilkan langsung.
+    public function getLampiranGambarAttribute(): bool
+    {
+        return $this->gambar && in_array(strtolower(pathinfo($this->gambar, PATHINFO_EXTENSION)), ['jpg', 'jpeg', 'png', 'webp', 'gif']);
     }
 
     public const STATUS_ALUR = [

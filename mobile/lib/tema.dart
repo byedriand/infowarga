@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 // Palet & gaya bersama Info Warga (selaras landing page web).
 const kBiru = Color(0xFF1D4ED8);
@@ -214,6 +215,8 @@ void tampilLembarDetail(
   required String meta,
   required String isi,
   String? gambarUrl,
+  String? dokumenUrl,
+  String? dokumenNama,
 }) {
   showModalBottomSheet(
     context: context,
@@ -263,10 +266,55 @@ void tampilLembarDetail(
           Text(meta, style: const TextStyle(color: kAbu, fontSize: 13)),
           const SizedBox(height: 14),
           Text(isi, style: const TextStyle(fontSize: 15, height: 1.55, color: Color(0xFF1E293B))),
+          if (dokumenUrl != null) ...[
+            const SizedBox(height: 14),
+            ChipLampiran(url: dokumenUrl!, nama: dokumenNama ?? 'Lampiran dokumen'),
+          ],
         ],
       ),
     ),
   );
+}
+
+
+/// Chip lampiran dokumen (PDF/Word/Excel/ZIP): ketuk untuk membuka di aplikasi luar.
+class ChipLampiran extends StatelessWidget {
+  final String url;
+  final String nama;
+  final String keterangan;
+  const ChipLampiran({super.key, required this.url, required this.nama, this.keterangan = 'Ketuk untuk membuka / mengunduh'});
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: const Color(0xFFF8FAFC),
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: () => launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), border: Border.all(color: kGaris)),
+          child: Row(
+            children: [
+              const UbinIkon(ikon: Icons.description_rounded, gradien: gradBiru, ukuran: 38, ikonUkuran: 19),
+              const SizedBox(width: 11),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(nama, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, color: kTinta, fontSize: 13.5)),
+                    Text(keterangan, style: const TextStyle(color: kAbu, fontSize: 11.5)),
+                  ],
+                ),
+              ),
+              const Icon(Icons.open_in_new_rounded, size: 17, color: kBiru),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// Kepala layar gradien untuk tab-tab utama (selaras hero Beranda):

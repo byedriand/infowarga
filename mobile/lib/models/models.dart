@@ -1,3 +1,15 @@
+// Lampiran kini bisa berupa foto maupun dokumen; dua fungsi ini membedakannya dari URL-nya.
+bool urlLampiranGambar(String? url) {
+  if (url == null) return false;
+  final b = url.split('?').first.toLowerCase();
+  return b.endsWith('.jpg') || b.endsWith('.jpeg') || b.endsWith('.png') || b.endsWith('.webp') || b.endsWith('.gif');
+}
+
+String? namaLampiranDariUrl(String? url) {
+  if (url == null) return null;
+  return Uri.decodeComponent(url.split('?').first.split('/').last);
+}
+
 class Rt {
   final int id;
   final String nomorRt, nomorRw, namaWilayah;
@@ -39,6 +51,8 @@ class Pengumuman {
         'sekretaris' => 'Sekretaris RT',
         _ => penerbit,
       };
+  bool get lampiranGambar => urlLampiranGambar(gambarUrl);
+  String? get namaLampiran => namaLampiranDariUrl(gambarUrl);
 }
 
 class Berita {
@@ -59,6 +73,8 @@ class Berita {
         'sekretaris' => 'Sekretaris RT',
         _ => pelapor ?? 'Pengurus RT',
       };
+  bool get lampiranGambar => urlLampiranGambar(gambarUrl);
+  String? get namaLampiran => namaLampiranDariUrl(gambarUrl);
 }
 
 class RiwayatStatus {
@@ -70,6 +86,8 @@ class RiwayatStatus {
   factory RiwayatStatus.fromJson(Map<String, dynamic> j) => RiwayatStatus(
         status: j['status'], catatan: j['catatan'], waktu: DateTime.parse(j['created_at']).toLocal(),
         gambarUrl: j['gambar_url'] as String?);
+  bool get lampiranGambar => urlLampiranGambar(gambarUrl);
+  String? get namaLampiran => namaLampiranDariUrl(gambarUrl);
 }
 
 class Aspirasi {
@@ -92,6 +110,8 @@ class Aspirasi {
     'sedang_ditindaklanjuti': 'Sedang Ditindaklanjuti',
     'selesai': 'Selesai',
   };
+bool get lampiranGambar => urlLampiranGambar(gambarUrl);
+  String? get namaLampiran => namaLampiranDariUrl(gambarUrl);
   String get label => labelStatus[status] ?? status;
 }
 

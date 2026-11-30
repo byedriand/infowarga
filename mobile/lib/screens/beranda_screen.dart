@@ -84,7 +84,9 @@ class _BerandaScreenState extends State<BerandaScreen> with SingleTickerProvider
       judul: b.judul,
       meta: '${_tgl(b.tanggalLaporan)} • oleh ${b.labelPelapor} • Terverifikasi Pak RT',
       isi: b.deskripsi,
-      gambarUrl: b.gambarUrl,
+      gambarUrl: b.lampiranGambar ? b.gambarUrl : null,
+      dokumenUrl: b.lampiranGambar ? null : b.gambarUrl,
+      dokumenNama: b.namaLampiran,
     );
   }
 
@@ -95,7 +97,9 @@ class _BerandaScreenState extends State<BerandaScreen> with SingleTickerProvider
       judul: p.judul,
       meta: '${_tgl(p.tanggalTerbit)} • oleh ${p.labelPenerbit}',
       isi: p.isi,
-      gambarUrl: p.gambarUrl,
+      gambarUrl: p.lampiranGambar ? p.gambarUrl : null,
+      dokumenUrl: p.lampiranGambar ? null : p.gambarUrl,
+      dokumenNama: p.namaLampiran,
     );
   }
 
@@ -460,7 +464,7 @@ class _KartuBeritaPenting extends StatelessWidget {
   Widget build(BuildContext context) {
     // Bila berita punya foto: foto jadi latar penuh kartu, teks di atas
     // lapisan gelap -- pola kartu berita aplikasi sungguhan.
-    if (berita.gambarUrl != null) {
+    if (berita.gambarUrl != null && berita.lampiranGambar) {
       return Container(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(24),
@@ -644,7 +648,7 @@ class _BarisPengumuman extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (p.gambarUrl != null)
+              if (p.gambarUrl != null && p.lampiranGambar)
                 ClipRRect(
                   borderRadius: BorderRadius.circular(13),
                   child: Image.network(

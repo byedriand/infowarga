@@ -39,7 +39,9 @@ class _PengumumanScreenState extends State<PengumumanScreen> {
       judul: p.judul,
       meta: '${_tgl(p.tanggalTerbit)} • oleh ${p.labelPenerbit}',
       isi: p.isi,
-      gambarUrl: p.gambarUrl,
+      gambarUrl: p.lampiranGambar ? p.gambarUrl : null,
+      dokumenUrl: p.lampiranGambar ? null : p.gambarUrl,
+      dokumenNama: p.namaLampiran,
     );
   }
 
@@ -171,7 +173,7 @@ class _KartuPengumuman extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (p.gambarUrl != null)
+              if (p.gambarUrl != null && p.lampiranGambar)
                 Stack(
                   children: [
                     ClipRRect(
@@ -213,6 +215,17 @@ class _KartuPengumuman extends StatelessWidget {
                   children: [
                     Text(p.judul, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: kTinta)),
                     const SizedBox(height: 4),
+                    if (p.gambarUrl != null && !p.lampiranGambar)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 5),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.description_rounded, size: 13.5, color: kBiru),
+                            const SizedBox(width: 5),
+                            Expanded(child: Text(p.namaLampiran ?? 'Lampiran dokumen', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: kBiru, fontSize: 12, fontWeight: FontWeight.w600))),
+                          ],
+                        ),
+                      ),
                     Row(
                       children: [
                         const Icon(Icons.schedule_rounded, size: 13, color: kAbu),

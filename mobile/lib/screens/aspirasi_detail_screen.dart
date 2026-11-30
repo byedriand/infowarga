@@ -151,7 +151,7 @@ class _AspirasiDetailScreenState extends State<AspirasiDetailScreen> {
                                   ),
                                   const SizedBox(height: 12),
                                   Text(a.isi, style: const TextStyle(fontSize: 14.5, height: 1.55, color: Color(0xFF1E293B))),
-                                  if (a.gambarUrl != null) ...[
+                                  if (a.gambarUrl != null && a.lampiranGambar) ...[
                                     const SizedBox(height: 13),
                                     ClipRRect(
                                       borderRadius: BorderRadius.circular(14),
@@ -165,6 +165,10 @@ class _AspirasiDetailScreenState extends State<AspirasiDetailScreen> {
                                     ),
                                     const SizedBox(height: 5),
                                     const Text('Foto lampiranmu', style: TextStyle(color: kAbu, fontSize: 11.5)),
+                                  ],
+                                  if (a.gambarUrl != null && !a.lampiranGambar) ...[
+                                    const SizedBox(height: 13),
+                                    ChipLampiran(url: a.gambarUrl!, nama: a.namaLampiran ?? 'Lampiran dokumen', keterangan: 'Lampiranmu — ketuk untuk membuka'),
                                   ],
                                 ],
                               ),
@@ -293,7 +297,7 @@ class _AspirasiDetailScreenState extends State<AspirasiDetailScreen> {
                         [_tgl(r.waktu), if (r.catatan != null && r.catatan!.isNotEmpty) r.catatan!].join(' — '),
                         style: const TextStyle(color: kAbu, fontSize: 12),
                       ),
-                    if (r?.gambarUrl != null) ...[
+                    if (r?.gambarUrl != null && r!.lampiranGambar) ...[
                       const SizedBox(height: 8),
                       ClipRRect(
                         borderRadius: BorderRadius.circular(14),
@@ -307,6 +311,10 @@ class _AspirasiDetailScreenState extends State<AspirasiDetailScreen> {
                       ),
                       const SizedBox(height: 3),
                       const Text('Foto bukti dari Pak RT', style: TextStyle(color: kAbu, fontSize: 11)),
+                    ],
+                    if (r?.gambarUrl != null && !r!.lampiranGambar) ...[
+                      const SizedBox(height: 8),
+                      ChipLampiran(url: r!.gambarUrl!, nama: r!.namaLampiran ?? 'Lampiran bukti', keterangan: 'Lampiran bukti dari Pak RT — ketuk untuk membuka'),
                     ],
                   ],
                 ),

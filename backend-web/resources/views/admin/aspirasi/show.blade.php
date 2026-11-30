@@ -36,8 +36,15 @@
       <div class="mt-5 bg-slate-50 border border-slate-100 rounded-2xl px-5 py-4 text-[15px] leading-relaxed text-slate-700 whitespace-pre-line">{{ $aspirasi->isi }}</div>
       @if($aspirasi->gambar)
       <div class="mt-4">
-        <p class="text-[11px] font-extrabold uppercase tracking-wide text-slate-400">Foto lampiran dari warga</p>
+        <p class="text-[11px] font-extrabold uppercase tracking-wide text-slate-400">Lampiran dari warga</p>
+        @if($aspirasi->lampiran_gambar)
         <a href="{{ $aspirasi->gambar_url }}" target="_blank" title="Lihat foto lampiran ukuran penuh"><img src="{{ $aspirasi->gambar_url }}" alt="Foto lampiran warga" class="mt-2 w-full max-h-64 rounded-2xl border border-slate-200 object-cover"></a>
+        @else
+        <a href="{{ $aspirasi->gambar_url }}" target="_blank" class="mt-2 flex items-center gap-3 bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 hover:bg-blue-50 transition">
+          <span class="w-10 h-10 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center shrink-0"><svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg></span>
+          <span class="min-w-0"><span class="block text-sm font-bold text-slate-700 truncate">{{ $aspirasi->lampiran_nama }}</span><span class="block text-[11px] text-slate-400 font-medium">Ketuk untuk membuka / mengunduh lampiran warga</span></span>
+        </a>
+        @endif
       </div>
       @endif
 
@@ -80,7 +87,7 @@
           <div class="text-sm font-bold text-slate-700">{{ \App\Models\Aspirasi::STATUS_ALUR[$r->status] ?? $r->status }}</div>
           <div class="text-[11px] text-slate-400 font-medium mt-0.5">{{ $r->created_at->format('d M Y H:i') }} oleh {{ $r->pengubah?->label_tampil ?? $r->pengubah?->nama ?? 'Sistem' }}</div>
           @if($r->catatan)<p class="text-sm text-slate-600 font-medium mt-1.5 bg-slate-50 border border-slate-100 rounded-xl px-3.5 py-2.5">{{ $r->catatan }}</p>@endif
-          @if($r->gambar)<a href="{{ $r->gambar_url }}" target="_blank" title="Lihat foto bukti ukuran penuh"><img src="{{ $r->gambar_url }}" alt="Foto bukti penanganan" class="mt-2 h-28 rounded-xl border border-slate-200 object-cover"></a>@endif
+          @if($r->gambar && $r->lampiran_gambar)<a href="{{ $r->gambar_url }}" target="_blank" title="Lihat foto bukti ukuran penuh"><img src="{{ $r->gambar_url }}" alt="Foto bukti penanganan" class="mt-2 h-28 rounded-xl border border-slate-200 object-cover"></a>@elseif($r->gambar)<a href="{{ $r->gambar_url }}" target="_blank" class="mt-2 inline-flex items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 hover:bg-blue-50 transition"><span class="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center shrink-0"><svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg></span><span class="text-xs font-bold text-slate-700">{{ $r->lampiran_nama }}</span></a>@endif
         </li>
         @endforeach
       </ul>
@@ -127,14 +134,20 @@
     <label class="block mt-4 text-sm font-bold text-slate-700">Catatan (opsional)</label>
     <textarea name="catatan" rows="3" placeholder="Mis. sudah diteruskan ke petugas kebersihan" class="mt-1.5 w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-medium placeholder-slate-400 focus:outline-none focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition"></textarea>
 
-    <label class="block mt-4 text-sm font-bold text-slate-700">Foto Bukti (opsional)</label>
-    <input type="file" name="gambar" accept="image/*" class="mt-1.5 w-full text-sm font-medium text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-blue-50 file:text-blue-700 file:font-bold hover:file:bg-blue-100 transition">
-    <p class="text-[11px] text-slate-400 font-medium mt-1.5 leading-relaxed">Lampirkan foto penanganan sebagai bukti kuat — tampil di linimasa warga. JPG/PNG/WebP, maks 20 MB.</p>
+    <label class="block mt-4 text-sm font-bold text-slate-700">Lampiran Bukti (opsional)</label>
+    <input type="file" name="gambar" accept=".jpg,.jpeg,.png,.webp,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip" class="mt-1.5 w-full text-sm font-medium text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-blue-50 file:text-blue-700 file:font-bold hover:file:bg-blue-100 transition">
+    <p class="text-[11px] text-slate-400 font-medium mt-1.5 leading-relaxed">Lampirkan bukti penanganan — foto (JPG/PNG/WebP) atau dokumen (PDF, Word, Excel, PowerPoint, TXT, ZIP), maks 20 MB. Tampil di linimasa warga.</p>
     <img id="pratinjauGambar" alt="Pratinjau foto bukti" class="hidden mt-3 w-full max-h-44 object-cover rounded-xl border border-slate-200">
+    <div id="pratinjauFile" class="hidden mt-3 flex items-center gap-3 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5">
+      <span class="w-9 h-9 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center shrink-0"><svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg></span>
+      <span id="pratinjauNama" class="text-sm font-bold text-slate-700 truncate"></span>
+    </div>
     <script>
       document.querySelector('input[name="gambar"]').addEventListener('change', function (e) {
-        var f = e.target.files[0], img = document.getElementById('pratinjauGambar');
-        if (f) { img.src = URL.createObjectURL(f); img.classList.remove('hidden'); }
+        var f = e.target.files[0], img = document.getElementById('pratinjauGambar'), chip = document.getElementById('pratinjauFile');
+        if (!f) return;
+        if (f.type.indexOf('image/') === 0) { img.src = URL.createObjectURL(f); img.classList.remove('hidden'); chip.classList.add('hidden'); }
+        else { document.getElementById('pratinjauNama').textContent = f.name; chip.classList.remove('hidden'); chip.classList.add('flex'); img.classList.add('hidden'); }
       });
     </script>
 

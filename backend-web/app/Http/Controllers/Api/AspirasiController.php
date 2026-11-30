@@ -23,7 +23,7 @@ class AspirasiController extends Controller
             'kategori' => 'required|in:saran,keluhan,laporan',
             'judul' => 'required|string|max:150',
             'isi' => 'required|string',
-            'gambar' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:20480',
+            'gambar' => 'nullable|file|mimes:jpg,jpeg,png,webp,pdf,doc,docx,xls,xlsx,ppt,pptx,txt,zip|max:20480',
         ]);
         $pathGambar = $request->hasFile('gambar') ? $request->file('gambar')->store('aspirasi', 'public') : null;
         $aspirasi = Aspirasi::create([

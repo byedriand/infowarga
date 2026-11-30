@@ -28,7 +28,7 @@ class AdminPengumumanController extends Controller
     {
         $data = $request->validate([
             'judul' => 'required|string|max:150', 'isi' => 'required|string',
-            'gambar' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:20480',
+            'gambar' => 'nullable|file|mimes:jpg,jpeg,png,webp,pdf,doc,docx,xls,xlsx,ppt,pptx,txt,zip|max:20480',
         ]);
         $gambar = $request->hasFile('gambar') ? $request->file('gambar')->store('pengumuman', 'public') : null;
         $item = Pengumuman::create([
@@ -51,7 +51,7 @@ class AdminPengumumanController extends Controller
         abort_if($pengumuman->id_rt !== $request->user()->id_rt, 404);
         $data = $request->validate([
             'judul' => 'required|string|max:150', 'isi' => 'required|string',
-            'gambar' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:20480',
+            'gambar' => 'nullable|file|mimes:jpg,jpeg,png,webp,pdf,doc,docx,xls,xlsx,ppt,pptx,txt,zip|max:20480',
             'hapus_gambar' => 'nullable|boolean',
         ]);
         $isi = ['judul' => $data['judul'], 'isi' => $data['isi']];

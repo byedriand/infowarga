@@ -29,7 +29,7 @@ class AdminBeritaController extends Controller
         $data = $request->validate([
             'kategori' => 'required|in:duka,keamanan,darurat,fasilitas,lainnya',
             'judul' => 'required|string|max:150', 'deskripsi' => 'required|string',
-            'gambar' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:20480',
+            'gambar' => 'nullable|file|mimes:jpg,jpeg,png,webp,pdf,doc,docx,xls,xlsx,ppt,pptx,txt,zip|max:20480',
         ]);
         $gambar = $request->hasFile('gambar') ? $request->file('gambar')->store('berita', 'public') : null;
         $item = BeritaPenting::create([
@@ -58,7 +58,7 @@ class AdminBeritaController extends Controller
         $data = $request->validate([
             'kategori' => 'required|in:duka,keamanan,darurat,fasilitas,lainnya',
             'judul' => 'required|string|max:150', 'deskripsi' => 'required|string',
-            'gambar' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:20480',
+            'gambar' => 'nullable|file|mimes:jpg,jpeg,png,webp,pdf,doc,docx,xls,xlsx,ppt,pptx,txt,zip|max:20480',
             'hapus_gambar' => 'nullable|boolean',
         ]);
         $isi = ['kategori' => $data['kategori'], 'judul' => $data['judul'], 'deskripsi' => $data['deskripsi']];

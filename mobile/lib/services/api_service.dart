@@ -130,8 +130,8 @@ class ApiService {
   Future<Aspirasi> detailAspirasi(int id) async =>
       Aspirasi.fromJson(await _get('/aspirasi/$id'));
 
-  Future<void> kirimAspirasi(String kategori, String judul, String isi, {List<int>? fotoBytes}) async {
-    if (fotoBytes == null) {
+  Future<void> kirimAspirasi(String kategori, String judul, String isi, {List<int>? lampiranBytes, String? namaLampiran}) async {
+    if (lampiranBytes == null) {
       await _post('/aspirasi', {'kategori': kategori, 'judul': judul, 'isi': isi});
       return;
     }
@@ -141,7 +141,7 @@ class ApiService {
     req.fields['kategori'] = kategori;
     req.fields['judul'] = judul;
     req.fields['isi'] = isi;
-    req.files.add(http.MultipartFile.fromBytes('gambar', fotoBytes, filename: 'lampiran-aspirasi.jpg'));
+    req.files.add(http.MultipartFile.fromBytes('gambar', lampiranBytes, filename: namaLampiran ?? 'lampiran-aspirasi.jpg'));
     final res = await http.Response.fromStream(await req.send());
     _decode(res);
   }

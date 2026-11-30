@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
+import 'package:file_picker/file_picker.dart';
+import '../models/models.dart';
 import '../services/api_service.dart';
 import '../tema.dart';
 
@@ -16,14 +17,22 @@ class _AspirasiFormScreenState extends State<AspirasiFormScreen> {
   final _isi = TextEditingController();
   bool _memuat = false;
   String? _galat;
-  Uint8List? _fotoBytes;
+  Uint8List? _lampiranBytes;
+  String? _namaLampiran;
+  bool get _lampiranGambar => urlLampiranGambar(_namaLampiran);
 
-  Future<void> _pilihFoto() async {
-    final berkas = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 85, maxWidth: 1024);
-    if (berkas == null) return;
-    final bytes = await berkas.readAsBytes();
+  // Lampiran boleh foto maupun dokumen pendukung (surat, PDF, dsb.).
+  Future<void> _pilihLampiran() async {
+    final hasil = await FilePicker.platform.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: ['jpg', 'jpeg', 'png', 'webp', 'pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'txt', 'zip'],
+      withData: true,
+    );
+    if (hasil == null || hasil.files.isEmpty) return;
+    final f = hasil.files.first;
+    if (f.bytes == null) return;
     if (!mounted) return;
-    setState(() => _fotoBytes = bytes);
+    setState(() { _lampiranBytes = f.bytes; _namaLampiran = f.name; });
   }
 
   @override
@@ -54,7 +63,7 @@ class _AspirasiFormScreenState extends State<AspirasiFormScreen> {
     if (!yakin || !mounted) return;
     setState(() { _memuat = true; _galat = null; });
     try {
-      await api.kirimAspirasi(_kategori, _judul.text.trim(), _isi.text.trim(), fotoBytes: _fotoBytes);
+      await api.kirimAspirasi(_kategori, _judul.text.trim(), _isi.text.trim(), lampiranBytes: _lampiranBytes, namaLampiran: _namaLampiran);
       if (!mounted) return;
       await tampilSukses(context, judul: 'Aspirasi Terkirim!', pesan: 'Pak RT akan menindaklanjuti aspirasimu. Pantau perjalanannya di tab Aspirasi.');
       if (!mounted) return;
@@ -214,10 +223,10 @@ class _AspirasiFormScreenState extends State<AspirasiFormScreen> {
                       child: Text('${_isi.text.length} karakter', style: const TextStyle(color: kAbu, fontSize: 11.5)),
                     ),
                   ),
-                  _label('Foto Lampiran (opsional)'),
-                  if (_fotoBytes == null)
+                  _label('Lampiran (opsional — foto atau dokumen)'),
+                  if (_lampiranBytes == null)
                     InkWell(
-                      onTap: _pilihFoto,
+                      onTap: _pilihLampiran,
                       borderRadius: BorderRadius.circular(16),
                       child: Container(
                         width: double.infinity,
@@ -229,11 +238,11 @@ class _AspirasiFormScreenState extends State<AspirasiFormScreen> {
                         ),
                         child: const Column(
                           children: [
-                            Icon(Icons.add_photo_alternate_rounded, size: 30, color: kBiru),
+                            Icon(Icons.attach_file_rounded, size: 30, color: kBiru),
                             SizedBox(height: 7),
-                            Text('Tambah Foto', style: TextStyle(fontWeight: FontWeight.w700, color: kTinta, fontSize: 13.5)),
+                            Text('Tambah Lampiran', style: TextStyle(fontWeight: FontWeight.w700, color: kTinta, fontSize: 13.5)),
                             SizedBox(height: 2),
-                            Text('Foto lokasi / kejadian membantu Pak RT memahami laporanmu', style: TextStyle(color: kAbu, fontSize: 11.5)),
+                            Text('Foto lokasi, surat, atau dokumen pendukung membantu Pak RT memahami laporanmu', style: TextStyle(color: kAbu, fontSize: 11.5)),
                           ],
                         ),
                       ),
@@ -242,20 +251,38 @@ class _AspirasiFormScreenState extends State<AspirasiFormScreen> {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(16),
-                          child: Image.memory(_fotoBytes!, width: double.infinity, height: 170, fit: BoxFit.cover),
-                        ),
+                        if (_lampiranGambar)
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(16),
+                            child: Image.memory(_lampiranBytes!, width: double.infinity, height: 170, fit: BoxFit.cover),
+                          )
+                        else
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFF8FAFC),
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(color: kGaris),
+                            ),
+                            child: Row(
+                              children: [
+                                const UbinIkon(ikon: Icons.description_rounded, gradien: gradBiru, ukuran: 38, ikonUkuran: 19),
+                                const SizedBox(width: 11),
+                                Expanded(child: Text(_namaLampiran ?? 'Dokumen terlampir', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, color: kTinta, fontSize: 13.5))),
+                              ],
+                            ),
+                          ),
                         const SizedBox(height: 8),
                         Row(
                           children: [
                             TextButton.icon(
-                              onPressed: _pilihFoto,
+                              onPressed: _pilihLampiran,
                               icon: const Icon(Icons.refresh_rounded, size: 17),
-                              label: const Text('Ganti Foto'),
+                              label: const Text('Ganti Lampiran'),
                             ),
                             TextButton.icon(
-                              onPressed: () => setState(() => _fotoBytes = null),
+                              onPressed: () => setState(() { _lampiranBytes = null; _namaLampiran = null; }),
                               icon: const Icon(Icons.delete_outline_rounded, size: 17, color: Color(0xFFDC2626)),
                               label: const Text('Hapus', style: TextStyle(color: Color(0xFFDC2626))),
                             ),
