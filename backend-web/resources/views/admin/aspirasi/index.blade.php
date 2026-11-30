@@ -32,7 +32,7 @@
 
 <div class="muncul mt-6 flex flex-wrap items-center gap-2" style="animation-delay:100ms">
   <a href="{{ route('admin.aspirasi.index') }}" class="px-4 py-2 rounded-full text-sm font-bold {{ !$tampilArsip ? 'bg-violet-600 text-white shadow-md shadow-violet-600/25' : 'bg-white border border-slate-200 text-slate-500 hover:border-violet-300' }} transition">Daftar Aktif</a>
-  <a href="{{ route('admin.aspirasi.index', ['arsip' => 1]) }}" class="px-4 py-2 rounded-full text-sm font-bold {{ $tampilArsip ? 'bg-violet-600 text-white shadow-md shadow-violet-600/25' : 'bg-white border border-slate-200 text-slate-500 hover:border-violet-300' }} transition">Arsip@if($jumlahArsip)<span class="ml-1.5 text-[11px] font-extrabold {{ $tampilArsip ? 'bg-white/25 text-white' : 'bg-violet-100 text-violet-700' }} rounded-full px-2 py-0.5">{{ $jumlahArsip }}</span>@endif</a>
+  <a href="{{ route('admin.aspirasi.index', ['arsip' => 1]) }}" class="px-4 py-2 rounded-full text-sm font-bold {{ $tampilArsip ? 'bg-violet-600 text-white shadow-md shadow-violet-600/25' : 'bg-white border border-slate-200 text-slate-500 hover:border-violet-300' }} transition">Arsip @if($jumlahArsip) <span class="ml-1.5 text-[11px] font-extrabold {{ $tampilArsip ? 'bg-white/25 text-white' : 'bg-violet-100 text-violet-700' }} rounded-full px-2 py-0.5">{{ $jumlahArsip }}</span> @endif</a>
   @if($tampilArsip)<span class="text-xs text-slate-400 font-medium ml-1">Data di arsip tetap tersimpan utuh — hapus permanen hanya bisa dari sini.</span>@endif
 </div>
 
