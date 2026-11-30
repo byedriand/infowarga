@@ -1,12 +1,14 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../tema.dart';
 import 'login_screen.dart';
 import 'register_screen.dart';
 
-/// Halaman sambutan bergaya onboarding aplikasi mobile modern:
-/// 3 slide yang bisa digeser (PageView) + indikator titik memanjang,
-/// latar gradien bergerak, logo melayang, dan mockup HP berisi contoh
-/// pengumuman, berita penting, dan perjalanan status aspirasi.
+/// Halaman sambutan (landing mobile) bergaya onboarding premium:
+/// latar gradien bergerak + partikel naik, visual tiap slide di tengah
+/// layar dengan efek paralaks & kemiringan 3D saat digeser, cincin
+/// denyut di belakang logo, chip kaca melayang, judul berganti dengan
+/// animasi di zona bawah, dan tombol utama berkilau.
 class WelcomeScreen extends StatefulWidget {
   const WelcomeScreen({super.key});
 
@@ -48,6 +50,47 @@ class _WelcomeScreenState extends State<WelcomeScreen> with SingleTickerProvider
     }
   }
 
+  Widget _teksSlide(int i) {
+    const gayaJudul = TextStyle(color: Colors.white, fontSize: 27, fontWeight: FontWeight.w800, height: 1.2);
+    const gayaAksen = TextStyle(color: Color(0xFF7DD3FC), fontSize: 27, fontWeight: FontWeight.w800, height: 1.2);
+    final isi = switch (i) {
+      0 => (
+          TextSpan(children: [
+            TextSpan(text: 'Inspirasi, Aspirasi,\n', style: gayaJudul),
+            TextSpan(text: 'Harmoni.', style: gayaAksen),
+          ]),
+          'Satu aplikasi untuk informasi resmi lingkungan RT kamu — pengumuman, berita penting, dan aspirasi warga dalam satu genggaman.'
+        ),
+      1 => (
+          TextSpan(children: [
+            TextSpan(text: 'Info RT ', style: gayaJudul),
+            TextSpan(text: 'Tanpa Tertimbun Chat', style: gayaAksen),
+          ]),
+          'Pengumuman terpusat dan berita penting ber-notifikasi — duka, keamanan, darurat, fasilitas.'
+        ),
+      _ => (
+          TextSpan(children: [
+            TextSpan(text: 'Aspirasi Terpantau\n', style: gayaJudul),
+            TextSpan(text: 'Sampai Selesai', style: gayaAksen),
+          ]),
+          'Kirim aspirasi dari HP, lalu pantau statusnya tahap demi tahap — tanpa perlu bertanya-tanya.'
+        ),
+    };
+    return Column(
+      key: ValueKey(i),
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Text.rich(isi.$1, textAlign: TextAlign.center),
+        const SizedBox(height: 9),
+        Text(
+          isi.$2,
+          textAlign: TextAlign.center,
+          style: TextStyle(color: Colors.white.withValues(alpha: 0.76), fontSize: 13.5, height: 1.5),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final halamanAkhir = _halaman == 2;
@@ -66,7 +109,8 @@ class _WelcomeScreenState extends State<WelcomeScreen> with SingleTickerProvider
                     child: DecoratedBox(
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
-                          colors: const [Color(0xFF1E40AF), Color(0xFF2563EB), Color(0xFF38BDF8)],
+                          colors: const [Color(0xFF172554), Color(0xFF1E40AF), Color(0xFF2563EB), Color(0xFF38BDF8)],
+                          stops: const [0, 0.42, 0.75, 1],
                           begin: Alignment(-1 + 0.35 * t, -1),
                           end: Alignment(1, 1 - 0.35 * t),
                         ),
@@ -74,12 +118,13 @@ class _WelcomeScreenState extends State<WelcomeScreen> with SingleTickerProvider
                     ),
                   ),
                   Positioned(top: -70 + 26 * t, right: -50 + 18 * t, child: const _Lingkaran(ukuran: 210, alfa: 0.10)),
-                  Positioned(top: 230 - 20 * t, left: -80 + 14 * t, child: const _Lingkaran(ukuran: 170, alfa: 0.07)),
+                  Positioned(top: 250 - 20 * t, left: -80 + 14 * t, child: const _Lingkaran(ukuran: 170, alfa: 0.07)),
                   Positioned(bottom: -60 + 16 * t, right: -30 - 12 * t, child: const _Lingkaran(ukuran: 190, alfa: 0.08)),
                 ],
               );
             },
           ),
+          const Positioned.fill(child: _PartikelLatar()),
           SafeArea(
             child: Column(
               children: [
@@ -87,18 +132,32 @@ class _WelcomeScreenState extends State<WelcomeScreen> with SingleTickerProvider
                   child: PageView(
                     controller: _geser,
                     onPageChanged: (i) => setState(() => _halaman = i),
-                    children: const [
-                      _SlideSambutan(),
-                      _SlideInfo(),
-                      _SlideAspirasi(),
+                    children: [
+                      _Paralaks(indeks: 0, kontrol: _geser, child: const _VisualSambutan()),
+                      _Paralaks(indeks: 1, kontrol: _geser, child: const _VisualInfo()),
+                      _Paralaks(indeks: 2, kontrol: _geser, child: const _VisualAspirasi()),
                     ],
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 6, 24, 22),
+                  padding: const EdgeInsets.fromLTRB(24, 4, 24, 22),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 380),
+                        switchInCurve: Curves.easeOutCubic,
+                        switchOutCurve: Curves.easeIn,
+                        transitionBuilder: (anak, anim) => FadeTransition(
+                          opacity: anim,
+                          child: SlideTransition(
+                            position: Tween<Offset>(begin: const Offset(0, 0.16), end: Offset.zero).animate(anim),
+                            child: anak,
+                          ),
+                        ),
+                        child: _teksSlide(_halaman),
+                      ),
+                      const SizedBox(height: 18),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: List.generate(3, (i) {
@@ -107,34 +166,22 @@ class _WelcomeScreenState extends State<WelcomeScreen> with SingleTickerProvider
                             duration: const Duration(milliseconds: 320),
                             curve: Curves.easeOut,
                             margin: const EdgeInsets.symmetric(horizontal: 3),
-                            width: aktif ? 24 : 8,
+                            width: aktif ? 26 : 8,
                             height: 8,
                             decoration: BoxDecoration(
                               color: aktif ? Colors.white : Colors.white.withValues(alpha: 0.35),
                               borderRadius: BorderRadius.circular(99),
+                              boxShadow: aktif
+                                  ? [BoxShadow(color: Colors.white.withValues(alpha: 0.45), blurRadius: 8)]
+                                  : null,
                             ),
                           );
                         }),
                       ),
                       const SizedBox(height: 18),
-                      FilledButton(
-                        onPressed: _aksiUtama,
-                        style: FilledButton.styleFrom(
-                          backgroundColor: Colors.white,
-                          foregroundColor: kBiru,
-                          padding: const EdgeInsets.symmetric(vertical: 15),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                          elevation: 6,
-                          shadowColor: Colors.black.withValues(alpha: 0.3),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(halamanAkhir ? 'Masuk sebagai Warga' : 'Lanjut', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
-                            const SizedBox(width: 8),
-                            const Icon(Icons.arrow_forward_rounded, size: 19),
-                          ],
-                        ),
+                      _TombolBerkilau(
+                        label: halamanAkhir ? 'Masuk sebagai Warga' : 'Lanjut',
+                        onTekan: _aksiUtama,
                       ),
                       if (halamanAkhir) ...[
                         const SizedBox(height: 11),
@@ -182,34 +229,354 @@ class _WelcomeScreenState extends State<WelcomeScreen> with SingleTickerProvider
   }
 }
 
-/// Slide 1: sambutan + logo besar melayang dengan cincin cahaya.
-class _SlideSambutan extends StatelessWidget {
-  const _SlideSambutan();
+/// Pembungkus paralaks: visual bergeser lebih lambat, sedikit miring
+/// 3D, mengecil, dan memudar mengikuti gerakan geser halaman.
+class _Paralaks extends StatelessWidget {
+  final int indeks;
+  final PageController kontrol;
+  final Widget child;
+  const _Paralaks({required this.indeks, required this.kontrol, required this.child});
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(24, 10, 24, 8),
-      child: Column(
-        children: [
-          const SizedBox(height: 18),
-          Stack(
+    return AnimatedBuilder(
+      animation: kontrol,
+      builder: (context, anak) {
+        var delta = 0.0;
+        if (kontrol.hasClients && kontrol.position.haveDimensions) {
+          delta = ((kontrol.page ?? indeks.toDouble()) - indeks).clamp(-1, 1).toDouble();
+        }
+        final m = Matrix4.identity()
+          ..setEntry(3, 2, 0.0011)
+          ..rotateY(delta * -0.22);
+        return Opacity(
+          opacity: 1 - delta.abs() * 0.3,
+          child: Transform(
             alignment: Alignment.center,
-            children: [
-              Container(width: 196, height: 196, decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: 0.06))),
-              Container(width: 158, height: 158, decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: 0.07))),
-              Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(30),
-                  boxShadow: [
-                    BoxShadow(color: const Color(0xFF7DD3FC).withValues(alpha: 0.5), blurRadius: 30, spreadRadius: 3),
-                  ],
-                ),
-                child: const Apung(jarak: 5, durasiMs: 3200, child: LogoBadge(ukuran: 104, diAtasGelap: true)),
-              ),
-            ],
+            transform: m,
+            child: Transform.translate(
+              offset: Offset(delta * -34, 0),
+              child: Transform.scale(scale: 1 - delta.abs() * 0.055, child: anak),
+            ),
           ),
-          const SizedBox(height: 28),
+        );
+      },
+      child: child,
+    );
+  }
+}
+
+/// Partikel cahaya kecil yang naik perlahan tanpa henti di latar.
+class _PartikelLatar extends StatefulWidget {
+  const _PartikelLatar();
+
+  @override
+  State<_PartikelLatar> createState() => _PartikelLatarState();
+}
+
+class _PartikelLatarState extends State<_PartikelLatar> with SingleTickerProviderStateMixin {
+  late final AnimationController _pengendali;
+
+  // (posisi x 0..1, ukuran, kecepatan, fase awal)
+  static const _partikel = <(double, double, double, double)>[
+    (0.08, 5, 0.55, 0.05),
+    (0.18, 3.5, 0.8, 0.45),
+    (0.3, 6, 0.42, 0.7),
+    (0.42, 3, 0.95, 0.2),
+    (0.52, 4.5, 0.62, 0.85),
+    (0.63, 3.2, 0.88, 0.35),
+    (0.72, 5.5, 0.5, 0.6),
+    (0.83, 3.6, 0.78, 0.1),
+    (0.92, 4.6, 0.58, 0.52),
+    (0.25, 2.8, 1.0, 0.9),
+    (0.58, 2.6, 1.05, 0.28),
+    (0.88, 2.8, 0.98, 0.78),
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _pengendali = AnimationController(vsync: this, duration: const Duration(seconds: 16))..repeat();
+  }
+
+  @override
+  void dispose() {
+    _pengendali.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, batas) {
+        return AnimatedBuilder(
+          animation: _pengendali,
+          builder: (context, _) {
+            final t = _pengendali.value;
+            return Stack(
+              children: _partikel.map((p) {
+                final frac = (t * p.$3 + p.$4) % 1.0;
+                final y = batas.maxHeight * (1 - frac) - 10;
+                final x = batas.maxWidth * p.$1 + math.sin((frac * 2 * math.pi) + p.$4 * 9) * 7;
+                final alfa = 0.20 * math.sin(frac * math.pi);
+                return Positioned(
+                  left: x,
+                  top: y,
+                  child: Container(
+                    width: p.$2,
+                    height: p.$2,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.white.withValues(alpha: alfa.clamp(0, 0.2)),
+                    ),
+                  ),
+                );
+              }).toList(),
+            );
+          },
+        );
+      },
+    );
+  }
+}
+
+/// Tombol utama putih dengan sapuan kilau cahaya berkala + panah berdenyut.
+class _TombolBerkilau extends StatefulWidget {
+  final String label;
+  final VoidCallback onTekan;
+  const _TombolBerkilau({required this.label, required this.onTekan});
+
+  @override
+  State<_TombolBerkilau> createState() => _TombolBerkilauState();
+}
+
+class _TombolBerkilauState extends State<_TombolBerkilau> with SingleTickerProviderStateMixin {
+  late final AnimationController _pengendali;
+
+  @override
+  void initState() {
+    super.initState();
+    _pengendali = AnimationController(vsync: this, duration: const Duration(milliseconds: 3000))..repeat();
+  }
+
+  @override
+  void dispose() {
+    _pengendali.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(color: Colors.black.withValues(alpha: 0.28), blurRadius: 18, offset: const Offset(0, 8)),
+          BoxShadow(color: const Color(0xFF7DD3FC).withValues(alpha: 0.35), blurRadius: 22, spreadRadius: 1),
+        ],
+      ),
+      child: Material(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: widget.onTekan,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(16),
+            child: Stack(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 15),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(widget.label, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: kBiru)),
+                      const SizedBox(width: 8),
+                      AnimatedBuilder(
+                        animation: _pengendali,
+                        builder: (context, _) {
+                          final geser = math.sin(_pengendali.value * 2 * math.pi) * 2.2;
+                          return Transform.translate(
+                            offset: Offset(geser, 0),
+                            child: const Icon(Icons.arrow_forward_rounded, size: 19, color: kBiru),
+                          );
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+                Positioned.fill(
+                  child: AnimatedBuilder(
+                    animation: _pengendali,
+                    builder: (context, _) {
+                      final t = _pengendali.value;
+                      return Align(
+                        alignment: Alignment(-2.6 + 5.2 * t, 0),
+                        child: Transform.rotate(
+                          angle: 0.35,
+                          child: Container(
+                            width: 46,
+                            height: 90,
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                colors: [
+                                  Colors.white.withValues(alpha: 0),
+                                  const Color(0xFFBAE6FD).withValues(alpha: 0.55),
+                                  Colors.white.withValues(alpha: 0),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Cincin denyut (radar) yang mengembang & memudar di belakang logo.
+class _CincinDenyut extends StatefulWidget {
+  const _CincinDenyut();
+
+  @override
+  State<_CincinDenyut> createState() => _CincinDenyutState();
+}
+
+class _CincinDenyutState extends State<_CincinDenyut> with SingleTickerProviderStateMixin {
+  late final AnimationController _pengendali;
+
+  @override
+  void initState() {
+    super.initState();
+    _pengendali = AnimationController(vsync: this, duration: const Duration(milliseconds: 2800))..repeat();
+  }
+
+  @override
+  void dispose() {
+    _pengendali.dispose();
+    super.dispose();
+  }
+
+  Widget _cincin(double t) {
+    return Transform.scale(
+      scale: 1 + 0.42 * t,
+      child: Container(
+        width: 168,
+        height: 168,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(color: Colors.white.withValues(alpha: 0.32 * (1 - t)), width: 1.6),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _pengendali,
+      builder: (context, _) {
+        final t1 = _pengendali.value;
+        final t2 = (t1 + 0.5) % 1.0;
+        return Stack(
+          alignment: Alignment.center,
+          children: [_cincin(t1), _cincin(t2)],
+        );
+      },
+    );
+  }
+}
+
+/// Chip kaca melayang berisi ikon + label singkat.
+class _ChipKaca extends StatelessWidget {
+  final IconData ikon;
+  final Color warnaIkon;
+  final String label;
+  final int durasiMs;
+  const _ChipKaca({required this.ikon, required this.warnaIkon, required this.label, this.durasiMs = 3000});
+
+  @override
+  Widget build(BuildContext context) {
+    return Apung(
+      jarak: 4,
+      durasiMs: durasiMs,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          boxShadow: [
+            BoxShadow(color: Colors.black.withValues(alpha: 0.2), blurRadius: 16, offset: const Offset(0, 7)),
+          ],
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(ikon, size: 15, color: warnaIkon),
+            const SizedBox(width: 6),
+            Text(label, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: kTinta)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Visual slide 1: logo besar bercincin denyut + chip fitur melayang.
+class _VisualSambutan extends StatelessWidget {
+  const _VisualSambutan();
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            width: 300,
+            height: 264,
+            child: Stack(
+              alignment: Alignment.center,
+              clipBehavior: Clip.none,
+              children: [
+                Container(width: 216, height: 216, decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: 0.06))),
+                Container(width: 172, height: 172, decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: 0.07))),
+                const _CincinDenyut(),
+                Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(30),
+                    boxShadow: [
+                      BoxShadow(color: const Color(0xFF7DD3FC).withValues(alpha: 0.5), blurRadius: 30, spreadRadius: 3),
+                    ],
+                  ),
+                  child: const Apung(jarak: 5, durasiMs: 3200, child: LogoBadge(ukuran: 106, diAtasGelap: true)),
+                ),
+                const Positioned(
+                  top: 6,
+                  right: 0,
+                  child: _ChipKaca(ikon: Icons.campaign_rounded, warnaIkon: kBiru, label: 'Pengumuman Resmi', durasiMs: 2700),
+                ),
+                const Positioned(
+                  bottom: 16,
+                  left: -6,
+                  child: _ChipKaca(ikon: Icons.shield_rounded, warnaIkon: Color(0xFF059669), label: 'Berita Terverifikasi', durasiMs: 3300),
+                ),
+                const Positioned(
+                  bottom: -2,
+                  right: 6,
+                  child: _ChipKaca(ikon: Icons.forum_rounded, warnaIkon: Color(0xFFD97706), label: 'Aspirasi Terpantau', durasiMs: 3000),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 22),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
             decoration: BoxDecoration(
@@ -220,23 +587,78 @@ class _SlideSambutan extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Container(width: 7, height: 7, decoration: const BoxDecoration(color: Color(0xFF34D399), shape: BoxShape.circle)),
+                Container(
+                  width: 7,
+                  height: 7,
+                  decoration: const BoxDecoration(color: Color(0xFF34D399), shape: BoxShape.circle),
+                  child: const SizedBox.shrink(),
+                ),
                 const SizedBox(width: 7),
                 const Text('Aplikasi resmi lingkungan RT 005 / RW 012', style: TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w600)),
               ],
             ),
           ),
-          const SizedBox(height: 18),
-          const Text(
-            'Inspirasi, Aspirasi,\nHarmoni.',
-            textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.white, fontSize: 31, fontWeight: FontWeight.w800, height: 1.18),
+        ],
+      ),
+    );
+  }
+}
+
+/// Visual slide 2: mockup HP pengumuman & berita + chip melayang.
+class _VisualInfo extends StatelessWidget {
+  const _VisualInfo();
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned(
+            top: 30,
+            left: 16,
+            right: 16,
+            child: Container(
+              height: 220,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: const Color(0xFF38BDF8).withValues(alpha: 0.16),
+              ),
+            ),
           ),
-          const SizedBox(height: 11),
-          Text(
-            'Satu aplikasi untuk informasi resmi lingkungan RT kamu — pengumuman, berita penting, dan aspirasi warga dalam satu genggaman.',
-            textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.white.withValues(alpha: 0.78), fontSize: 13.5, height: 1.55),
+          const _Telepon(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _MiniKepala(),
+                SizedBox(height: 12),
+                _MiniKartu(
+                  ikon: Icons.campaign_rounded,
+                  warna: kBiru,
+                  label: 'PENGUMUMAN',
+                  judul: 'Kerja Bakti Minggu Ini',
+                  isi: 'Seluruh warga diharapkan membawa peralatan masing-masing.',
+                ),
+                SizedBox(height: 10),
+                _MiniKartu(
+                  ikon: Icons.warning_amber_rounded,
+                  warna: Color(0xFFDC2626),
+                  label: 'BERITA PENTING — DARURAT',
+                  judul: 'Perbaikan Pipa Air — Selasa Pagi',
+                  isi: 'Terdampak blok A–C, siapkan tampungan air secukupnya.',
+                ),
+              ],
+            ),
+          ),
+          const Positioned(
+            top: 64,
+            right: -16,
+            child: _ChipKaca(ikon: Icons.notifications_active_rounded, warnaIkon: Color(0xFFDC2626), label: 'Berita penting baru', durasiMs: 2800),
+          ),
+          const Positioned(
+            bottom: 26,
+            left: -16,
+            child: _ChipKaca(ikon: Icons.verified_rounded, warnaIkon: Color(0xFF059669), label: 'Terverifikasi Pak RT', durasiMs: 3400),
           ),
         ],
       ),
@@ -244,170 +666,66 @@ class _SlideSambutan extends StatelessWidget {
   }
 }
 
-/// Slide 2: mockup HP berisi pengumuman & berita penting + chip notifikasi melayang.
-class _SlideInfo extends StatelessWidget {
-  const _SlideInfo();
+/// Visual slide 3: mockup HP perjalanan status aspirasi + chip melayang.
+class _VisualAspirasi extends StatelessWidget {
+  const _VisualAspirasi();
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(24, 10, 24, 8),
-      child: Column(
+    return Center(
+      child: Stack(
+        clipBehavior: Clip.none,
         children: [
-          const Text(
-            'Info RT Tanpa Tertimbun Chat',
-            textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.white, fontSize: 23, fontWeight: FontWeight.w800, height: 1.25),
+          Positioned(
+            top: 30,
+            left: 16,
+            right: 16,
+            child: Container(
+              height: 220,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: const Color(0xFF818CF8).withValues(alpha: 0.16),
+              ),
+            ),
           ),
-          const SizedBox(height: 8),
-          Text(
-            'Pengumuman terpusat dan berita penting ber-notifikasi — duka, keamanan, darurat, fasilitas.',
-            textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.white.withValues(alpha: 0.75), fontSize: 13, height: 1.5),
-          ),
-          const SizedBox(height: 22),
-          Stack(
-            clipBehavior: Clip.none,
-            children: [
-              const _Telepon(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+          const _Telepon(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
                   children: [
-                    _MiniKepala(),
-                    SizedBox(height: 12),
-                    _MiniKartu(
-                      ikon: Icons.campaign_rounded,
-                      warna: kBiru,
-                      label: 'PENGUMUMAN',
-                      judul: 'Kerja Bakti Minggu Ini',
-                      isi: 'Seluruh warga diharapkan membawa peralatan masing-masing.',
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('ASPIRASI SAYA', style: TextStyle(fontSize: 9, fontWeight: FontWeight.w800, letterSpacing: 0.8, color: kAbu)),
+                          SizedBox(height: 2),
+                          Text('Lampu jalan gang 3 mati', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: kTinta)),
+                        ],
+                      ),
                     ),
-                    SizedBox(height: 10),
-                    _MiniKartu(
-                      ikon: Icons.warning_amber_rounded,
-                      warna: Color(0xFFDC2626),
-                      label: 'BERITA PENTING — DARURAT',
-                      judul: 'Perbaikan Pipa Air — Selasa Pagi',
-                      isi: 'Terdampak blok A–C, siapkan tampungan air secukupnya.',
-                    ),
+                    PilStatus(status: 'sedang_ditindaklanjuti', label: 'Ditindaklanjuti'),
                   ],
                 ),
-              ),
-              Positioned(
-                top: 64,
-                right: -14,
-                child: Apung(
-                  jarak: 4,
-                  durasiMs: 2800,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(14),
-                      boxShadow: [
-                        BoxShadow(color: Colors.black.withValues(alpha: 0.2), blurRadius: 16, offset: const Offset(0, 7)),
-                      ],
-                    ),
-                    child: const Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.notifications_active_rounded, size: 15, color: Color(0xFFDC2626)),
-                        SizedBox(width: 6),
-                        Text('Berita penting baru', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: kTinta)),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ],
+                SizedBox(height: 14),
+                _TahapMini(label: 'Menunggu', aktif: true),
+                _TahapMini(label: 'Divalidasi', aktif: true),
+                _TahapMini(label: 'Diterima', aktif: true),
+                _TahapMini(label: 'Dapat Ditangani RT', aktif: true),
+                _TahapMini(label: 'Sedang Ditindaklanjuti', aktif: true),
+                _TahapMini(label: 'Selesai', aktif: false, terakhir: true),
+              ],
+            ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Slide 3: mockup HP berisi perjalanan status aspirasi 6 tahap.
-class _SlideAspirasi extends StatelessWidget {
-  const _SlideAspirasi();
-
-  @override
-  Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(24, 10, 24, 8),
-      child: Column(
-        children: [
-          const Text(
-            'Aspirasi Terpantau\nSampai Selesai',
-            textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.white, fontSize: 23, fontWeight: FontWeight.w800, height: 1.25),
+          const Positioned(
+            bottom: 54,
+            left: -16,
+            child: _ChipKaca(ikon: Icons.check_circle_rounded, warnaIkon: Color(0xFF16A34A), label: 'Status diperbarui Pak RT', durasiMs: 3000),
           ),
-          const SizedBox(height: 8),
-          Text(
-            'Kirim aspirasi dari HP, lalu pantau statusnya tahap demi tahap — tanpa perlu bertanya-tanya.',
-            textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.white.withValues(alpha: 0.75), fontSize: 13, height: 1.5),
-          ),
-          const SizedBox(height: 22),
-          Stack(
-            clipBehavior: Clip.none,
-            children: [
-              const _Telepon(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text('ASPIRASI SAYA', style: TextStyle(fontSize: 9, fontWeight: FontWeight.w800, letterSpacing: 0.8, color: kAbu)),
-                              SizedBox(height: 2),
-                              Text('Lampu jalan gang 3 mati', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: kTinta)),
-                            ],
-                          ),
-                        ),
-                        PilStatus(status: 'sedang_ditindaklanjuti', label: 'Ditindaklanjuti'),
-                      ],
-                    ),
-                    SizedBox(height: 14),
-                    _TahapMini(label: 'Menunggu', aktif: true),
-                    _TahapMini(label: 'Divalidasi', aktif: true),
-                    _TahapMini(label: 'Diterima', aktif: true),
-                    _TahapMini(label: 'Dapat Ditangani RT', aktif: true),
-                    _TahapMini(label: 'Sedang Ditindaklanjuti', aktif: true),
-                    _TahapMini(label: 'Selesai', aktif: false, terakhir: true),
-                  ],
-                ),
-              ),
-              Positioned(
-                bottom: 54,
-                left: -14,
-                child: Apung(
-                  jarak: 4,
-                  durasiMs: 3000,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(14),
-                      boxShadow: [
-                        BoxShadow(color: Colors.black.withValues(alpha: 0.2), blurRadius: 16, offset: const Offset(0, 7)),
-                      ],
-                    ),
-                    child: const Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.check_circle_rounded, size: 15, color: Color(0xFF16A34A)),
-                        SizedBox(width: 6),
-                        Text('Status diperbarui Pak RT', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: kTinta)),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ],
+          const Positioned(
+            top: 40,
+            right: -14,
+            child: _ChipKaca(ikon: Icons.lock_rounded, warnaIkon: kBiru, label: 'Privat — hanya Pak RT', durasiMs: 3600),
           ),
         ],
       ),
@@ -423,7 +741,7 @@ class _Telepon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 228,
+      width: 236,
       decoration: BoxDecoration(
         color: const Color(0xFF0B1B33),
         borderRadius: BorderRadius.circular(34),
