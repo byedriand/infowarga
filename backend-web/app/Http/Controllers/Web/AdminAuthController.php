@@ -12,6 +12,12 @@ class AdminAuthController extends Controller
     // Alamatnya dibagikan langsung ke Pak RT & Sekretaris: /pengurus/masuk
     public function formLogin()
     {
+        // Pengurus yang sesinya masih aktif langsung diarahkan ke dashboard.
+        // (Middleware 'guest' bawaan Laravel memantulkan ke alamat bawaan
+        // yang tidak dipakai aplikasi ini, jadi pemeriksaan dilakukan di sini.)
+        if (Auth::check() && Auth::user()->isPengurus()) {
+            return redirect()->route('admin.dashboard');
+        }
         return view('admin.login');
     }
 

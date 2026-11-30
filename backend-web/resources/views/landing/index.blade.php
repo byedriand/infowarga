@@ -451,7 +451,7 @@ if (bungkusHp && matchMedia('(hover:hover)').matches) {
 // (sesuai proposal), jadi pengurus memakai pintasan keyboard ini:
 // tekan Ctrl+Shift+L, atau tekan huruf P tiga kali berurutan.
 (function () {
-  var tujuan = '{{ route('pengurus.login') }}';
+  var tujuan = @auth '{{ route('admin.dashboard') }}' @else '{{ route('pengurus.login') }}' @endauth;
   var ketikP = 0, terakhir = 0;
   document.addEventListener('keydown', function (e) {
     if (e.ctrlKey && e.shiftKey && (e.key === 'L' || e.key === 'l')) {

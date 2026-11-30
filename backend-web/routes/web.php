@@ -15,8 +15,8 @@ Route::get('/', [LandingController::class, 'index'])->name('landing');
 Route::get('/unduh-aplikasi', [LandingController::class, 'unduhAplikasi'])->name('unduh');
 
 // ---------- Login pengurus (tersembunyi, tidak ditautkan dari landing) ----------
-Route::get('/pengurus/masuk', [AdminAuthController::class, 'formLogin'])->middleware('guest')->name('pengurus.login');
-Route::post('/pengurus/masuk', [AdminAuthController::class, 'login'])->middleware('guest');
+Route::get('/pengurus/masuk', [AdminAuthController::class, 'formLogin'])->name('pengurus.login');
+Route::post('/pengurus/masuk', [AdminAuthController::class, 'login']);
 Route::post('/pengurus/keluar', [AdminAuthController::class, 'logout'])->middleware('auth')->name('pengurus.logout');
 
 // ---------- Dashboard pengurus ----------
