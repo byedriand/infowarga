@@ -130,8 +130,20 @@ class ApiService {
   Future<Aspirasi> detailAspirasi(int id) async =>
       Aspirasi.fromJson(await _get('/aspirasi/$id'));
 
-  Future<void> kirimAspirasi(String kategori, String judul, String isi) async {
-    await _post('/aspirasi', {'kategori': kategori, 'judul': judul, 'isi': isi});
+  Future<void> kirimAspirasi(String kategori, String judul, String isi, {List<int>? fotoBytes}) async {
+    if (fotoBytes == null) {
+      await _post('/aspirasi', {'kategori': kategori, 'judul': judul, 'isi': isi});
+      return;
+    }
+    final req = http.MultipartRequest('POST', Uri.parse('$kBaseUrl/aspirasi'));
+    req.headers['Accept'] = 'application/json';
+    if (_token != null) req.headers['Authorization'] = 'Bearer $_token';
+    req.fields['kategori'] = kategori;
+    req.fields['judul'] = judul;
+    req.fields['isi'] = isi;
+    req.files.add(http.MultipartFile.fromBytes('gambar', fotoBytes, filename: 'lampiran-aspirasi.jpg'));
+    final res = await http.Response.fromStream(await req.send());
+    _decode(res);
   }
 
   Future<List<NotifikasiItem>> notifikasi() async {

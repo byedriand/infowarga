@@ -5,7 +5,14 @@ use Illuminate\Database\Eloquent\Model;
 class Aspirasi extends Model
 {
     protected $table = 'aspirasi';
-    protected $fillable = ['id_rt', 'id_pengirim', 'kategori', 'judul', 'isi', 'status'];
+    protected $fillable = ['id_rt', 'id_pengirim', 'kategori', 'judul', 'isi', 'gambar', 'status'];
+    protected $appends = ['gambar_url'];
+    // URL foto lampiran warga lewat rute media API (ber-header CORS),
+    // mengikuti host yang sedang dipakai (localhost / IP LAN / domain).
+    public function getGambarUrlAttribute(): ?string
+    {
+        return $this->gambar ? request()->getSchemeAndHttpHost() . '/api/media/' . $this->gambar : null;
+    }
 
     public const STATUS_ALUR = [
         'menunggu' => 'Menunggu',

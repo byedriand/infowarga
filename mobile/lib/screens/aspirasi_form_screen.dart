@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import '../services/api_service.dart';
 import '../tema.dart';
 
@@ -14,6 +15,15 @@ class _AspirasiFormScreenState extends State<AspirasiFormScreen> {
   final _isi = TextEditingController();
   bool _memuat = false;
   String? _galat;
+  List<int>? _fotoBytes;
+
+  Future<void> _pilihFoto() async {
+    final berkas = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 85, maxWidth: 1024);
+    if (berkas == null) return;
+    final bytes = await berkas.readAsBytes();
+    if (!mounted) return;
+    setState(() => _fotoBytes = bytes);
+  }
 
   @override
   void initState() {
@@ -43,7 +53,7 @@ class _AspirasiFormScreenState extends State<AspirasiFormScreen> {
     if (!yakin || !mounted) return;
     setState(() { _memuat = true; _galat = null; });
     try {
-      await api.kirimAspirasi(_kategori, _judul.text.trim(), _isi.text.trim());
+      await api.kirimAspirasi(_kategori, _judul.text.trim(), _isi.text.trim(), fotoBytes: _fotoBytes);
       if (!mounted) return;
       await tampilSukses(context, judul: 'Aspirasi Terkirim!', pesan: 'Pak RT akan menindaklanjuti aspirasimu. Pantau perjalanannya di tab Aspirasi.');
       if (!mounted) return;
@@ -203,6 +213,55 @@ class _AspirasiFormScreenState extends State<AspirasiFormScreen> {
                       child: Text('${_isi.text.length} karakter', style: const TextStyle(color: kAbu, fontSize: 11.5)),
                     ),
                   ),
+                  _label('Foto Lampiran (opsional)'),
+                  if (_fotoBytes == null)
+                    InkWell(
+                      onTap: _pilihFoto,
+                      borderRadius: BorderRadius.circular(16),
+                      child: Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(vertical: 20),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF8FAFC),
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: kGaris),
+                        ),
+                        child: const Column(
+                          children: [
+                            Icon(Icons.add_photo_alternate_rounded, size: 30, color: kBiru),
+                            SizedBox(height: 7),
+                            Text('Tambah Foto', style: TextStyle(fontWeight: FontWeight.w700, color: kTinta, fontSize: 13.5)),
+                            SizedBox(height: 2),
+                            Text('Foto lokasi / kejadian membantu Pak RT memahami laporanmu', style: TextStyle(color: kAbu, fontSize: 11.5)),
+                          ],
+                        ),
+                      ),
+                    )
+                  else
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(16),
+                          child: Image.memory(_fotoBytes!, width: double.infinity, height: 170, fit: BoxFit.cover),
+                        ),
+                        const SizedBox(height: 8),
+                        Row(
+                          children: [
+                            TextButton.icon(
+                              onPressed: _pilihFoto,
+                              icon: const Icon(Icons.refresh_rounded, size: 17),
+                              label: const Text('Ganti Foto'),
+                            ),
+                            TextButton.icon(
+                              onPressed: () => setState(() => _fotoBytes = null),
+                              icon: const Icon(Icons.delete_outline_rounded, size: 17, color: Color(0xFFDC2626)),
+                              label: const Text('Hapus', style: TextStyle(color: Color(0xFFDC2626))),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   if (_galat != null)
                     Padding(
                       padding: const EdgeInsets.only(top: 8),

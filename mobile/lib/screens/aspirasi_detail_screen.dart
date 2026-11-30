@@ -151,6 +151,21 @@ class _AspirasiDetailScreenState extends State<AspirasiDetailScreen> {
                                   ),
                                   const SizedBox(height: 12),
                                   Text(a.isi, style: const TextStyle(fontSize: 14.5, height: 1.55, color: Color(0xFF1E293B))),
+                                  if (a.gambarUrl != null) ...[
+                                    const SizedBox(height: 13),
+                                    ClipRRect(
+                                      borderRadius: BorderRadius.circular(14),
+                                      child: Image.network(
+                                        a.gambarUrl!,
+                                        width: double.infinity,
+                                        height: 180,
+                                        fit: BoxFit.cover,
+                                        errorBuilder: (context, error, stack) => const SizedBox.shrink(),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 5),
+                                    const Text('Foto lampiranmu', style: TextStyle(color: kAbu, fontSize: 11.5)),
+                                  ],
                                 ],
                               ),
                             ),

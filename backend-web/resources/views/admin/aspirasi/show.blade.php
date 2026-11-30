@@ -34,6 +34,12 @@
         <p class="text-sm text-slate-500 font-medium">{{ $aspirasi->pengirim->nama }} <span class="text-slate-300 mx-0.5">•</span> {{ $aspirasi->pengirim->nomor_rumah }} <span class="text-slate-300 mx-0.5">•</span> {{ $aspirasi->created_at->format('d M Y H:i') }}</p>
       </div>
       <div class="mt-5 bg-slate-50 border border-slate-100 rounded-2xl px-5 py-4 text-[15px] leading-relaxed text-slate-700 whitespace-pre-line">{{ $aspirasi->isi }}</div>
+      @if($aspirasi->gambar)
+      <div class="mt-4">
+        <p class="text-[11px] font-extrabold uppercase tracking-wide text-slate-400">Foto lampiran dari warga</p>
+        <a href="{{ $aspirasi->gambar_url }}" target="_blank" title="Lihat foto lampiran ukuran penuh"><img src="{{ $aspirasi->gambar_url }}" alt="Foto lampiran warga" class="mt-2 w-full max-h-64 rounded-2xl border border-slate-200 object-cover"></a>
+      </div>
+      @endif
 
       <h3 class="font-extrabold text-slate-900 mt-8">Perjalanan Status</h3>
       <ol class="mt-4">
