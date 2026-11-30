@@ -68,15 +68,16 @@
           @if(!$loop->last)<span class="absolute left-[5px] top-3 bottom-0 w-px bg-slate-200"></span>@endif
           <span class="absolute left-0 top-1.5 w-[11px] h-[11px] rounded-full bg-blue-600 ring-4 ring-blue-100"></span>
           <div class="text-sm font-bold text-slate-700">{{ \App\Models\Aspirasi::STATUS_ALUR[$r->status] ?? $r->status }}</div>
-          <div class="text-[11px] text-slate-400 font-medium mt-0.5">{{ $r->created_at->format('d M Y H:i') }} oleh {{ $r->pengubah?->nama ?? 'Sistem' }}</div>
+          <div class="text-[11px] text-slate-400 font-medium mt-0.5">{{ $r->created_at->format('d M Y H:i') }} oleh {{ $r->pengubah?->label_tampil ?? 'Sistem' }}</div>
           @if($r->catatan)<p class="text-sm text-slate-600 font-medium mt-1.5 bg-slate-50 border border-slate-100 rounded-xl px-3.5 py-2.5">{{ $r->catatan }}</p>@endif
+          @if($r->gambar)<a href="{{ $r->gambar_url }}" target="_blank" title="Lihat foto bukti ukuran penuh"><img src="{{ $r->gambar_url }}" alt="Foto bukti penanganan" class="mt-2 h-28 rounded-xl border border-slate-200 object-cover"></a>@endif
         </li>
         @endforeach
       </ul>
     </section>
   </div>
 
-  <form method="POST" action="{{ route('admin.aspirasi.status', $aspirasi) }}" data-konfirmasi="Simpan perubahan status aspirasi ini? Warga pengirim langsung menerima notifikasi status baru di aplikasi." class="muncul kartu p-6 lg:p-7 lg:sticky lg:top-24" style="animation-delay:220ms">
+  <form method="POST" enctype="multipart/form-data" action="{{ route('admin.aspirasi.status', $aspirasi) }}" data-konfirmasi="Simpan perubahan status aspirasi ini? Warga pengirim langsung menerima notifikasi status baru di aplikasi." class="muncul kartu p-6 lg:p-7 lg:sticky lg:top-24" style="animation-delay:220ms">
     @csrf
     <div class="flex items-center gap-3">
       <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-sky-500 text-white flex items-center justify-center shadow-md shadow-blue-500/30">
@@ -102,6 +103,10 @@
 
     <label class="block mt-4 text-sm font-bold text-slate-700">Catatan (opsional)</label>
     <textarea name="catatan" rows="3" placeholder="Mis. sudah diteruskan ke petugas kebersihan" class="mt-1.5 w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-medium placeholder-slate-400 focus:outline-none focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition"></textarea>
+
+    <label class="block mt-4 text-sm font-bold text-slate-700">Foto Bukti (opsional)</label>
+    <input type="file" name="gambar" accept="image/*" class="mt-1.5 w-full text-sm font-medium text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-blue-50 file:text-blue-700 file:font-bold hover:file:bg-blue-100 transition">
+    <p class="text-[11px] text-slate-400 font-medium mt-1.5 leading-relaxed">Lampirkan foto penanganan sebagai bukti kuat — tampil di linimasa warga. JPG/PNG/WebP, maks 2 MB.</p>
 
     <button class="mt-5 w-full inline-flex items-center justify-center gap-2 bg-gradient-to-r from-blue-700 to-sky-500 hover:from-blue-800 hover:to-sky-600 text-white font-bold rounded-xl py-3 text-sm shadow-lg shadow-blue-600/25 transition-all hover:-translate-y-0.5">
       <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>

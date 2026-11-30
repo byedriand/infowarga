@@ -2,6 +2,10 @@
 
 namespace App\Providers;
 
+use App\Models\Aspirasi;
+use App\Models\BeritaPenting;
+use App\Models\User;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -25,5 +29,19 @@ class AppServiceProvider extends ServiceProvider
         // tidak lagi mundur 7 jam mengikuti bawaan UTC Laravel.
         date_default_timezone_set('Asia/Jakarta');
         config(['app.timezone' => 'Asia/Jakarta']);
+
+        // Lencana jumlah antrean di sidebar pengurus: aspirasi menunggu
+        // diproses, berita menunggu verifikasi, warga belum terverifikasi
+        // -- terhitung per RT milik pengurus yang sedang masuk.
+        View::composer('layouts.admin', function ($view) {
+            $u = auth()->user();
+            if ($u) {
+                $view->with('lencana', [
+                    'aspirasi' => Aspirasi::where('id_rt', $u->id_rt)->where('status', 'menunggu')->count(),
+                    'berita' => BeritaPenting::where('id_rt', $u->id_rt)->where('status_verifikasi', 'menunggu')->count(),
+                    'warga' => User::where('id_rt', $u->id_rt)->where('peran', 'warga')->where('terverifikasi', false)->count(),
+                ]);
+            }
+        });
     }
 }

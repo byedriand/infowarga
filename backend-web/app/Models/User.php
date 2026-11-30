@@ -16,13 +16,24 @@ class User extends Authenticatable
         'nomor_rumah', 'nomor_hp', 'foto', 'terverifikasi',
     ];
 
-    protected $appends = ['foto_url'];
+    protected $appends = ['foto_url', 'label_tampil'];
 
     // URL lengkap foto profil lewat rute media API (ber-header CORS),
     // mengikuti host yang sedang dipakai (localhost / IP LAN / domain).
     public function getFotoUrlAttribute(): ?string
     {
         return $this->foto ? request()->getSchemeAndHttpHost() . '/api/media/' . $this->foto : null;
+    }
+
+    // Nama tampil di dashboard & aplikasi: pengurus ditampilkan perannya
+    // (Pak RT / Sekretaris RT), warga ditampilkan namanya sendiri.
+    public function getLabelTampilAttribute(): string
+    {
+        return match ($this->peran) {
+            'pak_rt' => 'Pak RT',
+            'sekretaris' => 'Sekretaris RT',
+            default => $this->nama,
+        };
     }
 
     protected $hidden = ['password', 'remember_token'];

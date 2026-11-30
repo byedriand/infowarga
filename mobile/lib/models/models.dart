@@ -65,9 +65,11 @@ class RiwayatStatus {
   final String status;
   final String? catatan;
   final DateTime waktu;
-  RiwayatStatus({required this.status, this.catatan, required this.waktu});
+  final String? gambarUrl;
+  RiwayatStatus({required this.status, this.catatan, required this.waktu, this.gambarUrl});
   factory RiwayatStatus.fromJson(Map<String, dynamic> j) => RiwayatStatus(
-        status: j['status'], catatan: j['catatan'], waktu: DateTime.parse(j['created_at']).toLocal());
+        status: j['status'], catatan: j['catatan'], waktu: DateTime.parse(j['created_at']).toLocal(),
+        gambarUrl: j['gambar_url'] as String?);
 }
 
 class Aspirasi {

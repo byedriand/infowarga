@@ -55,11 +55,14 @@ class AdminAspirasiController extends Controller
         $data = $request->validate([
             'status' => 'required|in:' . implode(',', array_keys(Aspirasi::STATUS_ALUR)),
             'catatan' => 'nullable|string|max:500',
+            'gambar' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
+        $pathGambar = $request->hasFile('gambar') ? $request->file('gambar')->store('aspirasi', 'public') : null;
         $aspirasi->update(['status' => $data['status']]);
         RiwayatStatusAspirasi::create([
             'id_aspirasi' => $aspirasi->id, 'status' => $data['status'],
-            'catatan' => $data['catatan'] ?? null, 'diubah_oleh' => $request->user()->id,
+            'catatan' => $data['catatan'] ?? null, 'gambar' => $pathGambar,
+            'diubah_oleh' => $request->user()->id,
         ]);
         $notif = Notifikasi::create([
             'id_rt' => $aspirasi->id_rt, 'jenis' => 'status_aspirasi',

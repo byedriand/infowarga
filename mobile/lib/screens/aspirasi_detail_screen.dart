@@ -278,6 +278,21 @@ class _AspirasiDetailScreenState extends State<AspirasiDetailScreen> {
                         [_tgl(r.waktu), if (r.catatan != null && r.catatan!.isNotEmpty) r.catatan!].join(' — '),
                         style: const TextStyle(color: kAbu, fontSize: 12),
                       ),
+                    if (r?.gambarUrl != null) ...[
+                      const SizedBox(height: 8),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(14),
+                        child: Image.network(
+                          r!.gambarUrl!,
+                          width: double.infinity,
+                          height: 140,
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stack) => const SizedBox.shrink(),
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      const Text('Foto bukti dari Pak RT', style: TextStyle(color: kAbu, fontSize: 11)),
+                    ],
                   ],
                 ),
               ),
