@@ -1,4 +1,12 @@
-# Info Warga — Aplikasi Mobile Warga + Dashboard Web Pengurus
+<div align="center">
+
+<img src="docs/screenshots/logo.png" alt="Logo Info Warga" width="110">
+
+# Info Warga
+
+### Inspirasi, Aspirasi, Harmoni.
+
+**Satu aplikasi resmi untuk informasi & komunikasi lingkungan RT/RW** — pengumuman tidak lagi tertimbun chat, berita penting sampai ke semua warga, dan aspirasi bisa dipantau statusnya sampai selesai.
 
 ![Laravel](https://img.shields.io/badge/Laravel-12.x-FF2D20?logo=laravel&logoColor=white)
 ![PHP](https://img.shields.io/badge/PHP-8.2%2B-777BB4?logo=php&logoColor=white)
@@ -9,69 +17,175 @@
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 ![License](https://img.shields.io/badge/License-Academic%20%2F%20MIT-green)
 
-Dibangun mengikuti ketentuan Proposal UTS Startup Digital Info Warga (Kelompok 1): aplikasi informasi & komunikasi lingkungan RT/RW dengan pemisahan platform yang tegas — **warga memakai aplikasi mobile, pengurus memakai dashboard web**.
+</div>
 
-| Bagian | Teknologi (sesuai proposal) | Isi |
+---
+
+## Tentang Info Warga
+
+Info Warga dibangun mengikuti Proposal UTS Startup Digital **Kelompok 1** (RT 005 / RW 012, Jl. Pluto Utara), berdasarkan survei nyata terhadap **25 warga** pada November 2026:
+
+| Temuan survei | Angka |
+|---|---|
+| Warga yang pernah melewatkan informasi penting lingkungan | **88%** |
+| Warga yang pernah/kadang kesulitan menyampaikan aspirasi ke pengurus | **80%** |
+| Warga yang tertarik wadah aspirasi khusus & menilai aplikasi info RT membantu | **96%** |
+| Warga yang bersedia memakai Info Warga | **88%** |
+
+Sumber informasi warga saat ini tersebar di grup WhatsApp (48%) dan pengeras suara masjid (44%) — mudah tertimbun dan tidak terdokumentasi. Info Warga memusatkannya menjadi satu pintu resmi dengan pemisahan platform yang tegas:
+
+- **Warga → aplikasi mobile** (Flutter)
+- **Pengurus (Pak RT & Sekretaris) → dashboard web** (Laravel + Blade + Tailwind CSS)
+- Keduanya terhubung ke basis data yang sama melalui **REST API Laravel Sanctum**
+
+## Galeri Tampilan
+
+**Landing page publik** — perkenalan aplikasi, fitur, alur aspirasi, data survei, dan tim:
+
+![Landing page Info Warga](docs/screenshots/landing.png)
+
+**Dashboard web pengurus:**
+
+| Daftar aspirasi warga | Detail & pemrosesan aspirasi |
+|---|---|
+| ![Daftar aspirasi](docs/screenshots/web-aspirasi.png) | ![Detail aspirasi](docs/screenshots/web-detail-aspirasi.png) |
+
+**Aplikasi mobile warga:**
+
+| Aspirasi warga | Detail aspirasi & foto bukti | Registrasi warga |
 |---|---|---|
-| Aplikasi mobile (Warga) | Flutter + Dart | Login/registrasi berbasis alamat RT/RW, Beranda, Pengumuman, Berita Penting + notifikasi, Aspirasi + lacak status, Profil |
-| Website publik + Dashboard Pengurus | Laravel (PHP) + Blade + Tailwind CSS | Landing page publik, dashboard CRUD Pak RT & Sekretaris RT |
-| API | Laravel Sanctum (REST) | Jembatan aplikasi mobile ke basis data yang sama |
-| Basis data | PostgreSQL (target proposal; SQLite/MySQL didukung lewat .env) | 9 entitas sesuai ERD proposal: RT, PENGGUNA, ASPIRASI, RIWAYAT_STATUS_ASPIRASI, LAPORAN_BERITA, PENGUMUMAN, NOTIFIKASI, PENERIMA_NOTIFIKASI, RIWAYAT_AKTIVITAS |
+| ![Aspirasi mobile](docs/screenshots/mobile-aspirasi.png) | ![Detail aspirasi mobile](docs/screenshots/mobile-detail-aspirasi.png) | ![Registrasi warga](docs/screenshots/mobile-daftar.png) |
 
-## Aturan peran (persis proposal)
-- **Warga** — hanya lewat aplikasi mobile. Membaca pengumuman & berita penting, mengirim aspirasi, memantau status aspirasinya sendiri.
-- **Sekretaris RT** — dashboard web. Boleh menerbitkan pengumuman & berita operasional, **TIDAK bisa melihat isi aspirasi warga** (di dashboard tampil terkunci, di server pun ditolak).
-- **Pak RT** — dashboard web, admin utama. Satu-satunya yang bisa melihat semua aspirasi dan mengubah statusnya.
+## Fitur
 
-Alur status aspirasi (6 tahap): Menunggu → Divalidasi → Diterima → Dapat Ditangani RT → Sedang Ditindaklanjuti → Selesai.
+### Warga (aplikasi mobile)
 
-## Landing page & login pengurus
-- Alamat `/` adalah landing page publik: perkenalan Info Warga, fitur, alur aspirasi, data survei warga, tim, dan tombol **Unduh Aplikasi**.
-  Di landing page **tidak ada** tombol/menu login pengurus.
-- Login pengurus hanya lewat alamat khusus yang tidak ditautkan di mana pun: `/pengurus/masuk`.
-  Bagikan alamat itu hanya ke Pak RT & Sekretaris.
+- **Onboarding 3 slide** beranimasi + **registrasi wizard 3 langkah** berbasis alamat RT/RW; akun baru diverifikasi Pak RT sebelum aktif penuh
+- **Beranda premium**: sambutan personal, kartu berita penting (foto layar penuh bila ada), menu cepat, dan ringkasan aspirasi
+- **Pengumuman & Berita Penting** dengan lampiran foto/dokumen, lembar detail, dan penanda penerbit (Pak RT / Sekretaris RT)
+- **Aspirasi berbukti**: warga menyampaikan saran/keluhan/laporan **dengan lampiran foto atau dokumen** (PDF, Word, Excel, ZIP — maks 20 MB), lalu memantau perjalanan statusnya tahap demi tahap
+- **Foto bukti dari Pak RT** pada setiap perubahan status — bisa diketuk untuk tampil layar penuh (pinch-to-zoom)
+- **Notifikasi**: tandai semua dibaca, geser untuk menghapus, bersihkan semua
+- **Profil lengkap**: foto profil, ubah data diri, dan **arsip pribadi** untuk aspirasi yang sudah selesai
 
-## Status pengembangan (per 27 November 2026)
+### Pak RT (dashboard web — admin utama)
 
-**Selesai & terverifikasi berjalan:**
-- [x] Backend Laravel: 8 migrasi (9 entitas ERD), model, middleware peran, API Sanctum (auth, pengumuman, berita, aspirasi, notifikasi), seeder data percontohan RT 005/RW 012 Jl. Pluto Utara.
-- [x] Landing page publik v3: desain modern beranimasi, logo resmi, statistik survei 25 warga, seksi Tim Kelompok 1; tombol unduh navbar dihapus sesuai masukan.
-- [x] Aplikasi mobile berfungsi penuh di HP Android (Poco F7): login warga → data pengumuman/berita/aspirasi tampil dari API.
-- [x] Redesign UI mobile v2 mengikuti prototipe proposal (Bab 4.3): header logo + lonceng + avatar, navigasi 6 tab (Beranda, Pengumuman, Berita, Aspirasi, Notifikasi, Profil), kartu Berita Penting, grid menu, filter aspirasi, linimasa status 6 tahap, tema premium selaras landing web. Terverifikasi juga via mode web (`flutter run -d chrome`).
-- [x] File Docker untuk jalur deploy VPS (`backend-web/Dockerfile` + `docker-compose.yml` dengan PostgreSQL 16) — sesuai proposal, Docker hanya untuk produksi, bukan pengembangan lokal.
+- **Dashboard statistik** + lencana antrean di sidebar (aspirasi menunggu, berita menunggu verifikasi, warga belum terverifikasi) dan riwayat aktivitas berlabel peran
+- **CRUD Pengumuman & Berita Penting** dengan lampiran foto/dokumen, pencarian, dan arsip berkala (paginasi)
+- **Verifikasi** berita dari Sekretaris dan akun warga baru
+- **Pemrosesan aspirasi**: ubah status 6 tahap + catatan + **lampiran bukti**; status **Selesai terkunci** (hijau, tidak dapat diubah lagi)
+- **Arsip aspirasi** + hapus permanen dua tahap dari dalam arsip
+- **Profil pengurus**: foto, data diri, dan ganti kata sandi
 
-**Berikutnya (menuju 100%):**
-- [ ] Uji dashboard admin end-to-end: login Pak RT & Sekretaris, CRUD pengumuman/berita, verifikasi berita, ubah status aspirasi, kunci aspirasi untuk Sekretaris.
-- [ ] Uji alur aspirasi ujung-ke-ujung: warga mengirim dari mobile → diproses Pak RT di dashboard → status & notifikasi kembali ke mobile.
-- [ ] Build APK rilis (`flutter build apk --release`) dan pasang di tombol unduh landing (`public/unduhan/info-warga.apk`).
-- [ ] Foto tim & tautan media sosial pada seksi Tim landing; poles akhir landing.
-- [ ] Deploy ke VPS dengan Docker + PostgreSQL.
+### Sekretaris RT (dashboard web)
 
-## Cara menjalankan (pengembangan lokal)
-1. Backend + web: baca `backend-web/SETUP.md` (buat proyek Laravel dengan composer, lalu timpa dengan folder `backend-web/` di repo ini), `php artisan migrate:fresh --seed`, lalu `php artisan serve`.
-   Untuk diakses HP fisik satu WiFi: `php artisan serve --host=0.0.0.0 --port=8000`.
-2. Mobile: baca `mobile/SETUP.md` (`flutter create`, lalu timpa `lib/` + `pubspec.yaml`, `flutter pub get`, `flutter run`).
-   Di `mobile/lib/config.dart`, `kBaseUrl` bawaan `10.0.2.2` hanya untuk emulator; untuk HP fisik ganti dengan IP LAN laptop pada salinan proyek lokal — **jangan commit IP LAN ke repo**.
+- Menerbitkan pengumuman & berita operasional
+- **Tidak dapat melihat isi aspirasi warga** — di dashboard tampil terkunci, dan di server pun aksesnya ditolak (sesuai proposal)
 
-## Akun demo (dari seeder)
+## Alur Aspirasi (6 Tahap)
+
+```mermaid
+flowchart LR
+    A[Menunggu] --> B[Divalidasi]
+    B --> C[Diterima]
+    C --> D[Dapat Ditangani RT]
+    D --> E[Sedang Ditindaklanjuti]
+    E --> F[Selesai]
+```
+
+Setiap perpindahan tahap tercatat di riwayat dengan waktu, pelaku (berlabel peran), catatan, dan lampiran bukti — warga menerima notifikasi dan dapat mengikuti seluruh perjalanannya dari aplikasi.
+
+## Siklus Hidup Aspirasi
+
+Mengikuti praktik sistem aduan resmi: **data aspirasi tidak pernah dihapus otomatis**, karena aspirasi yang selesai berubah fungsi menjadi catatan & bukti penanganan.
+
+- **Arsip Pak RT** — aspirasi selesai diarsipkan agar daftar aktif rapi; tetap tersimpan dan dapat dikembalikan kapan pun
+- **Arsip pribadi warga** — warga menyembunyikan aspirasi selesainya dari daftar sendiri; catatan resmi di Pak RT tidak ikut hilang
+- **Hapus permanen** — hanya oleh Pak RT, hanya dari dalam arsip (dua tahap, seperti tempat sampah), beserta seluruh riwayat dan berkas lampirannya
+
+## Aturan Peran & Keamanan
+
+- Login pengurus **tersembunyi**: tidak ditautkan di halaman publik mana pun, hanya melalui alamat khusus `/pengurus/masuk` (di landing tersedia pintasan keyboard untuk pengurus)
+- Middleware peran di server: rute detail/status aspirasi khusus Pak RT; isi aspirasi Sekretaris dikunci di tampilan **dan** ditolak di server
+- API mobile memakai token Sanctum; berkas lampiran dilayani lewat rute media khusus (aman untuk aplikasi web & mobile)
+- Validasi unggahan di server: jenis berkas terbatas (gambar & dokumen kantor) maks **20 MB**
+
+## Teknologi & Data
+
+| Bagian | Teknologi |
+|---|---|
+| Aplikasi mobile (Warga) | Flutter + Dart |
+| Website publik + dashboard pengurus | Laravel 12 (PHP 8.2+) + Blade + Tailwind CSS 3 |
+| API | Laravel Sanctum (REST) |
+| Basis data | PostgreSQL 16 (target produksi via Docker); SQLite untuk pengembangan lokal |
+| Deploy | Docker Compose (disiapkan untuk VPS) |
+
+Basis data mengikuti ERD proposal — **9 entitas**: RT, PENGGUNA, ASPIRASI, RIWAYAT_STATUS_ASPIRASI, LAPORAN_BERITA, PENGUMUMAN, NOTIFIKASI, PENERIMA_NOTIFIKASI, RIWAYAT_AKTIVITAS.
+
+## Menjalankan Secara Lokal
+
+1. **Backend + web** — ikuti `backend-web/SETUP.md`: buat proyek Laravel, timpa dengan folder `backend-web/` dari repo ini, `php artisan migrate:fresh --seed`, lalu jalankan server. Di Windows tersedia `InfoWarga-Backend.bat` (dengan pintasan Startup) agar backend menyala otomatis saat login — melayani web di `127.0.0.1:8000` dan API untuk HP di IP LAN.
+2. **Mobile** — ikuti `mobile/SETUP.md`: `flutter create`, timpa `lib/` + `pubspec.yaml`, tempatkan `assets/logo.png`, `flutter pub get`, `flutter run`. File `mobile/lib/config.dart` di repo memakai `10.0.2.2` (emulator); untuk HP fisik ganti dengan IP LAN laptop **pada salinan lokal saja — jangan commit IP LAN**.
+
+## Akun Demo (dari seeder)
+
 | Peran | Email | Kata sandi |
 |---|---|---|
 | Pak RT | pakrt@infowarga.test | password |
 | Sekretaris RT | sekretaris@infowarga.test | password |
 | Warga (mobile) | warga@infowarga.test | password |
 
-RT percontohan pada seeder: RT 005 / RW 012, Jl. Pluto Utara (sesuai wilayah survei proposal).
+Wilayah percontohan: RT 005 / RW 012, Jl. Pluto Utara (wilayah survei proposal).
+
+## Status Pengembangan (per 30 November 2026)
+
+**Selesai & terverifikasi berjalan ujung-ke-ujung:**
+
+- [x] Backend Laravel: 13 migrasi (9 entitas ERD + foto profil + lampiran + arsip dua sisi), model, middleware peran, API Sanctum, seeder RT 005/RW 012
+- [x] Landing page publik: hero beranimasi + mockup HP, statistik survei, alur 6 tahap, seksi Tim, halaman unduh — tanpa tautan login pengurus
+- [x] Login pengurus tersembunyi dengan desain premium (jam WIB langsung, kartu sambutan per peran)
+- [x] Dashboard pengurus: statistik, lencana antrean sidebar, riwayat aktivitas berlabel peran & jam WIB, modal konfirmasi, toast sukses
+- [x] CRUD pengumuman/berita dengan lampiran foto **dan dokumen**, pencarian, arsip, verifikasi berita & warga, edit data warga, profil pengurus
+- [x] Pemrosesan aspirasi 6 tahap + lampiran bukti dua arah (warga ↔ Pak RT), tampil foto antar-platform, status Selesai terkunci hijau
+- [x] Siklus hidup aspirasi: arsip Pak RT, arsip pribadi warga, hapus permanen dua tahap
+- [x] Mobile: onboarding premium, registrasi wizard, Beranda premium beranimasi, 6 tab, ubah profil + foto, notifikasi terkelola, penampil foto layar penuh
+- [x] Zona waktu WIB dipastikan di server; backend menyala otomatis di Windows (pintasan Startup)
+- [x] Mobile berjalan di HP fisik (Poco F7) dan mode web; logo resmi transparan di web & mobile
+
+**Menuju 100%:**
+
+- [ ] Build APK rilis dan pasang di tombol unduh landing (`public/unduhan/info-warga.apk`)
+- [ ] Uji menyeluruh peran Sekretaris (kunci aspirasi di semua rute)
+- [ ] Foto tim & tautan media sosial pada seksi Tim landing
+- [ ] Deploy ke VPS dengan Docker + PostgreSQL
+
+## Struktur Repo
+
+Repo ini menyimpan **overlay kode tulisan tangan**; proyek Laravel & Flutter lengkap dibuat ulang dari scaffold (lihat SETUP) lalu ditimpa overlay ini.
+
+```
+infowarga/
+├── backend-web/     # Overlay Laravel: app, routes, views, migrations, SETUP.md
+├── mobile/          # Sumber Flutter: lib, pubspec.yaml, SETUP.md
+└── docs/screenshots/  # Galeri tampilan aplikasi
+```
 
 ## Tim — Kelompok 1
+
 | Nama | NPM | Peran |
 |---|---|---|
 | Nayla Rabia Gustari | 20241320034 | CEO dan CPO |
 | Muhammad Alvin Ramadhan | 20241320035 | CTO |
 | Adrian Ronald Daga | 20241320011 | CFO |
 
-## Catatan perjalanan
-- 27 Nov 2026 — Proposal dinyatakan final; pembangunan aplikasi dimulai dari prototipe Figma & ketentuan proposal.
-- 27 Nov 2026 — Backend + landing berjalan lokal; repo terisi snapshot awal.
-- 27 Nov 2026 — Landing v2 (redesign modern) lalu v3 (logo resmi, seksi Tim, perbaikan kontras).
-- 27 Nov 2026 — Mobile jalan di HP fisik (toolchain Android dilengkapi manual: cmdline-tools + OpenJDK 21), login & data API tembus.
-- 27 Nov 2026 — Redesign UI mobile v2 sesuai prototipe proposal; README diperbarui mengikuti progress.
+## Catatan Perjalanan
+
+- **27 Nov 2026** — Proposal final; pembangunan dimulai. Backend + landing berjalan, mobile terpasang di HP fisik, redesign UI sesuai prototipe.
+- **29 Nov 2026** — Dashboard & CRUD pengurus dirombak premium; fitur lampiran foto; arsip & pencarian; profil pengurus; zona waktu WIB; onboarding mobile 3 slide; wizard registrasi; rombak total UI mobile.
+- **30 Nov 2026** — Onboarding & Beranda premium; ubah profil warga; foto tampil antar-platform (rute media CORS); label peran di semua byline; lencana antrean sidebar; lampiran umum foto + dokumen; backend otomatis; kunci status Selesai; arsip aspirasi dua sisi; README & galeri diperbarui.
+
+<div align="center">
+
+*Info Warga — dikelola Kelompok 1 untuk lingkungan RT 005 / RW 012, Jl. Pluto Utara.*
+
+</div>
