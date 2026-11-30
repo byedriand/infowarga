@@ -58,6 +58,9 @@ class ApiService {
   Future<dynamic> _post(String path, Map<String, dynamic> data) async => _decode(
       await http.post(Uri.parse('$kBaseUrl$path'), headers: _headers, body: jsonEncode(data)));
 
+  Future<dynamic> _delete(String path) async =>
+      _decode(await http.delete(Uri.parse('$kBaseUrl$path'), headers: _headers));
+
   Future<List<Rt>> daftarRt() async {
     final data = await _get('/rt') as List;
     return data.map((e) => Rt.fromJson(e)).toList();
@@ -143,6 +146,18 @@ class ApiService {
 
   Future<void> bacaNotifikasi(int idPenerima) async {
     await _post('/notifikasi/$idPenerima/baca', {});
+  }
+
+  Future<void> bacaSemuaNotifikasi() async {
+    await _post('/notifikasi/baca-semua', {});
+  }
+
+  Future<void> hapusNotifikasi(int idPenerima) async {
+    await _delete('/notifikasi/$idPenerima');
+  }
+
+  Future<void> hapusSemuaNotifikasi() async {
+    await _delete('/notifikasi');
   }
 }
 

@@ -50,26 +50,14 @@ class _BeritaScreenState extends State<BeritaScreen> {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Berita Penting', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: kTinta)),
-                    SizedBox(height: 2),
-                    Text('Duka, keamanan, darurat & fasilitas — hanya yang terverifikasi Pak RT.', style: TextStyle(color: kAbu, fontSize: 13)),
-                  ],
-                ),
-              ),
-              if (!_memuat && _list.isNotEmpty)
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
-                  decoration: BoxDecoration(color: const Color(0xFFFFF7ED), borderRadius: BorderRadius.circular(999)),
-                  child: Text('${_list.length} berita', style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: Color(0xFFC2410C))),
-                ),
-            ],
+          child: Muncul(
+            child: KepalaLayar(
+              ikon: Icons.newspaper_rounded,
+              gradien: gradOranye,
+              judul: 'Berita Penting',
+              sub: 'Duka, keamanan, darurat & fasilitas — hanya yang terverifikasi Pak RT.',
+              chip: !_memuat && _list.isNotEmpty ? '${_list.length} berita' : null,
+            ),
           ),
         ),
         const SizedBox(height: 12),

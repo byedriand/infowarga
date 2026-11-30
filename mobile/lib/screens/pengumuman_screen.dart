@@ -50,26 +50,14 @@ class _PengumumanScreenState extends State<PengumumanScreen> {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Pengumuman', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: kTinta)),
-                    SizedBox(height: 2),
-                    Text('Info resmi dari pengurus RT untuk warga.', style: TextStyle(color: kAbu, fontSize: 13)),
-                  ],
-                ),
-              ),
-              if (!_memuat && _list.isNotEmpty)
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
-                  decoration: BoxDecoration(color: const Color(0xFFEFF6FF), borderRadius: BorderRadius.circular(999)),
-                  child: Text('${_list.length} terbit', style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: kBiru)),
-                ),
-            ],
+          child: Muncul(
+            child: KepalaLayar(
+              ikon: Icons.campaign_rounded,
+              gradien: gradBiru,
+              judul: 'Pengumuman',
+              sub: 'Info resmi dari pengurus RT untuk warga.',
+              chip: !_memuat && _list.isNotEmpty ? '${_list.length} terbit' : null,
+            ),
           ),
         ),
         const SizedBox(height: 12),

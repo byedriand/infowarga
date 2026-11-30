@@ -269,6 +269,87 @@ void tampilLembarDetail(
   );
 }
 
+/// Kepala layar gradien untuk tab-tab utama (selaras hero Beranda):
+/// ubin ikon kaca, judul putih, subjudul, dan chip/aksi kaca di kanan,
+/// dengan ikon air besar tembus pandang di latar.
+class KepalaLayar extends StatelessWidget {
+  final IconData ikon;
+  final Gradient gradien;
+  final String judul;
+  final String sub;
+  final String? chip;
+  final Widget? kanan;
+  const KepalaLayar({super.key, required this.ikon, required this.gradien, required this.judul, required this.sub, this.chip, this.kanan});
+
+  @override
+  Widget build(BuildContext context) {
+    final bayang = (gradien as LinearGradient).colors[1];
+    return Container(
+      decoration: BoxDecoration(
+        gradient: gradien,
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: [BoxShadow(color: bayang.withValues(alpha: 0.35), blurRadius: 18, offset: const Offset(0, 8))],
+      ),
+      child: Stack(
+        children: [
+          Positioned(
+            top: -30,
+            right: -16,
+            child: Container(
+              width: 110,
+              height: 110,
+              decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: 0.10)),
+            ),
+          ),
+          Positioned(
+            right: 6,
+            bottom: -38,
+            child: Icon(ikon, size: 104, color: Colors.white.withValues(alpha: 0.10)),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(11),
+                  decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(15)),
+                  child: Icon(ikon, color: Colors.white, size: 25),
+                ),
+                const SizedBox(width: 13),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(judul, style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w800)),
+                      const SizedBox(height: 2),
+                      Text(sub, style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 12), maxLines: 2, overflow: TextOverflow.ellipsis),
+                    ],
+                  ),
+                ),
+                if (kanan != null) ...[
+                  const SizedBox(width: 10),
+                  kanan!,
+                ] else if (chip != null) ...[
+                  const SizedBox(width: 10),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.18),
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(color: Colors.white.withValues(alpha: 0.25)),
+                    ),
+                    child: Text(chip!, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: Colors.white)),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// Tombol gradien lebar penuh.
 class TombolGradien extends StatelessWidget {
   final String label;

@@ -27,4 +27,27 @@ class NotifikasiController extends Controller
         $n = PenerimaNotifikasi::where('id_pengguna', $request->user()->id)->where('sudah_dibaca', false)->count();
         return response()->json(['belum_dibaca' => $n]);
     }
+
+    public function bacaSemua(Request $request)
+    {
+        PenerimaNotifikasi::where('id_pengguna', $request->user()->id)
+            ->where('sudah_dibaca', false)
+            ->update(['sudah_dibaca' => true]);
+        return response()->json(['ok' => true]);
+    }
+
+    // Menghapus notifikasi dari daftar milik warga itu sendiri; baris
+    // penerima lain atas notifikasi yang sama tidak ikut terhapus.
+    public function hapus(Request $request, PenerimaNotifikasi $penerima)
+    {
+        abort_if($penerima->id_pengguna !== $request->user()->id, 404);
+        $penerima->delete();
+        return response()->json(['ok' => true]);
+    }
+
+    public function hapusSemua(Request $request)
+    {
+        PenerimaNotifikasi::where('id_pengguna', $request->user()->id)->delete();
+        return response()->json(['ok' => true]);
+    }
 }

@@ -160,7 +160,7 @@
           @if(!$loop->last)<span class="absolute left-[5px] top-3 bottom-0 w-px bg-slate-200"></span>@endif
           <span class="absolute left-0 top-1.5 w-[11px] h-[11px] rounded-full bg-blue-600 ring-4 ring-blue-100"></span>
           <div class="text-sm font-bold text-slate-700 leading-snug">{{ $log->aktivitas }}@if($log->keterangan)<span class="font-medium text-slate-500"> — {{ $log->keterangan }}</span>@endif</div>
-          <div class="text-[11px] text-slate-400 font-medium mt-0.5">{{ $log->pengguna?->nama ?? 'Sistem' }} • {{ $log->created_at->format('d M Y H:i') }}</div>
+          <div class="text-[11px] text-slate-400 font-medium mt-0.5">{{ $log->label_pelaku }} • {{ $log->created_at->format('d M Y H:i') }}</div>
         </li>
         @empty
         <li class="text-sm text-slate-500 font-medium">Belum ada aktivitas.</li>

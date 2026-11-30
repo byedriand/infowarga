@@ -56,38 +56,24 @@ class _AspirasiScreenState extends State<AspirasiScreen> {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Aspirasi Warga', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: kTinta)),
-                    SizedBox(height: 2),
-                    Text('Sampaikan masukan & aduan RT/RW ke Pak RT.', style: TextStyle(color: kAbu, fontSize: 13)),
-                  ],
+          child: Muncul(
+            child: KepalaLayar(
+              ikon: Icons.forum_rounded,
+              gradien: gradHijau,
+              judul: 'Aspirasi Warga',
+              sub: 'Sampaikan masukan & aduan RT/RW ke Pak RT.',
+              kanan: FilledButton.icon(
+                onPressed: _baru,
+                style: FilledButton.styleFrom(
+                  backgroundColor: Colors.white,
+                  foregroundColor: const Color(0xFF047857),
+                  padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
                 ),
+                icon: const Icon(Icons.add_rounded, size: 17),
+                label: const Text('Baru', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5)),
               ),
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: gradBiru,
-                  borderRadius: BorderRadius.circular(999),
-                  boxShadow: [BoxShadow(color: kBiru.withValues(alpha: 0.3), blurRadius: 10, offset: const Offset(0, 4))],
-                ),
-                child: FilledButton.icon(
-                  onPressed: _baru,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: Colors.transparent,
-                    shadowColor: Colors.transparent,
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
-                  ),
-                  icon: const Icon(Icons.add_rounded, size: 17),
-                  label: const Text('Aspirasi Baru', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5)),
-                ),
-              ),
-            ],
+            ),
           ),
         ),
         const SizedBox(height: 14),

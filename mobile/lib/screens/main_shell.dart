@@ -66,7 +66,7 @@ class _MainShellState extends State<MainShell> {
       const BeritaScreen(),
       const AspirasiScreen(),
       NotifikasiScreen(keTab: _keTab),
-      ProfilScreen(onBerubah: _muatSaya),
+      ProfilScreen(onBerubah: _muatSaya, keTab: _keTab),
     ];
     final rt = _saya?.rt;
     return Scaffold(

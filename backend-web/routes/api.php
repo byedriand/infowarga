@@ -27,4 +27,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/notifikasi', [NotifikasiController::class, 'index']);
     Route::get('/notifikasi/belum-dibaca', [NotifikasiController::class, 'jumlahBelumDibaca']);
     Route::post('/notifikasi/{penerima}/baca', [NotifikasiController::class, 'baca']);
+    Route::post('/notifikasi/baca-semua', [NotifikasiController::class, 'bacaSemua']);
+    Route::delete('/notifikasi/{penerima}', [NotifikasiController::class, 'hapus']);
+    Route::delete('/notifikasi', [NotifikasiController::class, 'hapusSemua']);
 });

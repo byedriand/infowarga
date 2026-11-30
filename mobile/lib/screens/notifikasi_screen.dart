@@ -33,6 +33,38 @@ class _NotifikasiScreenState extends State<NotifikasiScreen> {
 
   int get _belumDibaca => _list.where((n) => !n.sudahDibaca).length;
 
+  Future<void> _tandaiSemua() async {
+    await api.bacaSemuaNotifikasi();
+    _muat();
+  }
+
+  Future<void> _hapusSatu(NotifikasiItem n) async {
+    setState(() => _list.removeWhere((e) => e.idPenerima == n.idPenerima));
+    try {
+      await api.hapusNotifikasi(n.idPenerima);
+    } catch (_) {
+      _muat();
+    }
+  }
+
+  Future<void> _bersihkan() async {
+    final yakin = await showDialog<bool>(
+      context: context,
+      builder: (_) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Text('Bersihkan semua notifikasi?'),
+        content: const Text('Seluruh notifikasi di daftar ini akan dihapus. Pengumuman, berita, dan aspirasimu sendiri tidak ikut terhapus.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Batal')),
+          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Bersihkan', style: TextStyle(color: Colors.red))),
+        ],
+      ),
+    );
+    if (yakin != true) return;
+    await api.hapusSemuaNotifikasi();
+    if (mounted) setState(() => _list = []);
+  }
+
   (IconData, Gradient) _gaya(String jenis) => switch (jenis) {
         'berita_penting' => (Icons.newspaper_rounded, gradOranye),
         'status_aspirasi' => (Icons.forum_rounded, gradHijau),
@@ -47,28 +79,37 @@ class _NotifikasiScreenState extends State<NotifikasiScreen> {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Notifikasi', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: kTinta)),
-                    SizedBox(height: 2),
-                    Text('Pengumuman baru, berita penting & perubahan status aspirasimu.', style: TextStyle(color: kAbu, fontSize: 13)),
-                  ],
-                ),
-              ),
-              if (!_memuat && _belumDibaca > 0)
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
-                  decoration: BoxDecoration(color: const Color(0xFFFEF2F2), borderRadius: BorderRadius.circular(999)),
-                  child: Text('$_belumDibaca baru', style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: Color(0xFFDC2626))),
-                ),
-            ],
+          child: Muncul(
+            child: KepalaLayar(
+              ikon: Icons.notifications_rounded,
+              gradien: gradUngu,
+              judul: 'Notifikasi',
+              sub: 'Pengumuman baru, berita penting & perubahan status aspirasimu.',
+              chip: !_memuat && _belumDibaca > 0 ? '$_belumDibaca baru' : null,
+            ),
           ),
         ),
+        if (!_memuat && _list.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 6, 8, 0),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                if (_belumDibaca > 0)
+                  TextButton.icon(
+                    onPressed: _tandaiSemua,
+                    icon: const Icon(Icons.done_all_rounded, size: 16),
+                    label: const Text('Tandai Semua Dibaca', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5)),
+                  ),
+                TextButton.icon(
+                  onPressed: _bersihkan,
+                  style: TextButton.styleFrom(foregroundColor: const Color(0xFFDC2626)),
+                  icon: const Icon(Icons.delete_sweep_rounded, size: 16),
+                  label: const Text('Bersihkan', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5)),
+                ),
+              ],
+            ),
+          ),
         const SizedBox(height: 12),
         Expanded(
           child: RefreshIndicator(
@@ -90,7 +131,17 @@ class _NotifikasiScreenState extends State<NotifikasiScreen> {
                           final (ikon, gradien) = _gaya(n.jenis);
                           return Padding(
                             padding: const EdgeInsets.only(bottom: 10),
-                            child: Muncul(
+                            child: Dismissible(
+                              key: ValueKey(n.idPenerima),
+                              direction: DismissDirection.endToStart,
+                              background: Container(
+                                alignment: Alignment.centerRight,
+                                padding: const EdgeInsets.only(right: 18),
+                                decoration: BoxDecoration(color: const Color(0xFFDC2626), borderRadius: BorderRadius.circular(18)),
+                                child: const Icon(Icons.delete_rounded, color: Colors.white),
+                              ),
+                              onDismissed: (_) => _hapusSatu(n),
+                              child: Muncul(
                               tundaMs: (i * 60).clamp(0, 360),
                               child: Material(
                                 color: n.sudahDibaca ? Colors.white : const Color(0xFFEFF6FF),
@@ -151,6 +202,7 @@ class _NotifikasiScreenState extends State<NotifikasiScreen> {
                                   ),
                                 ),
                               ),
+                            ),
                             ),
                           );
                         },
