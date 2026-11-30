@@ -83,6 +83,27 @@ class ApiService {
 
   Future<Pengguna> profil() async => Pengguna.fromJson(await _get('/profil'));
 
+  Future<Pengguna> perbaruiProfil({
+    required String nama,
+    String? nomorRumah,
+    String? nomorHp,
+    List<int>? fotoBytes,
+    bool hapusFoto = false,
+  }) async {
+    final req = http.MultipartRequest('POST', Uri.parse('$kBaseUrl/profil'));
+    req.headers['Accept'] = 'application/json';
+    if (_token != null) req.headers['Authorization'] = 'Bearer $_token';
+    req.fields['nama'] = nama;
+    req.fields['nomor_rumah'] = nomorRumah ?? '';
+    req.fields['nomor_hp'] = nomorHp ?? '';
+    if (hapusFoto) req.fields['hapus_foto'] = '1';
+    if (fotoBytes != null) {
+      req.files.add(http.MultipartFile.fromBytes('foto', fotoBytes, filename: 'foto-profil.jpg'));
+    }
+    final res = await http.Response.fromStream(await req.send());
+    return Pengguna.fromJson(_decode(res) as Map<String, dynamic>);
+  }
+
   Future<void> logout() async {
     try { await _post('/logout', {}); } catch (_) {}
     await hapusToken();

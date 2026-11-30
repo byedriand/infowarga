@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Support\Aktivitas;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
@@ -52,6 +53,34 @@ class AuthController extends Controller
     public function profil(Request $request)
     {
         return response()->json($request->user()->load('rt'));
+    }
+
+    public function perbaruiProfil(Request $request)
+    {
+        $data = $request->validate([
+            'nama' => 'required|string|max:100',
+            'nomor_rumah' => 'nullable|string|max:50',
+            'nomor_hp' => 'nullable|string|max:20',
+            'foto' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'hapus_foto' => 'nullable|boolean',
+        ]);
+        $user = $request->user();
+        $user->nama = $data['nama'];
+        $user->nomor_rumah = $data['nomor_rumah'] ?? null;
+        $user->nomor_hp = $data['nomor_hp'] ?? null;
+        if ($request->hasFile('foto')) {
+            if ($user->foto) {
+                Storage::disk('public')->delete($user->foto);
+            }
+            $user->foto = $request->file('foto')->store('profil', 'public');
+        } elseif (!empty($data['hapus_foto'])) {
+            if ($user->foto) {
+                Storage::disk('public')->delete($user->foto);
+            }
+            $user->foto = null;
+        }
+        $user->save();
+        return response()->json($user->load('rt'));
     }
 
     public function logout(Request $request)

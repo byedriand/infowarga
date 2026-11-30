@@ -10,12 +10,12 @@ class Rt {
 class Pengguna {
   final int id;
   final String nama, email, peran;
-  final String? nomorRumah, nomorHp;
+  final String? nomorRumah, nomorHp, fotoUrl;
   final Rt? rt;
-  Pengguna({required this.id, required this.nama, required this.email, required this.peran, this.nomorRumah, this.nomorHp, this.rt});
+  Pengguna({required this.id, required this.nama, required this.email, required this.peran, this.nomorRumah, this.nomorHp, this.fotoUrl, this.rt});
   factory Pengguna.fromJson(Map<String, dynamic> j) => Pengguna(
         id: j['id'], nama: j['nama'], email: j['email'], peran: j['peran'],
-        nomorRumah: j['nomor_rumah'], nomorHp: j['nomor_hp'],
+        nomorRumah: j['nomor_rumah'], nomorHp: j['nomor_hp'], fotoUrl: j['foto_url'] as String?,
         rt: j['rt'] != null ? Rt.fromJson(j['rt']) : null);
 }
 

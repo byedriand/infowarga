@@ -5,7 +5,8 @@ import '../services/api_service.dart';
 import '../tema.dart';
 
 class NotifikasiScreen extends StatefulWidget {
-  const NotifikasiScreen({super.key});
+  final ValueChanged<int> keTab;
+  const NotifikasiScreen({super.key, required this.keTab});
   @override
   State<NotifikasiScreen> createState() => _NotifikasiScreenState();
 }
@@ -101,6 +102,13 @@ class _NotifikasiScreenState extends State<NotifikasiScreen> {
                                       await api.bacaNotifikasi(n.idPenerima);
                                       _muat();
                                     }
+                                    final tujuan = switch (n.jenis) {
+                                      'pengumuman' => 1,
+                                      'berita_penting' => 2,
+                                      'status_aspirasi' => 3,
+                                      _ => null,
+                                    };
+                                    if (tujuan != null) widget.keTab(tujuan);
                                   },
                                   child: Container(
                                     padding: const EdgeInsets.all(14),

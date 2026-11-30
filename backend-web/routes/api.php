@@ -13,6 +13,7 @@ Route::post('/login', [AuthController::class, 'login']);
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/profil', [AuthController::class, 'profil']);
+    Route::post('/profil', [AuthController::class, 'perbaruiProfil']);
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/pengumuman', [PengumumanController::class, 'index']);
     Route::get('/pengumuman/{pengumuman}', [PengumumanController::class, 'show']);

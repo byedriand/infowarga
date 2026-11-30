@@ -91,54 +91,10 @@ class _PengumumanScreenState extends State<PengumumanScreen> {
                         itemBuilder: (_, i) {
                           final p = _list[i];
                           return Padding(
-                            padding: const EdgeInsets.only(bottom: 10),
+                            padding: const EdgeInsets.only(bottom: 12),
                             child: Muncul(
                               tundaMs: (i * 60).clamp(0, 360),
-                              child: Material(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(18),
-                                child: InkWell(
-                                  borderRadius: BorderRadius.circular(18),
-                                  onTap: () => _buka(p),
-                                  child: Container(
-                                    padding: const EdgeInsets.all(14),
-                                    decoration: kartuPutih(radius: 18),
-                                    child: Row(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        if (p.gambarUrl != null)
-                                          ClipRRect(
-                                            borderRadius: BorderRadius.circular(13),
-                                            child: Image.network(
-                                              p.gambarUrl!,
-                                              width: 52,
-                                              height: 52,
-                                              fit: BoxFit.cover,
-                                              errorBuilder: (context, error, stack) =>
-                                                  const UbinIkon(ikon: Icons.campaign_rounded, gradien: gradBiru, ukuran: 52, ikonUkuran: 22),
-                                            ),
-                                          )
-                                        else
-                                          const UbinIkon(ikon: Icons.campaign_rounded, gradien: gradBiru, ukuran: 52, ikonUkuran: 22),
-                                        const SizedBox(width: 12),
-                                        Expanded(
-                                          child: Column(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                            children: [
-                                              Text(p.judul, style: const TextStyle(fontWeight: FontWeight.w700, color: kTinta)),
-                                              const SizedBox(height: 2),
-                                              Text('${_tgl(p.tanggalTerbit)} — ${p.penerbit}', style: const TextStyle(color: kAbu, fontSize: 12)),
-                                              const SizedBox(height: 3),
-                                              Text(p.isi, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFF475569), fontSize: 13, height: 1.35)),
-                                            ],
-                                          ),
-                                        ),
-                                        const Icon(Icons.chevron_right_rounded, color: Color(0xFFCBD5E1), size: 20),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
+                              child: _KartuPengumuman(p: p, tgl: _tgl(p.tanggalTerbit), onTekan: () => _buka(p)),
                             ),
                           );
                         },
@@ -146,6 +102,154 @@ class _PengumumanScreenState extends State<PengumumanScreen> {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Kartu pengumuman dengan banner atas: foto lampiran bila ada,
+/// atau banner gradien berikon besar bila belum ada foto.
+class _KartuPengumuman extends StatelessWidget {
+  final Pengumuman p;
+  final String tgl;
+  final VoidCallback onTekan;
+  const _KartuPengumuman({required this.p, required this.tgl, required this.onTekan});
+
+  Widget _bannerGradien() {
+    return Container(
+      height: 88,
+      decoration: const BoxDecoration(
+        gradient: gradBiru,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      child: Stack(
+        children: [
+          Positioned(
+            top: -26,
+            right: -14,
+            child: Container(
+              width: 96,
+              height: 96,
+              decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: 0.10)),
+            ),
+          ),
+          Positioned(
+            bottom: -34,
+            left: 54,
+            child: Container(
+              width: 74,
+              height: 74,
+              decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: 0.07)),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(14)),
+                  child: const Icon(Icons.campaign_rounded, color: Colors.white, size: 24),
+                ),
+                const SizedBox(width: 12),
+                const Expanded(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('PENGUMUMAN RESMI', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 1.1)),
+                      SizedBox(height: 2),
+                      Text('Dari pengurus RT untuk seluruh warga', style: TextStyle(color: Color(0xFFBFDBFE), fontSize: 11.5)),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(20),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: onTekan,
+        child: Container(
+          decoration: kartuPutih(radius: 20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (p.gambarUrl != null)
+                Stack(
+                  children: [
+                    ClipRRect(
+                      borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+                      child: Image.network(
+                        p.gambarUrl!,
+                        width: double.infinity,
+                        height: 140,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stack) => _bannerGradien(),
+                      ),
+                    ),
+                    Positioned(
+                      top: 10,
+                      left: 10,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(999)),
+                        child: const Text(
+                          'PENGUMUMAN',
+                          style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 0.6, color: kBiru),
+                        ),
+                      ),
+                    ),
+                  ],
+                )
+              else
+                _bannerGradien(),
+              Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(p.judul, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: kTinta)),
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        const Icon(Icons.schedule_rounded, size: 13, color: kAbu),
+                        const SizedBox(width: 4),
+                        Text(tgl, style: const TextStyle(color: kAbu, fontSize: 12)),
+                        const SizedBox(width: 6),
+                        const Text('•', style: TextStyle(color: kAbu, fontSize: 12)),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text('oleh ${p.penerbit}',
+                              style: const TextStyle(color: kAbu, fontSize: 12), maxLines: 1, overflow: TextOverflow.ellipsis),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 5),
+                    Text(p.isi, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFF475569), fontSize: 13, height: 1.4)),
+                    const SizedBox(height: 9),
+                    const Row(
+                      children: [
+                        Text('Baca Selengkapnya', style: TextStyle(color: kBiru, fontWeight: FontWeight.w800, fontSize: 12.5)),
+                        SizedBox(width: 4),
+                        Icon(Icons.arrow_forward_rounded, size: 14, color: kBiru),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

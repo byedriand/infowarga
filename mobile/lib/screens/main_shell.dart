@@ -24,6 +24,10 @@ class _MainShellState extends State<MainShell> {
   void initState() {
     super.initState();
     _muatBadge();
+    _muatSaya();
+  }
+
+  void _muatSaya() {
     api.profil().then((v) {
       if (mounted) setState(() => _saya = v);
     }).catchError((_) {});
@@ -34,6 +38,19 @@ class _MainShellState extends State<MainShell> {
       final n = await api.notifikasiBelumDibaca();
       if (mounted) setState(() => _belumDibaca = n);
     } catch (_) {}
+  }
+
+  Widget _avatarKepala() {
+    return Container(
+      width: 34,
+      height: 34,
+      decoration: const BoxDecoration(gradient: gradBiru, shape: BoxShape.circle),
+      alignment: Alignment.center,
+      child: Text(
+        inisialNama(_saya?.nama ?? 'Warga'),
+        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13),
+      ),
+    );
   }
 
   void _keTab(int i) {
@@ -48,8 +65,8 @@ class _MainShellState extends State<MainShell> {
       const PengumumanScreen(),
       const BeritaScreen(),
       const AspirasiScreen(),
-      const NotifikasiScreen(),
-      const ProfilScreen(),
+      NotifikasiScreen(keTab: _keTab),
+      ProfilScreen(onBerubah: _muatSaya),
     ];
     final rt = _saya?.rt;
     return Scaffold(
@@ -95,16 +112,17 @@ class _MainShellState extends State<MainShell> {
                         height: 38,
                         decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
                         alignment: Alignment.center,
-                        child: Container(
-                          width: 34,
-                          height: 34,
-                          decoration: const BoxDecoration(gradient: gradBiru, shape: BoxShape.circle),
-                          alignment: Alignment.center,
-                          child: Text(
-                            inisialNama(_saya?.nama ?? 'Warga'),
-                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13),
-                          ),
-                        ),
+                        child: _saya?.fotoUrl != null
+                            ? ClipOval(
+                                child: Image.network(
+                                  _saya!.fotoUrl!,
+                                  width: 34,
+                                  height: 34,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (context, error, stack) => _avatarKepala(),
+                                ),
+                              )
+                            : _avatarKepala(),
                       ),
                     ),
                   ),

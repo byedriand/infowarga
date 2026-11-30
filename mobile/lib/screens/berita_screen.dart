@@ -112,6 +112,65 @@ class _KartuBerita extends StatelessWidget {
   final VoidCallback onTekan;
   const _KartuBerita({required this.b, required this.tgl, required this.onTekan});
 
+  Widget _bannerGradien(Color warna) {
+    return Container(
+      height: 88,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(colors: [warna, warna.withValues(alpha: 0.62)], begin: Alignment.topLeft, end: Alignment.bottomRight),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      child: Stack(
+        children: [
+          Positioned(
+            top: -26,
+            right: -14,
+            child: Container(
+              width: 96,
+              height: 96,
+              decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: 0.12)),
+            ),
+          ),
+          Positioned(
+            bottom: -34,
+            left: 54,
+            child: Container(
+              width: 74,
+              height: 74,
+              decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: 0.08)),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(14)),
+                  child: Icon(ikonKategoriBerita(b.kategori), color: Colors.white, size: 24),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'BERITA ${b.kategori.toUpperCase()}',
+                        style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 1.1),
+                      ),
+                      const SizedBox(height: 2),
+                      const Text('Terverifikasi Pak RT', style: TextStyle(color: Colors.white70, fontSize: 11.5)),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final warna = warnaKategoriBerita(b.kategori);
@@ -134,9 +193,9 @@ class _KartuBerita extends StatelessWidget {
                       child: Image.network(
                         b.gambarUrl!,
                         width: double.infinity,
-                        height: 138,
+                        height: 140,
                         fit: BoxFit.cover,
-                        errorBuilder: (context, error, stack) => const SizedBox.shrink(),
+                        errorBuilder: (context, error, stack) => _bannerGradien(warna),
                       ),
                     ),
                     Positioned(
@@ -152,48 +211,37 @@ class _KartuBerita extends StatelessWidget {
                       ),
                     ),
                   ],
-                ),
+                )
+              else
+                _bannerGradien(warna),
               Padding(
                 padding: const EdgeInsets.all(14),
-                child: Row(
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (b.gambarUrl == null) ...[
-                      UbinIkon(
-                        ikon: ikonKategoriBerita(b.kategori),
-                        gradien: LinearGradient(colors: [warna, warna.withValues(alpha: 0.65)], begin: Alignment.topLeft, end: Alignment.bottomRight),
-                        ukuran: 46,
-                        ikonUkuran: 21,
-                      ),
-                      const SizedBox(width: 12),
-                    ],
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          if (b.gambarUrl != null) ...[
-                            PilKategori(teks: b.kategori, warna: warna),
-                            const SizedBox(height: 7),
-                          ],
-                          Text(b.judul, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: kTinta)),
-                          const SizedBox(height: 3),
-                          Row(
-                            children: [
-                              const Icon(Icons.schedule_rounded, size: 13, color: kAbu),
-                              const SizedBox(width: 4),
-                              Text(tgl, style: const TextStyle(color: kAbu, fontSize: 12)),
-                              const SizedBox(width: 8),
-                              const Icon(Icons.verified_rounded, size: 14, color: Color(0xFF059669)),
-                              const SizedBox(width: 3),
-                              const Text('Terverifikasi', style: TextStyle(color: Color(0xFF059669), fontSize: 11.5, fontWeight: FontWeight.w700)),
-                            ],
-                          ),
-                          const SizedBox(height: 4),
-                          Text(b.deskripsi, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFF475569), fontSize: 13, height: 1.35)),
-                        ],
-                      ),
+                    Text(b.judul, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: kTinta)),
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        const Icon(Icons.schedule_rounded, size: 13, color: kAbu),
+                        const SizedBox(width: 4),
+                        Text(tgl, style: const TextStyle(color: kAbu, fontSize: 12)),
+                        const SizedBox(width: 8),
+                        const Icon(Icons.verified_rounded, size: 14, color: Color(0xFF059669)),
+                        const SizedBox(width: 3),
+                        const Text('Terverifikasi', style: TextStyle(color: Color(0xFF059669), fontSize: 11.5, fontWeight: FontWeight.w700)),
+                      ],
                     ),
-                    const Icon(Icons.chevron_right_rounded, color: Color(0xFFCBD5E1), size: 20),
+                    const SizedBox(height: 5),
+                    Text(b.deskripsi, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFF475569), fontSize: 13, height: 1.4)),
+                    const SizedBox(height: 9),
+                    Row(
+                      children: [
+                        Text('Baca Selengkapnya', style: TextStyle(color: warna, fontWeight: FontWeight.w800, fontSize: 12.5)),
+                        const SizedBox(width: 4),
+                        Icon(Icons.arrow_forward_rounded, size: 14, color: warna),
+                      ],
+                    ),
                   ],
                 ),
               ),

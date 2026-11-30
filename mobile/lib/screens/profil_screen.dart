@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import '../models/models.dart';
 import '../services/api_service.dart';
 import '../tema.dart';
+import 'edit_profil_screen.dart';
 import 'login_screen.dart';
 
 class ProfilScreen extends StatefulWidget {
-  const ProfilScreen({super.key});
+  final VoidCallback? onBerubah;
+  const ProfilScreen({super.key, this.onBerubah});
   @override
   State<ProfilScreen> createState() => _ProfilScreenState();
 }
@@ -16,7 +18,25 @@ class _ProfilScreenState extends State<ProfilScreen> {
   @override
   void initState() {
     super.initState();
-    api.profil().then((v) { if (mounted) setState(() => _saya = v); }).catchError((_) {});
+    _muat();
+  }
+
+  void _muat() {
+    api.profil().then((v) {
+      if (mounted) setState(() => _saya = v);
+    }).catchError((_) {});
+  }
+
+  Future<void> _ubahProfil() async {
+    final s = _saya;
+    if (s == null) return;
+    final berubah = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(builder: (_) => EditProfilScreen(awal: s)),
+    );
+    if (berubah == true) {
+      _muat();
+      widget.onBerubah?.call();
+    }
   }
 
   Future<void> _keluar() async {
@@ -95,13 +115,17 @@ class _ProfilScreenState extends State<ProfilScreen> {
                           shape: BoxShape.circle,
                           border: Border.all(color: Colors.white.withValues(alpha: 0.55), width: 2),
                         ),
-                        child: Container(
-                          width: 68,
-                          height: 68,
-                          decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.18), shape: BoxShape.circle),
-                          alignment: Alignment.center,
-                          child: Text(inisialNama(s.nama), style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w800)),
-                        ),
+                        child: s.fotoUrl != null
+                            ? ClipOval(
+                                child: Image.network(
+                                  s.fotoUrl!,
+                                  width: 68,
+                                  height: 68,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (context, error, stack) => _avatarInisial(s),
+                                ),
+                              )
+                            : _avatarInisial(s),
                       ),
                       const SizedBox(height: 12),
                       Text(s.nama, style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800)),
@@ -153,7 +177,30 @@ class _ProfilScreenState extends State<ProfilScreen> {
             ),
           ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 14),
+        Muncul(
+          tundaMs: 130,
+          child: Material(
+            color: kBiru,
+            borderRadius: BorderRadius.circular(16),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(16),
+              onTap: _ubahProfil,
+              child: const Padding(
+                padding: EdgeInsets.symmetric(vertical: 15),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.edit_rounded, color: Colors.white, size: 19),
+                    SizedBox(width: 8),
+                    Text('Ubah Profil', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 14.5)),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
         Muncul(
           tundaMs: 160,
           child: Material(
@@ -176,13 +223,17 @@ class _ProfilScreenState extends State<ProfilScreen> {
             ),
           ),
         ),
-        const SizedBox(height: 22),
-        const Center(
-          child: Text('Info Warga • Kelompok 1 — Startup Digital', style: TextStyle(color: Color(0xFF94A3B8), fontSize: 11.5)),
-        ),
       ],
     );
   }
+
+  Widget _avatarInisial(Pengguna s) => Container(
+        width: 68,
+        height: 68,
+        decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.18), shape: BoxShape.circle),
+        alignment: Alignment.center,
+        child: Text(inisialNama(s.nama), style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w800)),
+      );
 
   Widget _baris(IconData ikon, Gradient gradien, String label, String nilai) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 11),
