@@ -7,8 +7,7 @@ import 'login_screen.dart';
 
 class ProfilScreen extends StatefulWidget {
   final VoidCallback? onBerubah;
-  final ValueChanged<int>? keTab;
-  const ProfilScreen({super.key, this.onBerubah, this.keTab});
+  const ProfilScreen({super.key, this.onBerubah});
   @override
   State<ProfilScreen> createState() => _ProfilScreenState();
 }
@@ -41,19 +40,15 @@ class _ProfilScreenState extends State<ProfilScreen> {
   }
 
   Future<void> _keluar() async {
-    final yakin = await showDialog<bool>(
-      context: context,
-      builder: (_) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Keluar dari akun?'),
-        content: const Text('Kamu perlu masuk lagi untuk melihat pengumuman dan aspirasimu.'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Batal')),
-          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Keluar', style: TextStyle(color: Colors.red))),
-        ],
-      ),
+    final yakin = await konfirmasiAksi(
+      context,
+      judul: 'Keluar dari akun?',
+      pesan: 'Kamu perlu masuk lagi untuk melihat pengumuman dan aspirasimu.',
+      teksSetuju: 'Keluar',
+      bahaya: true,
+      ikon: Icons.logout_rounded,
     );
-    if (yakin != true) return;
+    if (!yakin || !mounted) return;
     await api.logout();
     if (!mounted) return;
     Navigator.of(context).pushAndRemoveUntil(
@@ -179,26 +174,6 @@ class _ProfilScreenState extends State<ProfilScreen> {
           ),
         ),
         const SizedBox(height: 14),
-        if (widget.keTab != null)
-          Muncul(
-            tundaMs: 115,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-              decoration: kartuPutih(radius: 20),
-              child: Column(
-                children: [
-                  _menu(Icons.campaign_rounded, gradBiru, 'Pengumuman RT', () => widget.keTab!(1)),
-                  const Divider(height: 1, color: kGaris),
-                  _menu(Icons.newspaper_rounded, gradOranye, 'Berita Penting', () => widget.keTab!(2)),
-                  const Divider(height: 1, color: kGaris),
-                  _menu(Icons.forum_rounded, gradHijau, 'Aspirasi Saya', () => widget.keTab!(3)),
-                  const Divider(height: 1, color: kGaris),
-                  _menu(Icons.notifications_rounded, gradUngu, 'Notifikasi', () => widget.keTab!(4)),
-                ],
-              ),
-            ),
-          ),
-        if (widget.keTab != null) const SizedBox(height: 14),
         Muncul(
           tundaMs: 130,
           child: Material(
@@ -265,21 +240,6 @@ class _ProfilScreenState extends State<ProfilScreen> {
             SizedBox(width: 92, child: Text(label, style: const TextStyle(color: kAbu, fontSize: 13))),
             Expanded(child: Text(nilai, style: const TextStyle(fontWeight: FontWeight.w600, color: kTinta, fontSize: 13.5))),
           ],
-        ),
-      );
-
-  Widget _menu(IconData ikon, Gradient gradien, String label, VoidCallback onTekan) => InkWell(
-        onTap: onTekan,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 11),
-          child: Row(
-            children: [
-              UbinIkon(ikon: ikon, gradien: gradien, ukuran: 38, ikonUkuran: 18),
-              const SizedBox(width: 12),
-              Expanded(child: Text(label, style: const TextStyle(fontWeight: FontWeight.w600, color: kTinta, fontSize: 13.5))),
-              const Icon(Icons.chevron_right_rounded, color: Color(0xFFCBD5E1), size: 20),
-            ],
-          ),
         ),
       );
 }

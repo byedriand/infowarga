@@ -350,6 +350,181 @@ class KepalaLayar extends StatelessWidget {
   }
 }
 
+/// Dialog konfirmasi beranimasi (masuk memantul pelan) untuk aksi
+/// penting warga: mengirim, menghapus, keluar. Mengembalikan true
+/// bila warga menyetujui.
+Future<bool> konfirmasiAksi(
+  BuildContext context, {
+  required String judul,
+  required String pesan,
+  String teksSetuju = 'Ya, Lanjutkan',
+  bool bahaya = false,
+  IconData ikon = Icons.help_rounded,
+}) async {
+  final hasil = await showDialog<bool>(
+    context: context,
+    barrierColor: Colors.black.withValues(alpha: 0.45),
+    builder: (_) => _DialogKonfirmasi(judul: judul, pesan: pesan, teksSetuju: teksSetuju, bahaya: bahaya, ikon: ikon),
+  );
+  return hasil ?? false;
+}
+
+class _DialogKonfirmasi extends StatefulWidget {
+  final String judul, pesan, teksSetuju;
+  final bool bahaya;
+  final IconData ikon;
+  const _DialogKonfirmasi({required this.judul, required this.pesan, required this.teksSetuju, required this.bahaya, required this.ikon});
+  @override
+  State<_DialogKonfirmasi> createState() => _DialogKonfirmasiState();
+}
+
+class _DialogKonfirmasiState extends State<_DialogKonfirmasi> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 450))..forward();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final warna = widget.bahaya ? const Color(0xFFDC2626) : kBiru;
+    return FadeTransition(
+      opacity: _c,
+      child: ScaleTransition(
+        scale: Tween<double>(begin: 0.82, end: 1.0).animate(CurvedAnimation(parent: _c, curve: Curves.elasticOut)),
+        child: Dialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(24, 26, 24, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(15),
+                  decoration: BoxDecoration(
+                    gradient: widget.bahaya ? gradMerah : gradBiru,
+                    shape: BoxShape.circle,
+                    boxShadow: [BoxShadow(color: warna.withValues(alpha: 0.35), blurRadius: 14, offset: const Offset(0, 6))],
+                  ),
+                  child: Icon(widget.ikon, color: Colors.white, size: 27),
+                ),
+                const SizedBox(height: 16),
+                Text(widget.judul, textAlign: TextAlign.center, style: const TextStyle(fontSize: 17.5, fontWeight: FontWeight.w800, color: kTinta)),
+                const SizedBox(height: 7),
+                Text(widget.pesan, textAlign: TextAlign.center, style: const TextStyle(fontSize: 13.5, height: 1.45, color: kAbu)),
+                const SizedBox(height: 20),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () => Navigator.of(context).pop(false),
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 13),
+                          side: const BorderSide(color: kGaris),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                        ),
+                        child: const Text('Batal', style: TextStyle(fontWeight: FontWeight.w700, color: kAbu)),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: FilledButton(
+                        onPressed: () => Navigator.of(context).pop(true),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: warna,
+                          padding: const EdgeInsets.symmetric(vertical: 13),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                        ),
+                        child: Text(widget.teksSetuju, style: const TextStyle(fontWeight: FontWeight.w800)),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Popup sukses beranimasi: lingkaran hijau memantul masuk dengan
+/// centang, lalu menutup sendiri. Await untuk menunggu sampai tertutup.
+Future<void> tampilSukses(BuildContext context, {required String judul, required String pesan}) {
+  return showDialog<void>(
+    context: context,
+    barrierDismissible: false,
+    barrierColor: Colors.black.withValues(alpha: 0.45),
+    builder: (_) => _PopupSukses(judul: judul, pesan: pesan),
+  );
+}
+
+class _PopupSukses extends StatefulWidget {
+  final String judul, pesan;
+  const _PopupSukses({required this.judul, required this.pesan});
+  @override
+  State<_PopupSukses> createState() => _PopupSuksesState();
+}
+
+class _PopupSuksesState extends State<_PopupSukses> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 600))..forward();
+
+  @override
+  void initState() {
+    super.initState();
+    Future.delayed(const Duration(milliseconds: 2000), () {
+      if (mounted) Navigator.of(context).pop();
+    });
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ScaleTransition(
+              scale: CurvedAnimation(parent: _c, curve: Curves.elasticOut),
+              child: Container(
+                padding: const EdgeInsets.all(17),
+                decoration: BoxDecoration(
+                  gradient: gradHijau,
+                  shape: BoxShape.circle,
+                  boxShadow: [BoxShadow(color: const Color(0xFF059669).withValues(alpha: 0.4), blurRadius: 16, offset: const Offset(0, 7))],
+                ),
+                child: const Icon(Icons.check_rounded, color: Colors.white, size: 36),
+              ),
+            ),
+            const SizedBox(height: 16),
+            FadeTransition(
+              opacity: CurvedAnimation(parent: _c, curve: const Interval(0.35, 1.0)),
+              child: Column(
+                children: [
+                  Text(widget.judul, textAlign: TextAlign.center, style: const TextStyle(fontSize: 17.5, fontWeight: FontWeight.w800, color: kTinta)),
+                  const SizedBox(height: 7),
+                  Text(widget.pesan, textAlign: TextAlign.center, style: const TextStyle(fontSize: 13.5, height: 1.45, color: kAbu)),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// Tombol gradien lebar penuh.
 class TombolGradien extends StatelessWidget {
   final String label;

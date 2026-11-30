@@ -72,6 +72,8 @@ class _EditProfilScreenState extends State<EditProfilScreen> {
         hapusFoto: _hapusFoto,
       );
       if (!mounted) return;
+      await tampilSukses(context, judul: 'Profil Diperbarui!', pesan: 'Perubahan profilmu sudah tersimpan.');
+      if (!mounted) return;
       Navigator.of(context).pop(true);
     } on ApiException catch (e) {
       setState(() => _galat = e.pesan);

@@ -48,19 +48,15 @@ class _NotifikasiScreenState extends State<NotifikasiScreen> {
   }
 
   Future<void> _bersihkan() async {
-    final yakin = await showDialog<bool>(
-      context: context,
-      builder: (_) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Bersihkan semua notifikasi?'),
-        content: const Text('Seluruh notifikasi di daftar ini akan dihapus. Pengumuman, berita, dan aspirasimu sendiri tidak ikut terhapus.'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Batal')),
-          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Bersihkan', style: TextStyle(color: Colors.red))),
-        ],
-      ),
+    final yakin = await konfirmasiAksi(
+      context,
+      judul: 'Bersihkan semua notifikasi?',
+      pesan: 'Seluruh notifikasi di daftar ini akan dihapus. Pengumuman, berita, dan aspirasimu sendiri tidak ikut terhapus.',
+      teksSetuju: 'Ya, Bersihkan',
+      bahaya: true,
+      ikon: Icons.delete_sweep_rounded,
     );
-    if (yakin != true) return;
+    if (!yakin || !mounted) return;
     await api.hapusSemuaNotifikasi();
     if (mounted) setState(() => _list = []);
   }

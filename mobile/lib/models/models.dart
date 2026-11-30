@@ -29,7 +29,7 @@ class Pengumuman {
   Pengumuman({required this.id, required this.judul, required this.isi, required this.tanggalTerbit, required this.penerbit, this.penerbitPeran, this.gambarUrl});
   factory Pengumuman.fromJson(Map<String, dynamic> j) => Pengumuman(
         id: j['id'], judul: j['judul'], isi: j['isi'],
-        tanggalTerbit: DateTime.parse(j['tanggal_terbit']),
+        tanggalTerbit: DateTime.parse(j['tanggal_terbit']).toLocal(),
         penerbit: (j['penerbit']?['nama'] ?? 'Pengurus RT') as String,
         penerbitPeran: j['penerbit']?['peran'] as String?,
         gambarUrl: j['gambar_url'] as String?);
@@ -50,7 +50,7 @@ class Berita {
   Berita({required this.id, required this.kategori, required this.judul, required this.deskripsi, required this.tanggalLaporan, this.pelapor, this.pelaporPeran, this.gambarUrl});
   factory Berita.fromJson(Map<String, dynamic> j) => Berita(
         id: j['id'], kategori: j['kategori'], judul: j['judul'], deskripsi: j['deskripsi'],
-        tanggalLaporan: DateTime.parse(j['tanggal_laporan']),
+        tanggalLaporan: DateTime.parse(j['tanggal_laporan']).toLocal(),
         pelapor: j['pelapor']?['nama'] as String?,
         pelaporPeran: j['pelapor']?['peran'] as String?,
         gambarUrl: j['gambar_url'] as String?);
@@ -67,7 +67,7 @@ class RiwayatStatus {
   final DateTime waktu;
   RiwayatStatus({required this.status, this.catatan, required this.waktu});
   factory RiwayatStatus.fromJson(Map<String, dynamic> j) => RiwayatStatus(
-        status: j['status'], catatan: j['catatan'], waktu: DateTime.parse(j['created_at']));
+        status: j['status'], catatan: j['catatan'], waktu: DateTime.parse(j['created_at']).toLocal());
 }
 
 class Aspirasi {
@@ -78,7 +78,7 @@ class Aspirasi {
   Aspirasi({required this.id, required this.kategori, required this.judul, required this.isi, required this.status, required this.dibuat, this.riwayat = const []});
   factory Aspirasi.fromJson(Map<String, dynamic> j) => Aspirasi(
         id: j['id'], kategori: j['kategori'], judul: j['judul'], isi: j['isi'], status: j['status'],
-        dibuat: DateTime.parse(j['created_at']),
+        dibuat: DateTime.parse(j['created_at']).toLocal(),
         riwayat: ((j['riwayat_status'] as List?) ?? []).map((e) => RiwayatStatus.fromJson(e)).toList());
   static const Map<String, String> labelStatus = {
     'menunggu': 'Menunggu',
@@ -102,6 +102,6 @@ class NotifikasiItem {
     return NotifikasiItem(
       idPenerima: j['id'], judul: n['judul'], pesan: n['pesan'], jenis: n['jenis'],
       sudahDibaca: j['sudah_dibaca'] == true || j['sudah_dibaca'] == 1,
-      waktu: DateTime.parse(j['created_at']));
+      waktu: DateTime.parse(j['created_at']).toLocal());
   }
 }

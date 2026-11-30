@@ -29,9 +29,23 @@ class _AspirasiFormScreenState extends State<AspirasiFormScreen> {
   }
 
   Future<void> _kirim() async {
+    if (_judul.text.trim().isEmpty || _isi.text.trim().isEmpty) {
+      setState(() => _galat = 'Judul dan isi aspirasi wajib diisi.');
+      return;
+    }
+    final yakin = await konfirmasiAksi(
+      context,
+      judul: 'Kirim aspirasi ini?',
+      pesan: 'Aspirasi akan terkirim ke Pak RT. Isinya hanya dapat dilihat oleh kamu dan Pak RT.',
+      teksSetuju: 'Ya, Kirim',
+      ikon: Icons.send_rounded,
+    );
+    if (!yakin || !mounted) return;
     setState(() { _memuat = true; _galat = null; });
     try {
       await api.kirimAspirasi(_kategori, _judul.text.trim(), _isi.text.trim());
+      if (!mounted) return;
+      await tampilSukses(context, judul: 'Aspirasi Terkirim!', pesan: 'Pak RT akan menindaklanjuti aspirasimu. Pantau perjalanannya di tab Aspirasi.');
       if (!mounted) return;
       Navigator.of(context).pop(true);
     } on ApiException catch (e) {
