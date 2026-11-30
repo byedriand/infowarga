@@ -61,7 +61,7 @@ class AuthController extends Controller
             'nama' => 'required|string|max:100',
             'nomor_rumah' => 'nullable|string|max:50',
             'nomor_hp' => 'nullable|string|max:20',
-            'foto' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'foto' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:20480',
             'hapus_foto' => 'nullable|boolean',
         ]);
         $user = $request->user();

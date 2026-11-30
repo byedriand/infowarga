@@ -48,7 +48,7 @@
   </div>
   @endif
   <input type="file" name="gambar" accept="image/*" class="mt-2 w-full border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-500 font-medium bg-white file:mr-3 file:px-4 file:py-1.5 file:rounded-lg file:border-0 file:bg-rose-50 file:text-rose-700 file:font-bold file:text-xs hover:file:bg-rose-100 transition">
-  <p class="text-[11px] text-slate-400 font-medium mt-1.5">JPG, PNG, atau WebP — maks 2 MB. Berguna untuk foto lokasi kejadian, fasilitas rusak, atau poster kegiatan.</p>
+  <p class="text-[11px] text-slate-400 font-medium mt-1.5">JPG, PNG, atau WebP — maks 20 MB. Berguna untuk foto lokasi kejadian, fasilitas rusak, atau poster kegiatan.</p>
   <img id="pratinjauGambar" alt="Pratinjau foto baru" class="hidden mt-3 w-full max-h-80 object-contain bg-slate-50 rounded-2xl border border-slate-200 p-2">
   <script>
     document.querySelector('input[name="gambar"]').addEventListener('change', function (e) {

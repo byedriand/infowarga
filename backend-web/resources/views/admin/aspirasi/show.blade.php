@@ -112,7 +112,14 @@
 
     <label class="block mt-4 text-sm font-bold text-slate-700">Foto Bukti (opsional)</label>
     <input type="file" name="gambar" accept="image/*" class="mt-1.5 w-full text-sm font-medium text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-blue-50 file:text-blue-700 file:font-bold hover:file:bg-blue-100 transition">
-    <p class="text-[11px] text-slate-400 font-medium mt-1.5 leading-relaxed">Lampirkan foto penanganan sebagai bukti kuat — tampil di linimasa warga. JPG/PNG/WebP, maks 2 MB.</p>
+    <p class="text-[11px] text-slate-400 font-medium mt-1.5 leading-relaxed">Lampirkan foto penanganan sebagai bukti kuat — tampil di linimasa warga. JPG/PNG/WebP, maks 20 MB.</p>
+    <img id="pratinjauGambar" alt="Pratinjau foto bukti" class="hidden mt-3 w-full max-h-44 object-cover rounded-xl border border-slate-200">
+    <script>
+      document.querySelector('input[name="gambar"]').addEventListener('change', function (e) {
+        var f = e.target.files[0], img = document.getElementById('pratinjauGambar');
+        if (f) { img.src = URL.createObjectURL(f); img.classList.remove('hidden'); }
+      });
+    </script>
 
     <button class="mt-5 w-full inline-flex items-center justify-center gap-2 bg-gradient-to-r from-blue-700 to-sky-500 hover:from-blue-800 hover:to-sky-600 text-white font-bold rounded-xl py-3 text-sm shadow-lg shadow-blue-600/25 transition-all hover:-translate-y-0.5">
       <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>

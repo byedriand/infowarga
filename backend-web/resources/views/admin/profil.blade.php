@@ -42,7 +42,7 @@
 
     <label class="block mt-5 text-sm font-bold text-slate-700">Foto Baru</label>
     <input type="file" name="foto" accept="image/*" class="mt-1.5 w-full border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-500 font-medium bg-white file:mr-3 file:px-4 file:py-1.5 file:rounded-lg file:border-0 file:bg-blue-50 file:text-blue-700 file:font-bold file:text-xs hover:file:bg-blue-100 transition">
-    <p class="text-[11px] text-slate-400 font-medium mt-1.5">JPG, PNG, atau WebP — maks 2 MB. Foto tampil di sidebar dan kepala halaman dashboard.</p>
+    <p class="text-[11px] text-slate-400 font-medium mt-1.5">JPG, PNG, atau WebP — maks 20 MB. Foto tampil di sidebar dan kepala halaman dashboard.</p>
     <script>
       document.querySelector('input[name="foto"]').addEventListener('change', function (e) {
         var f = e.target.files[0], img = document.getElementById('pratinjauFoto'), lama = document.getElementById('fotoSaatIni');

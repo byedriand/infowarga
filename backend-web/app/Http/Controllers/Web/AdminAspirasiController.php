@@ -55,7 +55,7 @@ class AdminAspirasiController extends Controller
         $data = $request->validate([
             'status' => 'required|in:' . implode(',', array_keys(Aspirasi::STATUS_ALUR)),
             'catatan' => 'nullable|string|max:500',
-            'gambar' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'gambar' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:20480',
         ]);
         $pathGambar = $request->hasFile('gambar') ? $request->file('gambar')->store('aspirasi', 'public') : null;
         $aspirasi->update(['status' => $data['status']]);

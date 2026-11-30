@@ -23,7 +23,7 @@ class ProfilController extends Controller
             'nama' => 'required|string|max:100',
             'email' => ['required', 'email', 'max:150', Rule::unique('pengguna', 'email')->ignore($user->id)],
             'nomor_hp' => 'nullable|string|max:20',
-            'foto' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'foto' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:20480',
             'hapus_foto' => 'nullable|boolean',
         ]);
         $isi = ['nama' => $data['nama'], 'email' => $data['email'], 'nomor_hp' => $data['nomor_hp']];
