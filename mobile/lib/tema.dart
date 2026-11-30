@@ -342,7 +342,8 @@ const gradLangit = LinearGradient(
 class Muncul extends StatefulWidget {
   final Widget child;
   final int tundaMs;
-  const Muncul({super.key, required this.child, this.tundaMs = 0});
+  final double geser;
+  const Muncul({super.key, required this.child, this.tundaMs = 0, this.geser = 16});
 
   @override
   State<Muncul> createState() => _MunculState();
@@ -378,7 +379,7 @@ class _MunculState extends State<Muncul> with SingleTickerProviderStateMixin {
         final t = Curves.easeOutCubic.transform(_pengendali.value);
         return Opacity(
           opacity: t,
-          child: Transform.translate(offset: Offset(0, 16 * (1 - t)), child: child),
+          child: Transform.translate(offset: Offset(0, widget.geser * (1 - t)), child: child),
         );
       },
       child: widget.child,
