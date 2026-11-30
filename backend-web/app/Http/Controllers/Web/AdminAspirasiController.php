@@ -52,6 +52,10 @@ class AdminAspirasiController extends Controller
     {
         abort_if($aspirasi->id_rt !== $request->user()->id_rt, 404);
         abort_if(!$request->user()->isPakRt(), 403, 'Hanya Pak RT yang dapat mengubah status aspirasi.');
+        // Status Selesai adalah tahap akhir: terkunci, tidak dapat diubah lagi.
+        if ($aspirasi->status === 'selesai') {
+            return back()->withErrors(['status' => 'Aspirasi ini sudah selesai. Status akhir tidak dapat diubah lagi.']);
+        }
         $data = $request->validate([
             'status' => 'required|in:' . implode(',', array_keys(Aspirasi::STATUS_ALUR)),
             'catatan' => 'nullable|string|max:500',

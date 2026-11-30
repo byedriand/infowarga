@@ -51,6 +51,10 @@
           <span class="relative w-8 h-8 rounded-full bg-gradient-to-br from-blue-600 to-sky-500 text-white flex items-center justify-center shadow-md shadow-blue-500/30 shrink-0">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
           </span>
+          @elseif($kini && $val === 'selesai')
+          <span class="relative w-8 h-8 rounded-full bg-gradient-to-br from-emerald-500 to-green-500 ring-4 ring-emerald-100 flex items-center justify-center shadow-md shadow-emerald-500/30 shrink-0">
+            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+          </span>
           @elseif($kini)
           <span class="relative w-8 h-8 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 ring-4 ring-orange-100 flex items-center justify-center shadow-md shadow-orange-500/30 shrink-0">
             <span class="w-2.5 h-2.5 rounded-full bg-white animate-pulse"></span>
@@ -59,7 +63,7 @@
           <span class="relative w-8 h-8 rounded-full bg-white border-2 border-slate-200 flex items-center justify-center text-[11px] font-extrabold text-slate-400 shrink-0">{{ $i + 1 }}</span>
           @endif
           <div class="pt-1">
-            <div class="text-sm font-bold {{ $kini ? 'text-orange-600' : ($lewat ? 'text-slate-700' : 'text-slate-400') }}">{{ $label }}@if($kini)<span class="ml-2 text-[10px] font-extrabold uppercase tracking-wide bg-orange-100 text-orange-700 rounded-full px-2 py-0.5 align-middle">Status saat ini</span>@endif</div>
+            <div class="text-sm font-bold {{ $kini ? ($val === 'selesai' ? 'text-emerald-600' : 'text-orange-600') : ($lewat ? 'text-slate-700' : 'text-slate-400') }}">{{ $label }}@if($kini)<span class="ml-2 text-[10px] font-extrabold uppercase tracking-wide {{ $val === 'selesai' ? 'bg-emerald-100 text-emerald-700' : 'bg-orange-100 text-orange-700' }} rounded-full px-2 py-0.5 align-middle">Status saat ini</span>@endif</div>
           </div>
         </li>
         @endforeach
@@ -83,6 +87,19 @@
     </section>
   </div>
 
+  @if($aspirasi->status === 'selesai')
+  <div class="muncul kartu p-6 lg:p-7 lg:sticky lg:top-24 text-center" style="animation-delay:220ms">
+    <span class="mx-auto w-14 h-14 rounded-full bg-gradient-to-br from-emerald-500 to-green-500 ring-8 ring-emerald-50 flex items-center justify-center shadow-lg shadow-emerald-500/30">
+      <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+    </span>
+    <h3 class="font-extrabold text-slate-900 mt-4">Aspirasi Selesai</h3>
+    <p class="text-sm text-slate-500 font-medium mt-1.5 leading-relaxed">Ini tahap akhir (6 dari 6). Status yang sudah selesai <span class="font-bold text-slate-700">terkunci</span> dan tidak dapat diubah lagi, agar riwayat penanganan tetap sah.</p>
+    @php $akhir = $aspirasi->riwayatStatus->last(); @endphp
+    @if($akhir)
+    <p class="text-[11px] text-slate-400 font-medium mt-3">Diselesaikan {{ $akhir->created_at->format('d M Y H:i') }} oleh {{ $akhir->pengubah?->label_tampil ?? $akhir->pengubah?->nama ?? 'Sistem' }}</p>
+    @endif
+  </div>
+  @else
   <form method="POST" enctype="multipart/form-data" action="{{ route('admin.aspirasi.status', $aspirasi) }}" data-konfirmasi="Simpan perubahan status aspirasi ini? Warga pengirim langsung menerima notifikasi status baru di aplikasi." class="muncul kartu p-6 lg:p-7 lg:sticky lg:top-24" style="animation-delay:220ms">
     @csrf
     <div class="flex items-center gap-3">
@@ -130,5 +147,6 @@
       Warga menerima notifikasi di aplikasi setiap status berubah.
     </p>
   </form>
+  @endif
 </div>
 @endsection
