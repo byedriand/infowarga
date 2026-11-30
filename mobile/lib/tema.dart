@@ -317,6 +317,37 @@ class ChipLampiran extends StatelessWidget {
   }
 }
 
+
+/// Buka foto (lampiran / bukti) dalam penampil layar penuh yang bisa
+/// dicubit untuk memperbesar — dipanggil saat foto diketuk.
+void bukaFotoLayarPenuh(BuildContext context, String url) {
+  Navigator.of(context).push(MaterialPageRoute(builder: (_) => _PenampilFoto(url: url)));
+}
+
+class _PenampilFoto extends StatelessWidget {
+  final String url;
+  const _PenampilFoto({required this.url});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.black,
+      appBar: AppBar(backgroundColor: Colors.transparent, foregroundColor: Colors.white, elevation: 0),
+      body: Center(
+        child: InteractiveViewer(
+          minScale: 0.8,
+          maxScale: 4,
+          child: Image.network(
+            url,
+            fit: BoxFit.contain,
+            errorBuilder: (context, error, stack) => const Text('Foto tidak dapat dimuat.', style: TextStyle(color: Colors.white70)),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// Kepala layar gradien untuk tab-tab utama (selaras hero Beranda):
 /// ubin ikon kaca, judul putih, subjudul, dan chip/aksi kaca di kanan,
 /// dengan ikon air besar tembus pandang di latar.

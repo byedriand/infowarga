@@ -24,6 +24,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/aspirasi', [AspirasiController::class, 'index']);
     Route::post('/aspirasi', [AspirasiController::class, 'store']);
     Route::get('/aspirasi/{aspirasi}', [AspirasiController::class, 'show']);
+    Route::post('/aspirasi/{aspirasi}/arsipkan', [AspirasiController::class, 'arsipkan']);
+    Route::post('/aspirasi/{aspirasi}/kembalikan', [AspirasiController::class, 'kembalikan']);
     Route::get('/notifikasi', [NotifikasiController::class, 'index']);
     Route::get('/notifikasi/belum-dibaca', [NotifikasiController::class, 'jumlahBelumDibaca']);
     Route::post('/notifikasi/{penerima}/baca', [NotifikasiController::class, 'baca']);

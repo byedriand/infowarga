@@ -16,6 +16,7 @@ class _AspirasiScreenState extends State<AspirasiScreen> {
   List<Aspirasi> _list = [];
   bool _memuat = true;
   String _filter = 'semua';
+  bool _modeArsip = false;
 
   @override
   void initState() {
@@ -26,7 +27,7 @@ class _AspirasiScreenState extends State<AspirasiScreen> {
   Future<void> _muat() async {
     setState(() => _memuat = true);
     try {
-      final v = await api.aspirasiSaya();
+      final v = await api.aspirasiSaya(arsip: _modeArsip);
       if (mounted) setState(() { _list = v; _memuat = false; });
     } catch (_) {
       if (mounted) setState(() => _memuat = false);
@@ -41,6 +42,13 @@ class _AspirasiScreenState extends State<AspirasiScreen> {
 
   int get _nBerlangsung => _list.where((a) => a.status != 'selesai').length;
   int get _nSelesai => _list.where((a) => a.status == 'selesai').length;
+
+  // Beralih antara daftar utama dan lemari arsip pribadi warga.
+  void _alihMode(bool arsip) {
+    if (_modeArsip == arsip) return;
+    setState(() { _modeArsip = arsip; _filter = 'semua'; });
+    _muat();
+  }
 
   Future<void> _baru() async {
     final terkirim = await Navigator.of(context).push<bool>(
@@ -77,41 +85,72 @@ class _AspirasiScreenState extends State<AspirasiScreen> {
           ),
         ),
         const SizedBox(height: 14),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Row(
-            children: [
-              Expanded(
-                child: _KartuRingkasan(
-                  ikon: Icons.hourglass_top_rounded,
-                  gradien: gradOranye,
-                  angka: '$_nBerlangsung',
-                  label: 'Sedang Diproses',
+        if (!_modeArsip)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              children: [
+                Expanded(
+                  child: _KartuRingkasan(
+                    ikon: Icons.hourglass_top_rounded,
+                    gradien: gradOranye,
+                    angka: '$_nBerlangsung',
+                    label: 'Sedang Diproses',
+                  ),
                 ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _KartuRingkasan(
-                  ikon: Icons.check_circle_rounded,
-                  gradien: gradHijau,
-                  angka: '$_nSelesai',
-                  label: 'Sudah Selesai',
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _KartuRingkasan(
+                    ikon: Icons.check_circle_rounded,
+                    gradien: gradHijau,
+                    angka: '$_nSelesai',
+                    label: 'Sudah Selesai',
+                  ),
                 ),
+              ],
+            ),
+          )
+        else
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+              decoration: BoxDecoration(
+                color: const Color(0xFFEFF6FF),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: const Color(0xFFDBEAFE)),
               ),
-            ],
+              child: const Row(
+                children: [
+                  Icon(Icons.archive_rounded, size: 17, color: kBiru),
+                  SizedBox(width: 9),
+                  Expanded(
+                    child: Text(
+                      'Ini arsip pribadimu. Aspirasi di sini hanya tersembunyi dari daftarmu — catatan resminya tetap tersimpan di Pak RT.',
+                      style: TextStyle(color: Color(0xFF1E40AF), fontSize: 12, height: 1.4, fontWeight: FontWeight.w500),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
-        ),
         const SizedBox(height: 14),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Row(
-            children: [
-              _ChipFilter(label: 'Semua (${_list.length})', aktif: _filter == 'semua', onTekan: () => setState(() => _filter = 'semua')),
-              const SizedBox(width: 8),
-              _ChipFilter(label: 'Diproses ($_nBerlangsung)', aktif: _filter == 'berlangsung', onTekan: () => setState(() => _filter = 'berlangsung')),
-              const SizedBox(width: 8),
-              _ChipFilter(label: 'Selesai ($_nSelesai)', aktif: _filter == 'selesai', onTekan: () => setState(() => _filter = 'selesai')),
-            ],
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                _ChipFilter(label: 'Semua${_modeArsip ? '' : ' (${_list.length})'}', aktif: !_modeArsip && _filter == 'semua', onTekan: () { _alihMode(false); setState(() => _filter = 'semua'); }),
+                const SizedBox(width: 8),
+                _ChipFilter(label: 'Diproses ($_nBerlangsung)', aktif: !_modeArsip && _filter == 'berlangsung', onTekan: () { _alihMode(false); setState(() => _filter = 'berlangsung'); }),
+                const SizedBox(width: 8),
+                _ChipFilter(label: 'Selesai ($_nSelesai)', aktif: !_modeArsip && _filter == 'selesai', onTekan: () { _alihMode(false); setState(() => _filter = 'selesai'); }),
+                const SizedBox(width: 8),
+                _ChipFilter(label: 'Arsip', aktif: _modeArsip, onTekan: () => _alihMode(true)),
+              ],
+            ),
           ),
         ),
         const SizedBox(height: 12),
@@ -122,10 +161,12 @@ class _AspirasiScreenState extends State<AspirasiScreen> {
                 ? const KerangkaDaftar()
                 : tampil.isEmpty
                     ? KeadaanKosong(
-                        ikon: Icons.forum_rounded,
+                        ikon: _modeArsip ? Icons.archive_rounded : Icons.forum_rounded,
                         gradien: gradHijau,
-                        judul: 'Belum Ada Aspirasi',
-                        pesan: 'Sampaikan saran, keluhan, atau laporanmu ke Pak RT — statusnya bisa kamu pantau tahap demi tahap di sini.',
+                        judul: _modeArsip ? 'Arsip Masih Kosong' : 'Belum Ada Aspirasi',
+                        pesan: _modeArsip
+                            ? 'Aspirasi yang sudah selesai bisa kamu arsipkan dari halaman detailnya agar daftarmu tetap rapi.'
+                            : 'Sampaikan saran, keluhan, atau laporanmu ke Pak RT — statusnya bisa kamu pantau tahap demi tahap di sini.',
                         aksiLabel: 'Buat Aspirasi',
                         onAksi: _baru,
                       )
@@ -136,7 +177,7 @@ class _AspirasiScreenState extends State<AspirasiScreen> {
                           padding: const EdgeInsets.only(bottom: 10),
                           child: Muncul(
                             tundaMs: (i * 60).clamp(0, 360),
-                            child: _KartuAspirasi(a: tampil[i]),
+                            child: _KartuAspirasi(a: tampil[i], onSelesai: _muat),
                           ),
                         ),
                       ),
@@ -211,7 +252,8 @@ class _ChipFilter extends StatelessWidget {
 
 class _KartuAspirasi extends StatelessWidget {
   final Aspirasi a;
-  const _KartuAspirasi({required this.a});
+  final VoidCallback? onSelesai;
+  const _KartuAspirasi({required this.a, this.onSelesai});
 
   @override
   Widget build(BuildContext context) {
@@ -222,9 +264,12 @@ class _KartuAspirasi extends StatelessWidget {
       borderRadius: BorderRadius.circular(18),
       child: InkWell(
         borderRadius: BorderRadius.circular(18),
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => AspirasiDetailScreen(id: a.id)),
-        ),
+        onTap: () async {
+          final berubah = await Navigator.of(context).push<bool>(
+            MaterialPageRoute(builder: (_) => AspirasiDetailScreen(id: a.id)),
+          );
+          if (berubah == true) onSelesai?.call();
+        },
         child: Container(
           padding: const EdgeInsets.all(15),
           decoration: kartuPutih(radius: 18),

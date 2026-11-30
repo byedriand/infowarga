@@ -5,7 +5,8 @@ use Illuminate\Database\Eloquent\Model;
 class Aspirasi extends Model
 {
     protected $table = 'aspirasi';
-    protected $fillable = ['id_rt', 'id_pengirim', 'kategori', 'judul', 'isi', 'gambar', 'status'];
+    protected $fillable = ['id_rt', 'id_pengirim', 'kategori', 'judul', 'isi', 'gambar', 'status', 'diarsipkan_pada', 'diarsipkan_warga_pada'];
+    protected function casts(): array { return ['diarsipkan_pada' => 'datetime', 'diarsipkan_warga_pada' => 'datetime']; }
     protected $appends = ['gambar_url', 'lampiran_nama', 'lampiran_gambar'];
     // URL foto lampiran warga lewat rute media API (ber-header CORS),
     // mengikuti host yang sedang dipakai (localhost / IP LAN / domain).

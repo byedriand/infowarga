@@ -95,11 +95,13 @@ class Aspirasi {
   final String kategori, judul, isi, status;
   final DateTime dibuat;
   final String? gambarUrl;
+  final bool terarsipWarga;
   final List<RiwayatStatus> riwayat;
-  Aspirasi({required this.id, required this.kategori, required this.judul, required this.isi, required this.status, required this.dibuat, this.gambarUrl, this.riwayat = const []});
+  Aspirasi({required this.id, required this.kategori, required this.judul, required this.isi, required this.status, required this.dibuat, this.gambarUrl, this.terarsipWarga = false, this.riwayat = const []});
   factory Aspirasi.fromJson(Map<String, dynamic> j) => Aspirasi(
         id: j['id'], kategori: j['kategori'], judul: j['judul'], isi: j['isi'], status: j['status'],
         gambarUrl: j['gambar_url'] as String?,
+        terarsipWarga: j['diarsipkan_warga_pada'] != null,
         dibuat: DateTime.parse(j['created_at']).toLocal(),
         riwayat: ((j['riwayat_status'] as List?) ?? []).map((e) => RiwayatStatus.fromJson(e)).toList());
   static const Map<String, String> labelStatus = {

@@ -105,6 +105,18 @@
     @if($akhir)
     <p class="text-[11px] text-slate-400 font-medium mt-3">Diselesaikan {{ $akhir->created_at->format('d M Y H:i') }} oleh {{ $akhir->pengubah?->label_tampil ?? $akhir->pengubah?->nama ?? 'Sistem' }}</p>
     @endif
+    @if($aspirasi->diarsipkan_pada)
+    <p class="mt-4 inline-block text-[11px] font-bold bg-amber-50 border border-amber-200 text-amber-700 rounded-full px-3 py-1.5">Diarsipkan {{ $aspirasi->diarsipkan_pada->format('d M Y H:i') }}</p>
+    <form method="POST" action="{{ route('admin.aspirasi.kembalikan', $aspirasi) }}" class="mt-3">
+      @csrf
+      <button class="inline-flex items-center gap-1.5 px-4 py-2 bg-white border border-violet-200 hover:border-violet-400 text-violet-700 rounded-xl text-xs font-bold transition-all">Kembalikan dari Arsip</button>
+    </form>
+    @else
+    <form method="POST" action="{{ route('admin.aspirasi.arsipkan', $aspirasi) }}" data-konfirmasi="Arsipkan aspirasi selesai ini? Daftar aktif jadi rapi, data tetap tersimpan dan bisa dikembalikan dari tab Arsip." class="mt-4">
+      @csrf
+      <button class="inline-flex items-center gap-1.5 px-4 py-2 bg-gradient-to-r from-violet-600 to-purple-500 hover:from-violet-700 hover:to-purple-600 text-white rounded-xl text-xs font-bold shadow-md shadow-violet-600/25 transition-all">Arsipkan Aspirasi Ini</button>
+    </form>
+    @endif
   </div>
   @else
   <form method="POST" enctype="multipart/form-data" action="{{ route('admin.aspirasi.status', $aspirasi) }}" data-konfirmasi="Simpan perubahan status aspirasi ini? Warga pengirim langsung menerima notifikasi status baru di aplikasi." class="muncul kartu p-6 lg:p-7 lg:sticky lg:top-24" style="animation-delay:220ms">

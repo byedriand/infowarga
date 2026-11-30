@@ -12,9 +12,35 @@ class AspirasiController extends Controller
     // Warga hanya bisa melihat aspirasinya sendiri.
     public function index(Request $request)
     {
+        // Daftar utama menyembunyikan aspirasi yang diarsipkan warga sendiri;
+        // ?arsip=1 menampilkan lemari arsip pribadi warga.
         $list = Aspirasi::where('id_pengirim', $request->user()->id)
+            ->when($request->boolean('arsip'),
+                fn ($q) => $q->whereNotNull('diarsipkan_warga_pada'),
+                fn ($q) => $q->whereNull('diarsipkan_warga_pada'))
             ->orderByDesc('created_at')->get();
         return response()->json($list);
+    }
+
+    // Warga mengarsipkan aspirasi selesainya dari daftar pribadi. Ini HANYA
+    // menyembunyikan dari tampilan warga; catatan resmi di Pak RT tetap utuh
+    // dan aspirasi tidak pernah terhapus otomatis.
+    public function arsipkan(Request $request, Aspirasi $aspirasi)
+    {
+        abort_if($aspirasi->id_pengirim !== $request->user()->id, 404);
+        if ($aspirasi->status !== 'selesai') {
+            return response()->json(['message' => 'Hanya aspirasi yang sudah selesai yang dapat diarsipkan.'], 422);
+        }
+        $aspirasi->update(['diarsipkan_warga_pada' => now()]);
+        return response()->json(['message' => 'Aspirasi diarsipkan dari daftarmu.']);
+    }
+
+    // Kembalikan aspirasi dari arsip pribadi ke daftar utama warga.
+    public function kembalikan(Request $request, Aspirasi $aspirasi)
+    {
+        abort_if($aspirasi->id_pengirim !== $request->user()->id, 404);
+        $aspirasi->update(['diarsipkan_warga_pada' => null]);
+        return response()->json(['message' => 'Aspirasi dikembalikan ke daftar.']);
     }
 
     public function store(Request $request)

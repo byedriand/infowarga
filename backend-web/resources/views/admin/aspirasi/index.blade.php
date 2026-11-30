@@ -30,7 +30,14 @@
 </div>
 @endif
 
+<div class="muncul mt-6 flex flex-wrap items-center gap-2" style="animation-delay:100ms">
+  <a href="{{ route('admin.aspirasi.index') }}" class="px-4 py-2 rounded-full text-sm font-bold {{ !$tampilArsip ? 'bg-violet-600 text-white shadow-md shadow-violet-600/25' : 'bg-white border border-slate-200 text-slate-500 hover:border-violet-300' }} transition">Daftar Aktif</a>
+  <a href="{{ route('admin.aspirasi.index', ['arsip' => 1]) }}" class="px-4 py-2 rounded-full text-sm font-bold {{ $tampilArsip ? 'bg-violet-600 text-white shadow-md shadow-violet-600/25' : 'bg-white border border-slate-200 text-slate-500 hover:border-violet-300' }} transition">Arsip@if($jumlahArsip)<span class="ml-1.5 text-[11px] font-extrabold {{ $tampilArsip ? 'bg-white/25 text-white' : 'bg-violet-100 text-violet-700' }} rounded-full px-2 py-0.5">{{ $jumlahArsip }}</span>@endif</a>
+  @if($tampilArsip)<span class="text-xs text-slate-400 font-medium ml-1">Data di arsip tetap tersimpan utuh — hapus permanen hanya bisa dari sini.</span>@endif
+</div>
+
 <form method="GET" class="muncul mt-6 flex flex-wrap items-center gap-2.5" style="animation-delay:110ms">
+  @if($tampilArsip)<input type="hidden" name="arsip" value="1">@endif
   <div class="relative flex-1 min-w-[200px] max-w-md">
     <svg class="w-5 h-5 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
     <input name="cari" value="{{ request('cari') }}" placeholder="Cari judul, isi, atau nama warga..." class="w-full bg-white border border-slate-200 rounded-xl pl-11 pr-4 py-2.5 text-sm font-medium placeholder-slate-400 shadow-sm focus:outline-none focus:ring-4 focus:ring-violet-100 focus:border-violet-400 transition">
@@ -45,7 +52,7 @@
   @if(request('cari') || request('status'))
   <a href="{{ route('admin.aspirasi.index') }}" class="px-4 py-2.5 bg-white border border-slate-300 hover:border-slate-400 rounded-xl font-bold text-sm text-slate-600 transition-all">Reset</a>
   @endif
-  <span class="ml-auto text-xs text-slate-400 font-semibold">{{ $list->total() }} aspirasi tersimpan di arsip — halaman {{ $list->currentPage() }} dari {{ $list->lastPage() }}</span>
+  <span class="ml-auto text-xs text-slate-400 font-semibold">{{ $list->total() }} aspirasi{{ $tampilArsip ? ' di arsip' : '' }} — halaman {{ $list->currentPage() }} dari {{ $list->lastPage() }}</span>
 </form>
 
 <div class="kartu mt-4 overflow-hidden">
@@ -89,6 +96,22 @@
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12l-7.5 7.5M21 12H3"/></svg>
         </a>
         @endif
+        @if($bisaLihatIsi && !$tampilArsip && $a->status === 'selesai')
+        <form method="POST" action="{{ route('admin.aspirasi.arsipkan', $a) }}" data-konfirmasi="Arsipkan aspirasi selesai ini? Daftar aktif jadi rapi, data tetap tersimpan dan bisa dikembalikan dari tab Arsip.">
+          @csrf
+          <button class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white border border-slate-200 hover:border-violet-300 hover:text-violet-700 text-slate-500 rounded-xl text-xs font-bold transition-all"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z"/></svg> Arsipkan</button>
+        </form>
+        @endif
+        @if($bisaLihatIsi && $tampilArsip)
+        <form method="POST" action="{{ route('admin.aspirasi.kembalikan', $a) }}" data-konfirmasi="Kembalikan aspirasi ini ke daftar aktif?">
+          @csrf
+          <button class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white border border-violet-200 hover:border-violet-400 text-violet-700 rounded-xl text-xs font-bold transition-all">Kembalikan</button>
+        </form>
+        <form method="POST" action="{{ route('admin.aspirasi.hapus', $a) }}" data-konfirmasi="Hapus PERMANEN aspirasi ini beserta seluruh riwayat dan lampirannya? Tindakan ini tidak dapat dibatalkan." data-konfirmasi-tipe="bahaya">
+          @csrf @method('DELETE')
+          <button class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white border border-red-200 hover:border-red-400 hover:bg-red-50 text-red-600 rounded-xl text-xs font-bold transition-all">Hapus Permanen</button>
+        </form>
+        @endif
       </div>
     </li>
     @empty
@@ -96,6 +119,9 @@
       @if(request('cari') || request('status'))
       <div class="text-sm font-bold text-slate-600">Tidak ada aspirasi yang cocok</div>
       <p class="text-xs text-slate-400 mt-1">Coba kata kunci atau status lain, atau klik Reset untuk melihat semua arsip.</p>
+      @elseif($tampilArsip)
+      <div class="text-sm font-bold text-slate-600">Arsip masih kosong</div>
+      <p class="text-xs text-slate-400 mt-1">Aspirasi selesai yang kamu arsipkan akan tersimpan rapi di sini.</p>
       @else
       <div class="text-sm font-bold text-slate-600">Belum ada aspirasi masuk</div>
       <p class="text-xs text-slate-400 mt-1">Aspirasi warga akan muncul di sini begitu terkirim dari aplikasi.</p>

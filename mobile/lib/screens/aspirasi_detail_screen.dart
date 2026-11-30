@@ -27,6 +27,34 @@ class _AspirasiDetailScreenState extends State<AspirasiDetailScreen> {
 
   String _tgl(DateTime t) => DateFormat('d MMM y • HH:mm', 'id_ID').format(t);
 
+  // Arsip pribadi warga: hanya menyembunyikan dari daftar warga sendiri;
+  // catatan resmi di Pak RT tidak berubah. Berlaku untuk aspirasi selesai.
+  Future<void> _alihArsip() async {
+    final a = _a;
+    if (a == null) return;
+    try {
+      if (a.terarsipWarga) {
+        await api.kembalikanAspirasi(a.id);
+      } else {
+        await api.arsipkanAspirasi(a.id);
+      }
+      if (!mounted) return;
+      await tampilSukses(
+        context,
+        judul: a.terarsipWarga ? 'Kembali ke Daftar' : 'Masuk Arsip Pribadi',
+        pesan: a.terarsipWarga
+            ? 'Aspirasi ini tampil lagi di daftar aspirasimu.'
+            : 'Aspirasi ini tersembunyi dari daftarmu. Catatan resminya tetap tersimpan di Pak RT dan bisa kamu kembalikan kapan pun dari tab Arsip.',
+      );
+      if (!mounted) return;
+      Navigator.of(context).pop(true);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Tidak dapat terhubung ke server.')));
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final a = _a;
@@ -153,18 +181,21 @@ class _AspirasiDetailScreenState extends State<AspirasiDetailScreen> {
                                   Text(a.isi, style: const TextStyle(fontSize: 14.5, height: 1.55, color: Color(0xFF1E293B))),
                                   if (a.gambarUrl != null && a.lampiranGambar) ...[
                                     const SizedBox(height: 13),
-                                    ClipRRect(
-                                      borderRadius: BorderRadius.circular(14),
-                                      child: Image.network(
-                                        a.gambarUrl!,
-                                        width: double.infinity,
-                                        height: 180,
-                                        fit: BoxFit.cover,
-                                        errorBuilder: (context, error, stack) => const SizedBox.shrink(),
+                                    GestureDetector(
+                                      onTap: () => bukaFotoLayarPenuh(context, a.gambarUrl!),
+                                      child: ClipRRect(
+                                        borderRadius: BorderRadius.circular(14),
+                                        child: Image.network(
+                                          a.gambarUrl!,
+                                          width: double.infinity,
+                                          height: 180,
+                                          fit: BoxFit.cover,
+                                          errorBuilder: (context, error, stack) => const SizedBox.shrink(),
+                                        ),
                                       ),
                                     ),
                                     const SizedBox(height: 5),
-                                    const Text('Foto lampiranmu', style: TextStyle(color: kAbu, fontSize: 11.5)),
+                                    const Text('Foto lampiranmu — ketuk untuk memperbesar', style: TextStyle(color: kAbu, fontSize: 11.5)),
                                   ],
                                   if (a.gambarUrl != null && !a.lampiranGambar) ...[
                                     const SizedBox(height: 13),
@@ -174,6 +205,24 @@ class _AspirasiDetailScreenState extends State<AspirasiDetailScreen> {
                               ),
                             ),
                           ),
+                          if (a.status == 'selesai') ...[
+                            const SizedBox(height: 14),
+                            SizedBox(
+                              width: double.infinity,
+                              child: OutlinedButton.icon(
+                                onPressed: _alihArsip,
+                                icon: Icon(a.terarsipWarga ? Icons.unarchive_rounded : Icons.archive_rounded, size: 18),
+                                label: Text(a.terarsipWarga ? 'Kembalikan dari Arsip Saya' : 'Arsipkan Aspirasi Ini'),
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: kBiru,
+                                  side: const BorderSide(color: kGaris),
+                                  padding: const EdgeInsets.symmetric(vertical: 12),
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                                  textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5),
+                                ),
+                              ),
+                            ),
+                          ],
                           const SizedBox(height: 22),
                           const Text('Status Laporan Anda', style: TextStyle(fontSize: 16.5, fontWeight: FontWeight.w800, color: kTinta)),
                           const SizedBox(height: 4),
@@ -299,18 +348,21 @@ class _AspirasiDetailScreenState extends State<AspirasiDetailScreen> {
                       ),
                     if (r?.gambarUrl != null && r!.lampiranGambar) ...[
                       const SizedBox(height: 8),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(14),
-                        child: Image.network(
-                          r!.gambarUrl!,
-                          width: double.infinity,
-                          height: 140,
-                          fit: BoxFit.cover,
-                          errorBuilder: (context, error, stack) => const SizedBox.shrink(),
+                      GestureDetector(
+                        onTap: () => bukaFotoLayarPenuh(context, r!.gambarUrl!),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(14),
+                          child: Image.network(
+                            r!.gambarUrl!,
+                            width: double.infinity,
+                            height: 140,
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stack) => const SizedBox.shrink(),
+                          ),
                         ),
                       ),
                       const SizedBox(height: 3),
-                      const Text('Foto bukti dari Pak RT', style: TextStyle(color: kAbu, fontSize: 11)),
+                      const Text('Foto bukti dari Pak RT — ketuk untuk memperbesar', style: TextStyle(color: kAbu, fontSize: 11)),
                     ],
                     if (r?.gambarUrl != null && !r!.lampiranGambar) ...[
                       const SizedBox(height: 8),

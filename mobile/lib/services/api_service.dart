@@ -122,9 +122,17 @@ class ApiService {
     return data.map((e) => Berita.fromJson(e)).toList();
   }
 
-  Future<List<Aspirasi>> aspirasiSaya() async {
-    final data = await _get('/aspirasi') as List;
+  Future<List<Aspirasi>> aspirasiSaya({bool arsip = false}) async {
+    final data = await _get(arsip ? '/aspirasi?arsip=1' : '/aspirasi') as List;
     return data.map((e) => Aspirasi.fromJson(e)).toList();
+  }
+
+  Future<void> arsipkanAspirasi(int id) async {
+    await _post('/aspirasi/$id/arsipkan', {});
+  }
+
+  Future<void> kembalikanAspirasi(int id) async {
+    await _post('/aspirasi/$id/kembalikan', {});
   }
 
   Future<Aspirasi> detailAspirasi(int id) async =>

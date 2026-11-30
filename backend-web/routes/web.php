@@ -31,6 +31,12 @@ Route::prefix('pengurus')->middleware(['auth', 'peran:pak_rt,sekretaris'])->name
         ->middleware('peran:pak_rt')->name('aspirasi.show');
     Route::post('/aspirasi/{aspirasi}/status', [AdminAspirasiController::class, 'ubahStatus'])
         ->middleware('peran:pak_rt')->name('aspirasi.status');
+    Route::post('/aspirasi/{aspirasi}/arsipkan', [AdminAspirasiController::class, 'arsipkan'])
+        ->middleware('peran:pak_rt')->name('aspirasi.arsipkan');
+    Route::post('/aspirasi/{aspirasi}/kembalikan', [AdminAspirasiController::class, 'kembalikan'])
+        ->middleware('peran:pak_rt')->name('aspirasi.kembalikan');
+    Route::delete('/aspirasi/{aspirasi}', [AdminAspirasiController::class, 'hapusPermanen'])
+        ->middleware('peran:pak_rt')->name('aspirasi.hapus');
     Route::get('/warga', [AdminWargaController::class, 'index'])->name('warga.index');
     Route::post('/warga/{warga}/verifikasi', [AdminWargaController::class, 'verifikasi'])
         ->middleware('peran:pak_rt')->name('warga.verifikasi');
