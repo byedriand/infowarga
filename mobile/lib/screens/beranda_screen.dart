@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../models/models.dart';
@@ -12,7 +13,7 @@ class BerandaScreen extends StatefulWidget {
   State<BerandaScreen> createState() => _BerandaScreenState();
 }
 
-class _BerandaScreenState extends State<BerandaScreen> {
+class _BerandaScreenState extends State<BerandaScreen> with SingleTickerProviderStateMixin {
   Pengguna? _saya;
   List<Pengumuman> _pengumuman = [];
   List<Berita> _berita = [];
@@ -21,10 +22,19 @@ class _BerandaScreenState extends State<BerandaScreen> {
   bool _memuat = true;
   String? _galat;
 
+  // Napas hero: gradien bergeser pelan + lingkaran hias melayang.
+  late final AnimationController _anim = AnimationController(vsync: this, duration: const Duration(seconds: 11))..repeat(reverse: true);
+
   @override
   void initState() {
     super.initState();
     _muat();
+  }
+
+  @override
+  void dispose() {
+    _anim.dispose();
+    super.dispose();
   }
 
   Future<T?> _aman<T>(Future<T> f) async {
@@ -99,85 +109,97 @@ class _BerandaScreenState extends State<BerandaScreen> {
         padding: const EdgeInsets.fromLTRB(16, 2, 16, 26),
         children: [
           Muncul(
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: gradBiru,
-                borderRadius: BorderRadius.circular(26),
-                boxShadow: [
-                  BoxShadow(color: kBiru.withValues(alpha: 0.38), blurRadius: 22, offset: const Offset(0, 10)),
-                ],
-              ),
-              child: Stack(
-                children: [
-                  Positioned(
-                    top: -38,
-                    right: -22,
-                    child: Container(
-                      width: 140,
-                      height: 140,
-                      decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: 0.10)),
+            child: AnimatedBuilder(
+              animation: _anim,
+              builder: (context, _) {
+                final t = _anim.value;
+                final ayun = math.sin(t * math.pi);
+                final ayun2 = math.cos(t * math.pi);
+                return Container(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: gradBiru.colors,
+                      begin: Alignment(-1 + 0.5 * t, -1 + 0.3 * t),
+                      end: Alignment(1 - 0.3 * t, 1 - 0.5 * t),
                     ),
+                    borderRadius: BorderRadius.circular(26),
+                    boxShadow: [
+                      BoxShadow(color: kBiru.withValues(alpha: 0.38), blurRadius: 22, offset: const Offset(0, 10)),
+                    ],
                   ),
-                  Positioned(
-                    bottom: -52,
-                    left: -18,
-                    child: Container(
-                      width: 120,
-                      height: 120,
-                      decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: 0.07)),
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(19, 18, 19, 18),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          _sapaan(),
-                          style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 13, fontWeight: FontWeight.w600),
+                  child: Stack(
+                    children: [
+                      Positioned(
+                        top: -38 + 12 * ayun,
+                        right: -22 + 9 * ayun2,
+                        child: Container(
+                          width: 140,
+                          height: 140,
+                          decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: 0.10)),
                         ),
-                        const SizedBox(height: 3),
-                        Text(
-                          _saya?.nama ?? 'Warga',
-                          style: const TextStyle(color: Colors.white, fontSize: 23, fontWeight: FontWeight.w800),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                      ),
+                      Positioned(
+                        bottom: -52 + 13 * ayun2,
+                        left: -18 + 10 * ayun,
+                        child: Container(
+                          width: 120,
+                          height: 120,
+                          decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: 0.07)),
                         ),
-                        const SizedBox(height: 10),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.18),
-                            borderRadius: BorderRadius.circular(999),
-                            border: Border.all(color: Colors.white.withValues(alpha: 0.25)),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(Icons.location_on_rounded, size: 13, color: Colors.white),
-                              const SizedBox(width: 4),
-                              Text(
-                                rt == null ? 'Warga' : 'Warga • RT ${rt.nomorRt} / RW ${rt.nomorRw} — ${rt.namaWilayah}',
-                                style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: Colors.white),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        Row(
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(19, 18, 19, 18),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            _StatKaca(angka: '${_pengumuman.length}', label: 'Pengumuman'),
-                            const SizedBox(width: 9),
-                            _StatKaca(angka: '${_berita.length}', label: 'Berita Penting'),
-                            const SizedBox(width: 9),
-                            _StatKaca(angka: '${_aspirasi.length}', label: 'Aspirasi Saya'),
+                            Text(
+                              _sapaan(),
+                              style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 13, fontWeight: FontWeight.w600),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              _saya?.nama ?? 'Warga',
+                              style: const TextStyle(color: Colors.white, fontSize: 23, fontWeight: FontWeight.w800),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            const SizedBox(height: 10),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.18),
+                                borderRadius: BorderRadius.circular(999),
+                                border: Border.all(color: Colors.white.withValues(alpha: 0.25)),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(Icons.location_on_rounded, size: 13, color: Colors.white),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    rt == null ? 'Warga' : 'Warga • RT ${rt.nomorRt} / RW ${rt.nomorRw} — ${rt.namaWilayah}',
+                                    style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: Colors.white),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            Row(
+                              children: [
+                                _StatKaca(angka: _pengumuman.length, label: 'Pengumuman'),
+                                const SizedBox(width: 9),
+                                _StatKaca(angka: _berita.length, label: 'Berita Penting'),
+                                const SizedBox(width: 9),
+                                _StatKaca(angka: _aspirasi.length, label: 'Aspirasi Saya'),
+                              ],
+                            ),
                           ],
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                );
+              },
             ),
           ),
           if (_galat != null)
@@ -209,46 +231,59 @@ class _BerandaScreenState extends State<BerandaScreen> {
             ),
           ],
           const SizedBox(height: 18),
-          Muncul(
-            tundaMs: 140,
-            child: GridView.count(
-              crossAxisCount: 2,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: 12,
-              crossAxisSpacing: 12,
-              childAspectRatio: 1.28,
-              children: [
-                _KartuMenu(
+          GridView.count(
+            crossAxisCount: 2,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            mainAxisSpacing: 12,
+            crossAxisSpacing: 12,
+            childAspectRatio: 1.24,
+            children: [
+              Muncul(
+                tundaMs: 140,
+                child: _KartuMenu(
                   ikon: Icons.campaign_rounded,
                   gradien: gradBiru,
+                  warna: const Color(0xFF2563EB),
                   judul: 'Pengumuman',
                   sub: '${_pengumuman.length} info terbit',
                   onTekan: () => widget.keTab(1),
                 ),
-                _KartuMenu(
+              ),
+              Muncul(
+                tundaMs: 200,
+                child: _KartuMenu(
                   ikon: Icons.newspaper_rounded,
                   gradien: gradOranye,
+                  warna: const Color(0xFFD97706),
                   judul: 'Berita Penting',
                   sub: '${_berita.length} berita terverifikasi',
                   onTekan: () => widget.keTab(2),
                 ),
-                _KartuMenu(
+              ),
+              Muncul(
+                tundaMs: 260,
+                child: _KartuMenu(
                   ikon: Icons.forum_rounded,
                   gradien: gradHijau,
+                  warna: const Color(0xFF059669),
                   judul: 'Aspirasi Saya',
                   sub: '${_aspirasi.length} terkirim',
                   onTekan: () => widget.keTab(3),
                 ),
-                _KartuMenu(
+              ),
+              Muncul(
+                tundaMs: 320,
+                child: _KartuMenu(
                   ikon: Icons.notifications_rounded,
                   gradien: gradMerahMuda,
+                  warna: const Color(0xFFE11D48),
                   judul: 'Notifikasi',
                   sub: _belumDibaca > 0 ? '$_belumDibaca belum dibaca' : 'Tidak ada yang baru',
                   onTekan: () => widget.keTab(4),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
           const SizedBox(height: 22),
           JudulSeksi(teks: 'Pengumuman Terbaru', aksiLabel: 'Lihat Semua', onAksi: () => widget.keTab(1)),
@@ -314,7 +349,7 @@ class _BerandaScreenState extends State<BerandaScreen> {
 }
 
 class _StatKaca extends StatelessWidget {
-  final String angka;
+  final int angka;
   final String label;
   const _StatKaca({required this.angka, required this.label});
 
@@ -331,8 +366,49 @@ class _StatKaca extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(angka, style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w800)),
+            TweenAnimationBuilder<int>(
+              tween: IntTween(begin: 0, end: angka),
+              duration: const Duration(milliseconds: 900),
+              curve: Curves.easeOut,
+              builder: (context, nilai, _) => Text('$nilai', style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w800)),
+            ),
             Text(label, style: TextStyle(color: Colors.white.withValues(alpha: 0.8), fontSize: 10.5), maxLines: 1, overflow: TextOverflow.ellipsis),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Pil DARURAT yang berdenyut pelan agar tertangkap mata.
+class _PilDenyut extends StatefulWidget {
+  const _PilDenyut();
+  @override
+  State<_PilDenyut> createState() => _PilDenyutState();
+}
+
+class _PilDenyutState extends State<_PilDenyut> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1150))..repeat(reverse: true);
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ScaleTransition(
+      scale: Tween<double>(begin: 1.0, end: 1.13).animate(CurvedAnimation(parent: _c, curve: Curves.easeInOut)),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+        decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.24), borderRadius: BorderRadius.circular(999)),
+        child: const Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.circle, size: 6, color: Colors.white),
+            SizedBox(width: 5),
+            Text('DARURAT', style: TextStyle(color: Colors.white, fontSize: 9.5, fontWeight: FontWeight.w800, letterSpacing: 0.8)),
           ],
         ),
       ),
@@ -345,8 +421,110 @@ class _KartuBeritaPenting extends StatelessWidget {
   final VoidCallback onTekan;
   const _KartuBeritaPenting({required this.berita, required this.onTekan});
 
+  Widget _kepala() {
+    return Row(
+      children: [
+        Apung(
+          jarak: 2,
+          durasiMs: 1800,
+          child: Container(
+            padding: const EdgeInsets.all(7),
+            decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+            child: const Icon(Icons.warning_amber_rounded, color: Color(0xFFDC2626), size: 18),
+          ),
+        ),
+        const SizedBox(width: 9),
+        const Text('Berita Penting Baru', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15)),
+        const Spacer(),
+        const _PilDenyut(),
+      ],
+    );
+  }
+
+  Widget _tombolBaca() {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(999)),
+      child: const Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('Baca Sekarang', style: TextStyle(color: Color(0xFFB91C1C), fontWeight: FontWeight.w800, fontSize: 12.5)),
+          SizedBox(width: 5),
+          Icon(Icons.arrow_forward_rounded, size: 15, color: Color(0xFFB91C1C)),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    // Bila berita punya foto: foto jadi latar penuh kartu, teks di atas
+    // lapisan gelap -- pola kartu berita aplikasi sungguhan.
+    if (berita.gambarUrl != null) {
+      return Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: [
+            BoxShadow(color: const Color(0xFFDC2626).withValues(alpha: 0.35), blurRadius: 18, offset: const Offset(0, 9)),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(24),
+          child: SizedBox(
+            height: 208,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Image.network(
+                  berita.gambarUrl!,
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stack) => Container(decoration: const BoxDecoration(gradient: gradMerah)),
+                ),
+                Container(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [Colors.transparent, const Color(0xFF450A0A).withValues(alpha: 0.92)],
+                      stops: const [0.30, 1.0],
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(17),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _kepala(),
+                      const Spacer(),
+                      Text(
+                        berita.judul,
+                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16.5),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        berita.deskripsi,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: Colors.white.withValues(alpha: 0.88), fontSize: 13, height: 1.4),
+                      ),
+                      const SizedBox(height: 11),
+                      _tombolBaca(),
+                    ],
+                  ),
+                ),
+                Material(
+                  color: Colors.transparent,
+                  child: InkWell(onTap: onTekan),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
     return Material(
       borderRadius: BorderRadius.circular(22),
       child: InkWell(
@@ -364,27 +542,7 @@ class _KartuBeritaPenting extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  Apung(
-                    jarak: 2,
-                    durasiMs: 1800,
-                    child: Container(
-                      padding: const EdgeInsets.all(7),
-                      decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-                      child: const Icon(Icons.warning_amber_rounded, color: Color(0xFFDC2626), size: 18),
-                    ),
-                  ),
-                  const SizedBox(width: 9),
-                  const Text('Berita Penting Baru', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15)),
-                  const Spacer(),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.22), borderRadius: BorderRadius.circular(999)),
-                    child: const Text('DARURAT', style: TextStyle(color: Colors.white, fontSize: 9.5, fontWeight: FontWeight.w800, letterSpacing: 0.8)),
-                  ),
-                ],
-              ),
+              _kepala(),
               const SizedBox(height: 10),
               Text(
                 berita.judul,
@@ -398,18 +556,7 @@ class _KartuBeritaPenting extends StatelessWidget {
                 style: TextStyle(color: Colors.white.withValues(alpha: 0.88), fontSize: 13, height: 1.4),
               ),
               const SizedBox(height: 13),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(999)),
-                child: const Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text('Baca Sekarang', style: TextStyle(color: Color(0xFFB91C1C), fontWeight: FontWeight.w800, fontSize: 12.5)),
-                    SizedBox(width: 5),
-                    Icon(Icons.arrow_forward_rounded, size: 15, color: Color(0xFFB91C1C)),
-                  ],
-                ),
-              ),
+              _tombolBaca(),
             ],
           ),
         ),
@@ -421,31 +568,54 @@ class _KartuBeritaPenting extends StatelessWidget {
 class _KartuMenu extends StatelessWidget {
   final IconData ikon;
   final Gradient gradien;
+  final Color warna;
   final String judul;
   final String sub;
   final VoidCallback onTekan;
-  const _KartuMenu({required this.ikon, required this.gradien, required this.judul, required this.sub, required this.onTekan});
+  const _KartuMenu({required this.ikon, required this.gradien, required this.warna, required this.judul, required this.sub, required this.onTekan});
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(20),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(20),
-        onTap: onTekan,
-        child: Container(
-          padding: const EdgeInsets.all(14),
-          decoration: kartuPutih(radius: 20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.center,
+    return Container(
+      decoration: BoxDecoration(
+        color: warna.withValues(alpha: 0.07),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: warna.withValues(alpha: 0.12)),
+        boxShadow: [
+          BoxShadow(color: warna.withValues(alpha: 0.10), blurRadius: 14, offset: const Offset(0, 6)),
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(22),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(22),
+          onTap: onTekan,
+          child: Stack(
             children: [
-              UbinIkon(ikon: ikon, gradien: gradien, ukuran: 46, ikonUkuran: 22),
-              const SizedBox(height: 10),
-              Text(judul, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5, color: kTinta)),
-              const SizedBox(height: 1),
-              Text(sub, style: const TextStyle(color: kAbu, fontSize: 11.5), maxLines: 1, overflow: TextOverflow.ellipsis),
+              Padding(
+                padding: const EdgeInsets.all(15),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    UbinIkon(ikon: ikon, gradien: gradien, ukuran: 50, ikonUkuran: 24),
+                    const SizedBox(height: 11),
+                    Text(judul, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: kTinta)),
+                    const SizedBox(height: 1),
+                    Text(sub, style: const TextStyle(color: kAbu, fontSize: 11.5), maxLines: 1, overflow: TextOverflow.ellipsis),
+                  ],
+                ),
+              ),
+              Positioned(
+                right: 12,
+                bottom: 12,
+                child: Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(color: warna.withValues(alpha: 0.13), shape: BoxShape.circle),
+                  child: Icon(Icons.arrow_forward_rounded, size: 14, color: warna),
+                ),
+              ),
             ],
           ),
         ),
