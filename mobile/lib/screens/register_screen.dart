@@ -10,7 +10,8 @@ class RegisterScreen extends StatefulWidget {
   State<RegisterScreen> createState() => _RegisterScreenState();
 }
 
-class _RegisterScreenState extends State<RegisterScreen> {
+class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProviderStateMixin {
+  late final AnimationController _latar;
   final _halaman = PageController();
   final _nama = TextEditingController();
   final _email = TextEditingController();
@@ -32,6 +33,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   void initState() {
     super.initState();
+    _latar = AnimationController(vsync: this, duration: const Duration(seconds: 8))..repeat(reverse: true);
     _password.addListener(() => setState(() {}));
     api.daftarRt().then((v) {
       if (mounted) {
@@ -45,6 +47,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   @override
   void dispose() {
+    _latar.dispose();
     _halaman.dispose();
     _nama.dispose();
     _email.dispose();
@@ -396,15 +399,29 @@ class _RegisterScreenState extends State<RegisterScreen> {
     return Scaffold(
       body: Stack(
         children: [
-          Container(decoration: const BoxDecoration(gradient: gradBiru)),
-          Positioned(
-            top: -50,
-            right: -40,
-            child: Container(
-              width: 190,
-              height: 190,
-              decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: 0.09)),
-            ),
+          AnimatedBuilder(
+            animation: _latar,
+            builder: (context, _) {
+              final t = Curves.easeInOut.transform(_latar.value);
+              return Stack(
+                children: [
+                  Positioned.fill(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: const [Color(0xFF172554), Color(0xFF1E40AF), Color(0xFF2563EB), Color(0xFF38BDF8)],
+                          stops: const [0, 0.42, 0.75, 1],
+                          begin: Alignment(-1 + 0.3 * t, -1),
+                          end: Alignment(1, 1 - 0.3 * t),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Positioned(top: -50 + 20 * t, right: -40 + 14 * t, child: const _Lingkaran(ukuran: 190, alfa: 0.09)),
+                  Positioned(top: 190 - 14 * t, left: -70 + 10 * t, child: const _Lingkaran(ukuran: 140, alfa: 0.06)),
+                ],
+              );
+            },
           ),
           SafeArea(
             child: Column(
@@ -420,7 +437,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         style: IconButton.styleFrom(backgroundColor: Colors.white.withValues(alpha: 0.16)),
                       ),
                       const SizedBox(width: 6),
-                      const LogoBadge(ukuran: 40, diAtasGelap: true),
+                      const Apung(jarak: 2.5, durasiMs: 3200, child: LogoBadge(ukuran: 40, diAtasGelap: true)),
                       const SizedBox(width: 11),
                       const Expanded(
                         child: Column(
@@ -484,7 +501,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               _langkah = i;
                               _galat = null;
                             }),
-                            children: [_halamanDataDiri(), _halamanAlamat(), _halamanKeamanan()],
+                            children: [
+                              Muncul(tundaMs: 40, child: _halamanDataDiri()),
+                              Muncul(tundaMs: 40, child: _halamanAlamat()),
+                              Muncul(tundaMs: 40, child: _halamanKeamanan()),
+                            ],
                           ),
                         ),
                         Container(
@@ -532,6 +553,22 @@ class _RegisterScreenState extends State<RegisterScreen> {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Lingkaran dekorasi lembut di atas gradien.
+class _Lingkaran extends StatelessWidget {
+  final double ukuran;
+  final double alfa;
+  const _Lingkaran({required this.ukuran, required this.alfa});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: ukuran,
+      height: ukuran,
+      decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: alfa)),
     );
   }
 }

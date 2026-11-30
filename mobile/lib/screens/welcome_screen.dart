@@ -196,20 +196,6 @@ class _WelcomeScreenState extends State<WelcomeScreen> with SingleTickerProvider
                           child: const Text('Daftar Akun Baru', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
                         ),
                         const SizedBox(height: 13),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(Icons.admin_panel_settings_rounded, size: 14, color: Colors.white.withValues(alpha: 0.6)),
-                            const SizedBox(width: 5),
-                            Flexible(
-                              child: Text(
-                                'Akun pengurus (Pak RT & Sekretaris) masuk lewat dashboard web.',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 11.5),
-                              ),
-                            ),
-                          ],
-                        ),
                       ] else
                         Center(
                           child: TextButton(
