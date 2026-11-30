@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import '../services/api_service.dart';
@@ -15,7 +16,7 @@ class _AspirasiFormScreenState extends State<AspirasiFormScreen> {
   final _isi = TextEditingController();
   bool _memuat = false;
   String? _galat;
-  List<int>? _fotoBytes;
+  Uint8List? _fotoBytes;
 
   Future<void> _pilihFoto() async {
     final berkas = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 85, maxWidth: 1024);
