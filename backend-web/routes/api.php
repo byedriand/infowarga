@@ -2,12 +2,14 @@
 use App\Http\Controllers\Api\AspirasiController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BeritaController;
+use App\Http\Controllers\Api\MediaController;
 use App\Http\Controllers\Api\NotifikasiController;
 use App\Http\Controllers\Api\PengumumanController;
 use Illuminate\Support\Facades\Route;
 
 // API untuk aplikasi mobile Info Warga (Flutter).
 Route::get('/rt', [AuthController::class, 'daftarRt']);
+Route::get('/media/{path}', [MediaController::class, 'tampil'])->where('path', '.*');
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
 

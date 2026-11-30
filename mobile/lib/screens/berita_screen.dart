@@ -37,7 +37,7 @@ class _BeritaScreenState extends State<BeritaScreen> {
       context,
       atas: PilKategori(teks: b.kategori, warna: warnaKategoriBerita(b.kategori)),
       judul: b.judul,
-      meta: '${_tgl(b.tanggalLaporan)} • Terverifikasi Pak RT',
+      meta: '${_tgl(b.tanggalLaporan)} • oleh ${b.labelPelapor} • Terverifikasi Pak RT',
       isi: b.deskripsi,
       gambarUrl: b.gambarUrl,
     );
@@ -193,9 +193,15 @@ class _KartuBerita extends StatelessWidget {
                       child: Image.network(
                         b.gambarUrl!,
                         width: double.infinity,
-                        height: 140,
+                        height: 150,
                         fit: BoxFit.cover,
-                        errorBuilder: (context, error, stack) => _bannerGradien(warna),
+                        errorBuilder: (context, error, stack) => Container(
+                          height: 150,
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(colors: [warna, warna.withValues(alpha: 0.62)], begin: Alignment.topLeft, end: Alignment.bottomRight),
+                            borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+                          ),
+                        ),
                       ),
                     ),
                     Positioned(

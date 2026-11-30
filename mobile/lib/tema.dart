@@ -237,22 +237,19 @@ void tampilLembarDetail(
           ),
           const SizedBox(height: 18),
           atas,
-          const SizedBox(height: 12),
-          Text(judul, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: kTinta)),
-          const SizedBox(height: 6),
-          Text(meta, style: const TextStyle(color: kAbu, fontSize: 13)),
           if (gambarUrl != null) ...[
-            const SizedBox(height: 16),
+            const SizedBox(height: 14),
             ClipRRect(
               borderRadius: BorderRadius.circular(18),
               child: Image.network(
                 gambarUrl,
                 width: double.infinity,
+                height: 200,
                 fit: BoxFit.cover,
                 loadingBuilder: (context, child, progres) => progres == null
                     ? child
                     : Container(
-                        height: 180,
+                        height: 200,
                         color: kLatar,
                         child: const Center(child: CircularProgressIndicator()),
                       ),
@@ -260,7 +257,11 @@ void tampilLembarDetail(
               ),
             ),
           ],
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
+          Text(judul, style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w800, color: kTinta)),
+          const SizedBox(height: 6),
+          Text(meta, style: const TextStyle(color: kAbu, fontSize: 13)),
+          const SizedBox(height: 14),
           Text(isi, style: const TextStyle(fontSize: 15, height: 1.55, color: Color(0xFF1E293B))),
         ],
       ),

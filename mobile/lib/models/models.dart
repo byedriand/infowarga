@@ -24,25 +24,41 @@ class Pengumuman {
   final String judul, isi;
   final DateTime tanggalTerbit;
   final String penerbit;
+  final String? penerbitPeran;
   final String? gambarUrl;
-  Pengumuman({required this.id, required this.judul, required this.isi, required this.tanggalTerbit, required this.penerbit, this.gambarUrl});
+  Pengumuman({required this.id, required this.judul, required this.isi, required this.tanggalTerbit, required this.penerbit, this.penerbitPeran, this.gambarUrl});
   factory Pengumuman.fromJson(Map<String, dynamic> j) => Pengumuman(
         id: j['id'], judul: j['judul'], isi: j['isi'],
         tanggalTerbit: DateTime.parse(j['tanggal_terbit']),
         penerbit: (j['penerbit']?['nama'] ?? 'Pengurus RT') as String,
+        penerbitPeran: j['penerbit']?['peran'] as String?,
         gambarUrl: j['gambar_url'] as String?);
+  // Label penanda penulis sesuai peran pengurus, bukan nama akun mentah.
+  String get labelPenerbit => switch (penerbitPeran) {
+        'pak_rt' => 'Pak RT',
+        'sekretaris' => 'Sekretaris RT',
+        _ => penerbit,
+      };
 }
 
 class Berita {
   final int id;
   final String kategori, judul, deskripsi;
   final DateTime tanggalLaporan;
+  final String? pelapor, pelaporPeran;
   final String? gambarUrl;
-  Berita({required this.id, required this.kategori, required this.judul, required this.deskripsi, required this.tanggalLaporan, this.gambarUrl});
+  Berita({required this.id, required this.kategori, required this.judul, required this.deskripsi, required this.tanggalLaporan, this.pelapor, this.pelaporPeran, this.gambarUrl});
   factory Berita.fromJson(Map<String, dynamic> j) => Berita(
         id: j['id'], kategori: j['kategori'], judul: j['judul'], deskripsi: j['deskripsi'],
         tanggalLaporan: DateTime.parse(j['tanggal_laporan']),
+        pelapor: j['pelapor']?['nama'] as String?,
+        pelaporPeran: j['pelapor']?['peran'] as String?,
         gambarUrl: j['gambar_url'] as String?);
+  String get labelPelapor => switch (pelaporPeran) {
+        'pak_rt' => 'Pak RT',
+        'sekretaris' => 'Sekretaris RT',
+        _ => pelapor ?? 'Pengurus RT',
+      };
 }
 
 class RiwayatStatus {

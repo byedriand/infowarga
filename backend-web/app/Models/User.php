@@ -18,10 +18,11 @@ class User extends Authenticatable
 
     protected $appends = ['foto_url'];
 
-    // URL lengkap foto profil, mengikuti host yang sedang dipakai (localhost / IP LAN / domain).
+    // URL lengkap foto profil lewat rute media API (ber-header CORS),
+    // mengikuti host yang sedang dipakai (localhost / IP LAN / domain).
     public function getFotoUrlAttribute(): ?string
     {
-        return $this->foto ? request()->getSchemeAndHttpHost() . '/storage/' . $this->foto : null;
+        return $this->foto ? request()->getSchemeAndHttpHost() . '/api/media/' . $this->foto : null;
     }
 
     protected $hidden = ['password', 'remember_token'];

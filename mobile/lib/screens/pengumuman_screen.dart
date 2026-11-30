@@ -37,7 +37,7 @@ class _PengumumanScreenState extends State<PengumumanScreen> {
       context,
       atas: const PilKategori(teks: 'Pengumuman', warna: kBiru),
       judul: p.judul,
-      meta: '${_tgl(p.tanggalTerbit)} • oleh ${p.penerbit}',
+      meta: '${_tgl(p.tanggalTerbit)} • oleh ${p.labelPenerbit}',
       isi: p.isi,
       gambarUrl: p.gambarUrl,
     );
@@ -191,9 +191,15 @@ class _KartuPengumuman extends StatelessWidget {
                       child: Image.network(
                         p.gambarUrl!,
                         width: double.infinity,
-                        height: 140,
+                        height: 150,
                         fit: BoxFit.cover,
-                        errorBuilder: (context, error, stack) => _bannerGradien(),
+                        errorBuilder: (context, error, stack) => Container(
+                          height: 150,
+                          decoration: const BoxDecoration(
+                            gradient: gradBiru,
+                            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+                          ),
+                        ),
                       ),
                     ),
                     Positioned(
@@ -228,7 +234,7 @@ class _KartuPengumuman extends StatelessWidget {
                         const Text('•', style: TextStyle(color: kAbu, fontSize: 12)),
                         const SizedBox(width: 6),
                         Expanded(
-                          child: Text('oleh ${p.penerbit}',
+                          child: Text('oleh ${p.labelPenerbit}',
                               style: const TextStyle(color: kAbu, fontSize: 12), maxLines: 1, overflow: TextOverflow.ellipsis),
                         ),
                       ],

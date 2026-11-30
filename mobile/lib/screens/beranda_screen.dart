@@ -72,7 +72,7 @@ class _BerandaScreenState extends State<BerandaScreen> {
       context,
       atas: PilKategori(teks: b.kategori, warna: warnaKategoriBerita(b.kategori)),
       judul: b.judul,
-      meta: '${_tgl(b.tanggalLaporan)} • Berita terverifikasi Pak RT',
+      meta: '${_tgl(b.tanggalLaporan)} • oleh ${b.labelPelapor} • Terverifikasi Pak RT',
       isi: b.deskripsi,
       gambarUrl: b.gambarUrl,
     );
@@ -83,7 +83,7 @@ class _BerandaScreenState extends State<BerandaScreen> {
       context,
       atas: const PilKategori(teks: 'Pengumuman', warna: kBiru),
       judul: p.judul,
-      meta: '${_tgl(p.tanggalTerbit)} • oleh ${p.penerbit}',
+      meta: '${_tgl(p.tanggalTerbit)} • oleh ${p.labelPenerbit}',
       isi: p.isi,
       gambarUrl: p.gambarUrl,
     );
@@ -479,14 +479,14 @@ class _BarisPengumuman extends StatelessWidget {
                   borderRadius: BorderRadius.circular(13),
                   child: Image.network(
                     p.gambarUrl!,
-                    width: 52,
-                    height: 52,
+                    width: 64,
+                    height: 64,
                     fit: BoxFit.cover,
-                    errorBuilder: (context, error, stack) => const UbinIkon(ikon: Icons.campaign_rounded, gradien: gradBiru, ukuran: 52, ikonUkuran: 22),
+                    errorBuilder: (context, error, stack) => const UbinIkon(ikon: Icons.campaign_rounded, gradien: gradBiru, ukuran: 64, ikonUkuran: 26),
                   ),
                 )
               else
-                const UbinIkon(ikon: Icons.campaign_rounded, gradien: gradBiru, ukuran: 52, ikonUkuran: 22),
+                const UbinIkon(ikon: Icons.campaign_rounded, gradien: gradBiru, ukuran: 64, ikonUkuran: 26),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -494,7 +494,7 @@ class _BarisPengumuman extends StatelessWidget {
                   children: [
                     Text(p.judul, style: const TextStyle(fontWeight: FontWeight.w700, color: kTinta)),
                     const SizedBox(height: 2),
-                    Text('$tgl — ${p.penerbit}', style: const TextStyle(color: kAbu, fontSize: 12)),
+                    Text('$tgl — ${p.labelPenerbit}', style: const TextStyle(color: kAbu, fontSize: 12)),
                     const SizedBox(height: 3),
                     Text(p.isi, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFF475569), fontSize: 13, height: 1.35)),
                   ],
