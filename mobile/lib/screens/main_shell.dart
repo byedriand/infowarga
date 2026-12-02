@@ -231,7 +231,7 @@ class _ItemNav extends StatelessWidget {
                 child: Badge(
                   isLabelVisible: lencana > 0,
                   label: Text('$lencana'),
-                  child: Icon(ikon, size: 21, color: aktif ? kBiruGelap : Colors.white.withValues(alpha: 0.78)),
+                  child: Icon(ikon, size: 21, color: aktif ? kBiruGelap : Colors.white.withValues(alpha: 0.88)),
                 ),
               ),
               const SizedBox(height: 3),
@@ -240,7 +240,7 @@ class _ItemNav extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 10.5,
                   fontWeight: aktif ? FontWeight.w800 : FontWeight.w500,
-                  color: aktif ? Colors.white : Colors.white.withValues(alpha: 0.62),
+                  color: aktif ? Colors.white : Colors.white.withValues(alpha: 0.75),
                 ),
               ),
             ],
@@ -318,6 +318,7 @@ class _LatarAppState extends State<_LatarApp> with SingleTickerProviderStateMixi
                 ),
               ),
             ),
+            const Positioned.fill(child: CustomPaint(painter: _KisiPainter())),
             Positioned(top: -60 + 22 * t, right: -40 + 14 * t, child: const _Gelembung(ukuran: 200, warna: Color(0x4D38BDF8))),
             Positioned(top: 240 - 18 * t, left: -70 + 12 * t, child: const _Gelembung(ukuran: 150, warna: Color(0x14FFFFFF))),
             Positioned(bottom: -50 + 16 * t, right: 30 - 10 * t, child: const _Gelembung(ukuran: 150, warna: Color(0x3860A5FA))),
@@ -339,4 +340,27 @@ class _Gelembung extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(width: ukuran, height: ukuran, decoration: BoxDecoration(shape: BoxShape.circle, color: warna));
   }
+}
+
+/// Pola kisi halus di atas gradasi latar — tekstur yang sama dengan
+/// sidebar web pengurus (garis putih sangat tipis).
+class _KisiPainter extends CustomPainter {
+  const _KisiPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final cat = Paint()
+      ..color = Colors.white.withValues(alpha: 0.05)
+      ..strokeWidth = 1;
+    const jarak = 44.0;
+    for (double x = 0; x <= size.width; x += jarak) {
+      canvas.drawLine(Offset(x, 0), Offset(x, size.height), cat);
+    }
+    for (double y = 0; y <= size.height; y += jarak) {
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), cat);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
