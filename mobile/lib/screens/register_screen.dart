@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/models.dart';
 import '../services/api_service.dart';
 import '../tema.dart';
-import 'main_shell.dart';
+import 'login_screen.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -24,7 +24,6 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
   int _langkah = 0;
   bool _memuat = false;
   bool _lihatSandi = false;
-  bool _sukses = false;
   String? _galat;
 
   static const _judulLangkah = ['Data Diri', 'Alamat Tinggal', 'Keamanan Akun'];
@@ -127,14 +126,17 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
         nomorHp: _hp.text.trim().isEmpty ? null : _hp.text.trim(),
       );
       if (!mounted) return;
-      setState(() {
-        _memuat = false;
-        _sukses = true;
-      });
-      await Future.delayed(const Duration(milliseconds: 2100));
+      setState(() => _memuat = false);
+      await tampilPerayaan(
+        context,
+        judul: 'Akun Berhasil Dibuat!',
+        pesan: 'Selamat datang di Info Warga, ${_nama.text.trim()}.\nSilakan masuk dengan email dan kata sandi yang baru kamu buat.',
+        ikon: Icons.how_to_reg_rounded,
+        gradien: gradHijau,
+      );
       if (!mounted) return;
       Navigator.of(context).pushAndRemoveUntil(
-          MaterialPageRoute(builder: (_) => const MainShell()), (_) => false);
+          MaterialPageRoute(builder: (_) => const LoginScreen()), (_) => false);
     } on ApiException catch (e) {
       setState(() => _galat = e.pesan);
     } catch (_) {
@@ -352,50 +354,8 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
     );
   }
 
-  Widget _layarSukses() {
-    return Container(
-      decoration: const BoxDecoration(gradient: gradBiru),
-      child: Center(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 34),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TweenAnimationBuilder<double>(
-                tween: Tween(begin: 0.4, end: 1),
-                duration: const Duration(milliseconds: 650),
-                curve: Curves.elasticOut,
-                builder: (_, skala, anak) => Transform.scale(scale: skala, child: anak),
-                child: Container(
-                  width: 96,
-                  height: 96,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Colors.white,
-                    boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.25), blurRadius: 30, offset: const Offset(0, 14))],
-                  ),
-                  child: const Icon(Icons.check_rounded, size: 52, color: Color(0xFF059669)),
-                ),
-              ),
-              const SizedBox(height: 26),
-              const Text('Akun Berhasil Dibuat!',
-                  style: TextStyle(color: Colors.white, fontSize: 23, fontWeight: FontWeight.w800)),
-              const SizedBox(height: 8),
-              Text(
-                'Selamat datang di Info Warga, ${_nama.text.trim()}.\nKamu langsung masuk ke beranda...',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 13.5, height: 1.55),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
-    if (_sukses) return Scaffold(body: _layarSukses());
     return Scaffold(
       body: Stack(
         children: [

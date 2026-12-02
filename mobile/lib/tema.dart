@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -885,6 +886,166 @@ class KeadaanKosong extends StatelessWidget {
           ),
         ],
       ],
+    );
+  }
+}
+
+/// Perayaan layar penuh setelah momen besar berhasil (masuk / daftar):
+/// latar navy memudar masuk, medali gradien memantul dengan cincin radar
+/// dan percikan cahaya, teks naik berjenjang, bilah kemajuan terisi,
+/// lalu menutup sendiri. Await untuk menunggu sampai perayaan selesai.
+Future<void> tampilPerayaan(
+  BuildContext context, {
+  required String judul,
+  required String pesan,
+  IconData ikon = Icons.check_rounded,
+  Gradient gradien = gradBiru,
+}) {
+  return showGeneralDialog<void>(
+    context: context,
+    barrierDismissible: false,
+    barrierLabel: 'Perayaan',
+    barrierColor: Colors.transparent,
+    transitionDuration: const Duration(milliseconds: 320),
+    pageBuilder: (_, __, ___) => _LayarPerayaan(judul: judul, pesan: pesan, ikon: ikon, gradien: gradien),
+    transitionBuilder: (_, animasi, __, anak) => FadeTransition(opacity: animasi, child: anak),
+  );
+}
+
+class _LayarPerayaan extends StatefulWidget {
+  final String judul, pesan;
+  final IconData ikon;
+  final Gradient gradien;
+  const _LayarPerayaan({required this.judul, required this.pesan, required this.ikon, required this.gradien});
+  @override
+  State<_LayarPerayaan> createState() => _LayarPerayaanState();
+}
+
+class _LayarPerayaanState extends State<_LayarPerayaan> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 2300))..forward();
+
+  @override
+  void initState() {
+    super.initState();
+    Future.delayed(const Duration(milliseconds: 2350), () {
+      if (mounted) Navigator.of(context).pop();
+    });
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: DecoratedBox(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            colors: [Color(0xF2172554), Color(0xF21E40AF), Color(0xF22563EB)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+        ),
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 36),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SizedBox(
+                  width: 190,
+                  height: 190,
+                  child: AnimatedBuilder(
+                    animation: _c,
+                    builder: (context, _) {
+                      final t = _c.value;
+                      final cincinT = (t * 1.4).clamp(0.0, 1.0);
+                      return Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          for (final fase in [0.0, 0.35])
+                            Transform.scale(
+                              scale: 1 + 0.85 * ((cincinT + fase) % 1.0),
+                              child: Container(
+                                width: 108,
+                                height: 108,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  border: Border.all(color: Colors.white.withValues(alpha: 0.35 * (1 - ((cincinT + fase) % 1.0))), width: 1.6),
+                                ),
+                              ),
+                            ),
+                          ...List.generate(8, (i) {
+                            final sudut = i * math.pi / 4;
+                            final jarak = 74 * Curves.easeOut.transform((t * 1.6).clamp(0.0, 1.0));
+                            final alfa = (1 - (t * 1.3).clamp(0.0, 1.0)) * 0.9;
+                            return Transform.translate(
+                              offset: Offset(math.cos(sudut) * jarak, math.sin(sudut) * jarak),
+                              child: Container(
+                                width: i.isEven ? 7 : 5,
+                                height: i.isEven ? 7 : 5,
+                                decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0xFF7DD3FC).withValues(alpha: alfa)),
+                              ),
+                            );
+                          }),
+                          ScaleTransition(
+                            scale: CurvedAnimation(parent: _c, curve: Curves.elasticOut),
+                            child: Container(
+                              width: 104,
+                              height: 104,
+                              decoration: BoxDecoration(
+                                gradient: widget.gradien,
+                                shape: BoxShape.circle,
+                                border: Border.all(color: Colors.white.withValues(alpha: 0.5), width: 1.5),
+                                boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.35), blurRadius: 30, offset: const Offset(0, 14))],
+                              ),
+                              child: Icon(widget.ikon, color: Colors.white, size: 50),
+                            ),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+                ),
+                const SizedBox(height: 10),
+                FadeTransition(
+                  opacity: CurvedAnimation(parent: _c, curve: const Interval(0.25, 0.6, curve: Curves.easeOut)),
+                  child: SlideTransition(
+                    position: Tween<Offset>(begin: const Offset(0, 0.25), end: Offset.zero).animate(CurvedAnimation(parent: _c, curve: const Interval(0.25, 0.6, curve: Curves.easeOutCubic))),
+                    child: Column(
+                      children: [
+                        Text(widget.judul, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w800)),
+                        const SizedBox(height: 8),
+                        Text(widget.pesan, textAlign: TextAlign.center, style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 13.5, height: 1.55)),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 26),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(99),
+                  child: SizedBox(
+                    width: 150,
+                    height: 4,
+                    child: AnimatedBuilder(
+                      animation: _c,
+                      builder: (context, _) => LinearProgressIndicator(
+                        value: _c.value,
+                        backgroundColor: Colors.white.withValues(alpha: 0.18),
+                        valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

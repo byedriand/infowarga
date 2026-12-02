@@ -27,7 +27,15 @@ class _LoginScreenState extends State<LoginScreen> {
       _galat = null;
     });
     try {
-      await api.login(_email.text.trim(), _password.text);
+      final saya = await api.login(_email.text.trim(), _password.text);
+      if (!mounted) return;
+      await tampilPerayaan(
+        context,
+        judul: 'Selamat Datang!',
+        pesan: 'Halo, ${saya.nama} — kamu berhasil masuk.\nMenyiapkan beranda kamu...',
+        ikon: Icons.check_rounded,
+        gradien: gradBiru,
+      );
       if (!mounted) return;
       Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const MainShell()));
     } on ApiException catch (e) {

@@ -1,3 +1,4 @@
+import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import '../models/models.dart';
 import '../services/api_service.dart';
@@ -70,7 +71,11 @@ class _MainShellState extends State<MainShell> {
     ];
     final rt = _saya?.rt;
     return Scaffold(
-      body: SafeArea(
+      extendBody: true,
+      body: Stack(
+        children: [
+          const Positioned.fill(child: _LatarApp()),
+          SafeArea(
         bottom: false,
         child: Column(
           children: [
@@ -129,24 +134,40 @@ class _MainShellState extends State<MainShell> {
                 ],
               ),
             ),
-            Expanded(child: IndexedStack(index: _index, children: halaman)),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 94),
+                child: IndexedStack(index: _index, children: halaman),
+              ),
+            ),
           ],
         ),
+          ),
+        ],
       ),
       bottomNavigationBar: SafeArea(
         top: false,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(14, 4, 14, 12),
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
             decoration: BoxDecoration(
-              color: Colors.white,
               borderRadius: BorderRadius.circular(26),
               boxShadow: [
-                BoxShadow(color: const Color(0xFF0B1B33).withValues(alpha: 0.13), blurRadius: 24, offset: const Offset(0, 10)),
+                BoxShadow(color: const Color(0xFF0B1B33).withValues(alpha: 0.16), blurRadius: 24, offset: const Offset(0, 10)),
               ],
             ),
-            child: Row(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(26),
+              child: BackdropFilter(
+                filter: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.55),
+                    borderRadius: BorderRadius.circular(26),
+                    border: Border.all(color: Colors.white.withValues(alpha: 0.65)),
+                  ),
+                  child: Row(
               children: [
                 _ItemNav(ikon: Icons.home_rounded, label: 'Beranda', aktif: _index == 0, onTekan: () => _keTab(0)),
                 _ItemNav(ikon: Icons.campaign_rounded, label: 'Info', aktif: _index == 1, onTekan: () => _keTab(1)),
@@ -160,7 +181,10 @@ class _MainShellState extends State<MainShell> {
                   onTekan: () => _keTab(4),
                 ),
                 _ItemNav(ikon: Icons.person_rounded, label: 'Profil', aktif: _index == 5, onTekan: () => _keTab(5)),
-              ],
+                    ],
+                  ),
+                ),
+              ),
             ),
           ),
         ),
@@ -203,7 +227,7 @@ class _ItemNav extends StatelessWidget {
                 child: Badge(
                   isLabelVisible: lencana > 0,
                   label: Text('$lencana'),
-                  child: Icon(ikon, size: 21, color: aktif ? Colors.white : const Color(0xFF94A3B8)),
+                  child: Icon(ikon, size: 21, color: aktif ? Colors.white : const Color(0xFF7186AD)),
                 ),
               ),
               const SizedBox(height: 3),
@@ -212,7 +236,7 @@ class _ItemNav extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 10.5,
                   fontWeight: aktif ? FontWeight.w800 : FontWeight.w500,
-                  color: aktif ? kBiru : const Color(0xFF94A3B8),
+                  color: aktif ? kBiru : const Color(0xFF7186AD),
                 ),
               ),
             ],
@@ -248,5 +272,65 @@ class _TombolKepala extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// Latar biru hidup untuk seluruh cangkang aplikasi: gradasi biru
+/// bergeser pelan dengan lingkaran cahaya melayang — menggantikan latar
+/// putih polos, selaras nuansa biru web pengurus.
+class _LatarApp extends StatefulWidget {
+  const _LatarApp();
+  @override
+  State<_LatarApp> createState() => _LatarAppState();
+}
+
+class _LatarAppState extends State<_LatarApp> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(seconds: 12))..repeat(reverse: true);
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _c,
+      builder: (context, _) {
+        final t = Curves.easeInOut.transform(_c.value);
+        return Stack(
+          children: [
+            Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: const [Color(0xFFC9DEFF), Color(0xFFEAF2FF), Color(0xFFD3E5FF)],
+                    stops: const [0, 0.5, 1],
+                    begin: Alignment(-1 + 0.4 * t, -1),
+                    end: Alignment(1, 1 - 0.4 * t),
+                  ),
+                ),
+              ),
+            ),
+            Positioned(top: -60 + 22 * t, right: -40 + 14 * t, child: const _Gelembung(ukuran: 190, warna: Color(0x297DD3FC))),
+            Positioned(top: 240 - 18 * t, left: -70 + 12 * t, child: const _Gelembung(ukuran: 150, warna: Color(0x1F2563EB))),
+            Positioned(bottom: -50 + 16 * t, right: 30 - 10 * t, child: const _Gelembung(ukuran: 130, warna: Color(0x24FFFFFF))),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// Lingkaran cahaya lembut di atas gradasi latar.
+class _Gelembung extends StatelessWidget {
+  final double ukuran;
+  final Color warna;
+  const _Gelembung({required this.ukuran, required this.warna});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(width: ukuran, height: ukuran, decoration: BoxDecoration(shape: BoxShape.circle, color: warna));
   }
 }
