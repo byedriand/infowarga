@@ -50,18 +50,22 @@ Sumber informasi warga saat ini tersebar di grup WhatsApp (48%) dan pengeras sua
 |---|---|
 | ![Daftar aspirasi](docs/screenshots/web-aspirasi.png) | ![Detail aspirasi](docs/screenshots/web-detail-aspirasi.png) |
 
-**Aplikasi mobile warga:**
+**Aplikasi mobile warga** (tema biru kaca — diperbarui 2 Desember 2026):
 
-| Aspirasi warga | Detail aspirasi & foto bukti | Registrasi warga |
+| Beranda | Berita Penting | Aspirasi warga |
 |---|---|---|
-| ![Aspirasi mobile](docs/screenshots/mobile-aspirasi.png) | ![Detail aspirasi mobile](docs/screenshots/mobile-detail-aspirasi.png) | ![Registrasi warga](docs/screenshots/mobile-daftar.png) |
+| ![Beranda mobile](docs/screenshots/mobile-beranda.png) | ![Berita mobile](docs/screenshots/mobile-berita.png) | ![Aspirasi mobile](docs/screenshots/mobile-aspirasi.png) |
+
+| Detail aspirasi & foto bukti | Notifikasi | Profil warga | Registrasi warga |
+|---|---|---|---|
+| ![Detail aspirasi mobile](docs/screenshots/mobile-detail-aspirasi.png) | ![Notifikasi mobile](docs/screenshots/mobile-notifikasi.png) | ![Profil mobile](docs/screenshots/mobile-profil.png) | ![Registrasi warga](docs/screenshots/mobile-daftar.png) |
 
 ## Fitur
 
 ### Warga (aplikasi mobile)
 
 - **Onboarding 3 slide** beranimasi + **registrasi wizard 3 langkah** berbasis alamat RT/RW; akun baru diverifikasi Pak RT sebelum aktif penuh
-- **Beranda premium**: sambutan personal, kartu berita penting (foto layar penuh bila ada), menu cepat, dan ringkasan aspirasi
+- **Beranda premium**: sambutan personal, carousel sorotan berita penting & pengumuman terbaru (bingkai kaca, panah geser, jalan otomatis), menu cepat ubin gradasi, dan ringkasan aspirasi — semua di atas latar biru beranimasi dengan dock navigasi kaca
 - **Pengumuman & Berita Penting** dengan lampiran foto/dokumen, lembar detail, dan penanda penerbit (Pak RT / Sekretaris RT)
 - **Aspirasi berbukti**: warga menyampaikan saran/keluhan/laporan **dengan lampiran foto atau dokumen** (PDF, Word, Excel, ZIP — maks 20 MB), lalu memantau perjalanan statusnya tahap demi tahap
 - **Foto bukti dari Pak RT** pada setiap perubahan status — bisa diketuk untuk tampil layar penuh (pinch-to-zoom)
