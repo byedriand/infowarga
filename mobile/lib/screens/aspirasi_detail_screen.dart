@@ -59,6 +59,7 @@ class _AspirasiDetailScreenState extends State<AspirasiDetailScreen> {
   Widget build(BuildContext context) {
     final a = _a;
     return Scaffold(
+      backgroundColor: const Color(0xFF1E40AF),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -159,7 +160,7 @@ class _AspirasiDetailScreenState extends State<AspirasiDetailScreen> {
                     ),
                   )
                 : a == null
-                    ? const Center(child: Text('Aspirasi tidak ditemukan.'))
+                    ? const Center(child: Text('Aspirasi tidak ditemukan.', style: TextStyle(color: Colors.white)))
                     : ListView(
                         padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
                         children: [

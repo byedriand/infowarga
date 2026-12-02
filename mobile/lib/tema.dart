@@ -229,56 +229,121 @@ void tampilLembarDetail(
   showModalBottomSheet(
     context: context,
     isScrollControlled: true,
-    backgroundColor: Colors.white,
-    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(26))),
+    backgroundColor: Colors.transparent,
     builder: (_) => DraggableScrollableSheet(
       expand: false,
       initialChildSize: 0.55,
       maxChildSize: 0.9,
-      builder: (context, scroll) => ListView(
-        controller: scroll,
-        padding: const EdgeInsets.fromLTRB(22, 12, 22, 28),
-        children: [
-          Center(
-            child: Container(
-              width: 44,
-              height: 5,
-              decoration: BoxDecoration(color: kGaris, borderRadius: BorderRadius.circular(99)),
+      builder: (context, scroll) => ClipRRect(
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
+        child: Container(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              colors: [Color(0xFF172554), Color(0xFF1E40AF), Color(0xFF2563EB)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
             ),
           ),
-          const SizedBox(height: 18),
-          atas,
-          if (gambarUrl != null) ...[
-            const SizedBox(height: 14),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(18),
-              child: Image.network(
-                gambarUrl,
-                width: double.infinity,
-                height: 200,
-                fit: BoxFit.cover,
-                loadingBuilder: (context, child, progres) => progres == null
-                    ? child
-                    : Container(
-                        height: 200,
-                        color: kLatar,
-                        child: const Center(child: CircularProgressIndicator()),
-                      ),
-                errorBuilder: (context, error, stack) => const SizedBox.shrink(),
+          child: Stack(
+            children: [
+              Positioned(
+                top: -40,
+                right: -30,
+                child: Apung(
+                  jarak: 6,
+                  durasiMs: 3200,
+                  child: Container(
+                    width: 150,
+                    height: 150,
+                    decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: 0.10)),
+                  ),
+                ),
               ),
-            ),
-          ],
-          const SizedBox(height: 14),
-          Text(judul, style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w800, color: kTinta)),
-          const SizedBox(height: 6),
-          Text(meta, style: const TextStyle(color: kAbu, fontSize: 13)),
-          const SizedBox(height: 14),
-          Text(isi, style: const TextStyle(fontSize: 15, height: 1.55, color: Color(0xFF1E293B))),
-          if (dokumenUrl != null) ...[
-            const SizedBox(height: 14),
-            ChipLampiran(url: dokumenUrl!, nama: dokumenNama ?? 'Lampiran dokumen'),
-          ],
-        ],
+              Positioned(
+                bottom: 24,
+                left: -50,
+                child: Container(
+                  width: 130,
+                  height: 130,
+                  decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0x2960A5FA)),
+                ),
+              ),
+              ListView(
+                controller: scroll,
+                padding: const EdgeInsets.fromLTRB(22, 12, 22, 28),
+                children: [
+                  Center(
+                    child: Container(
+                      width: 44,
+                      height: 5,
+                      decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.55), borderRadius: BorderRadius.circular(99)),
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(999),
+                        boxShadow: [BoxShadow(color: const Color(0xFF172554).withValues(alpha: 0.25), blurRadius: 10, offset: const Offset(0, 4))],
+                      ),
+                      child: atas,
+                    ),
+                  ),
+                  if (gambarUrl != null) ...[
+                    const SizedBox(height: 16),
+                    Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: Colors.white.withValues(alpha: 0.45), width: 1.5),
+                        boxShadow: [BoxShadow(color: const Color(0xFF38BDF8).withValues(alpha: 0.30), blurRadius: 16, offset: const Offset(0, 8))],
+                      ),
+                      padding: const EdgeInsets.all(2.5),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(17),
+                        child: Image.network(
+                          gambarUrl,
+                          width: double.infinity,
+                          height: 200,
+                          fit: BoxFit.cover,
+                          loadingBuilder: (context, child, progres) => progres == null
+                              ? child
+                              : Container(
+                                  height: 200,
+                                  color: Colors.white.withValues(alpha: 0.12),
+                                  child: const Center(child: CircularProgressIndicator(color: Colors.white)),
+                                ),
+                          errorBuilder: (context, error, stack) => const SizedBox.shrink(),
+                        ),
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 16),
+                  Text(judul, style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w800, color: Colors.white)),
+                  const SizedBox(height: 6),
+                  Text(meta, style: TextStyle(color: Colors.white.withValues(alpha: 0.75), fontSize: 13)),
+                  const SizedBox(height: 16),
+                  Container(
+                    padding: const EdgeInsets.all(17),
+                    decoration: kartuPutih(radius: 20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(isi, style: const TextStyle(fontSize: 15, height: 1.55, color: Color(0xFF1E293B))),
+                        if (dokumenUrl != null) ...[
+                          const SizedBox(height: 14),
+                          ChipLampiran(url: dokumenUrl!, nama: dokumenNama ?? 'Lampiran dokumen'),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
       ),
     ),
   );
