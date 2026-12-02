@@ -10,6 +10,7 @@
 <style>
   body{font-family:'Plus Jakarta Sans',sans-serif}
   .sisi{background:linear-gradient(180deg,#081C56 0%,#0F2F86 52%,#1D4ED8 135%)}
+  .kepala{background:linear-gradient(90deg,#081C56 0%,#0F2F86 58%,#1D4ED8 165%)}
   .kisi{background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:44px 44px}
   .kaca{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(8px)}
   .menu{display:flex;align-items:center;gap:.7rem;padding:.65rem .8rem;border-radius:.9rem;font-weight:600;color:#DBEAFE;transition:all .25s}
@@ -139,9 +140,9 @@
 
   {{-- ============ KONTEN ============ --}}
   <div class="flex-1 min-w-0 flex flex-col">
-    <header class="sisi sticky top-0 z-20 overflow-hidden shadow-lg shadow-blue-950/25">
+    <header class="kepala sticky top-0 z-20 overflow-hidden shadow-lg shadow-blue-950/25">
       <div class="kisi absolute inset-0 pointer-events-none"></div>
-      <div class="absolute -top-24 right-32 w-72 h-72 rounded-full bg-sky-400/25 blur-3xl pointer-events-none"></div>
+      <div class="absolute -top-24 right-32 w-72 h-72 rounded-full bg-sky-400/20 blur-3xl pointer-events-none"></div>
       <div class="relative max-w-[1440px] mx-auto w-full px-5 lg:px-8 py-4 flex items-center gap-4">
         <div class="min-w-0">
           <h1 class="text-lg lg:text-xl font-extrabold text-white truncate">@yield('judul', 'Dashboard')</h1>
