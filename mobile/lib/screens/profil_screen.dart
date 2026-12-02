@@ -176,13 +176,22 @@ class _ProfilScreenState extends State<ProfilScreen> {
         const SizedBox(height: 14),
         Muncul(
           tundaMs: 130,
-          child: Material(
-            color: kBiru,
-            borderRadius: BorderRadius.circular(16),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(16),
-              onTap: _ubahProfil,
-              child: const Padding(
+          child: Container(
+            decoration: BoxDecoration(
+              gradient: gradBiru,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.25)),
+              boxShadow: [
+                BoxShadow(color: const Color(0xFF2563EB).withValues(alpha: 0.45), blurRadius: 18, offset: const Offset(0, 8)),
+              ],
+            ),
+            child: Material(
+              color: Colors.transparent,
+              borderRadius: BorderRadius.circular(18),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(18),
+                onTap: _ubahProfil,
+                child: const Padding(
                 padding: EdgeInsets.symmetric(vertical: 15),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -193,6 +202,7 @@ class _ProfilScreenState extends State<ProfilScreen> {
                   ],
                 ),
               ),
+            ),
             ),
           ),
         ),

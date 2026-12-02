@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -106,7 +107,6 @@ class _BerandaScreenState extends State<BerandaScreen> with SingleTickerProvider
   @override
   Widget build(BuildContext context) {
     final rt = _saya?.rt;
-    final beritaUtama = _berita.isNotEmpty ? _berita.first : null;
     return RefreshIndicator(
       onRefresh: _muat,
       child: ListView(
@@ -228,11 +228,16 @@ class _BerandaScreenState extends State<BerandaScreen> with SingleTickerProvider
               ],
             ),
           ],
-          if (beritaUtama != null) ...[
+          if (_berita.isNotEmpty || _pengumuman.isNotEmpty) ...[
             const SizedBox(height: 18),
             Muncul(
               tundaMs: 90,
-              child: _KartuBeritaPenting(berita: beritaUtama, onTekan: () => _bukaBerita(beritaUtama)),
+              child: _CarouselSorotan(
+                berita: _berita,
+                pengumuman: _pengumuman,
+                onBerita: _bukaBerita,
+                onPengumuman: () => widget.keTab(1),
+              ),
             ),
           ],
           const SizedBox(height: 18),
@@ -476,7 +481,7 @@ class _KartuBeritaPenting extends StatelessWidget {
         child: ClipRRect(
           borderRadius: BorderRadius.circular(24),
           child: SizedBox(
-            height: 208,
+            height: 214,
             child: Stack(
               fit: StackFit.expand,
               children: [
@@ -536,6 +541,7 @@ class _KartuBeritaPenting extends StatelessWidget {
         borderRadius: BorderRadius.circular(22),
         onTap: onTekan,
         child: Container(
+          height: 214,
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
             gradient: gradMerah,
@@ -548,10 +554,10 @@ class _KartuBeritaPenting extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _kepala(),
-              const SizedBox(height: 10),
+              const Spacer(),
               Text(
                 berita.judul,
-                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 14.5),
+                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16.5),
               ),
               const SizedBox(height: 3),
               Text(
@@ -562,6 +568,280 @@ class _KartuBeritaPenting extends StatelessWidget {
               ),
               const SizedBox(height: 13),
               _tombolBaca(),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Satu slide pada carousel sorotan Beranda: berita penting atau
+/// pengumuman terbaru, digabung urut dari yang paling baru.
+class _SlideSorotan {
+  final Berita? berita;
+  final Pengumuman? pengumuman;
+  final DateTime tanggal;
+  _SlideSorotan.berita(Berita b) : berita = b, pengumuman = null, tanggal = b.tanggalLaporan;
+  _SlideSorotan.pengumuman(Pengumuman p) : berita = null, pengumuman = p, tanggal = p.tanggalTerbit;
+  bool get isBerita => berita != null;
+}
+
+/// Carousel sorotan di Beranda: berita dan pengumuman terbaru dalam
+/// bingkai kaca bercahaya — bisa digeser dengan panah maupun usap,
+/// berjalan otomatis tiap 5 detik, ada titik indikator di bawahnya.
+class _CarouselSorotan extends StatefulWidget {
+  final List<Berita> berita;
+  final List<Pengumuman> pengumuman;
+  final void Function(Berita) onBerita;
+  final VoidCallback onPengumuman;
+  const _CarouselSorotan({required this.berita, required this.pengumuman, required this.onBerita, required this.onPengumuman});
+
+  @override
+  State<_CarouselSorotan> createState() => _CarouselSorotanState();
+}
+
+class _CarouselSorotanState extends State<_CarouselSorotan> {
+  final PageController _pc = PageController();
+  Timer? _timer;
+  int _idx = 0;
+
+  List<_SlideSorotan> get _slides {
+    final semua = <_SlideSorotan>[
+      ...widget.berita.take(3).map(_SlideSorotan.berita),
+      ...widget.pengumuman.take(2).map(_SlideSorotan.pengumuman),
+    ]..sort((a, b) => b.tanggal.compareTo(a.tanggal));
+    return semua.take(5).toList();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(seconds: 5), (_) {
+      final total = _slides.length;
+      if (total < 2 || !_pc.hasClients || !mounted) return;
+      _pc.animateToPage((_idx + 1) % total, duration: const Duration(milliseconds: 550), curve: Curves.easeInOut);
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _pc.dispose();
+    super.dispose();
+  }
+
+  void _geser(int arah) {
+    final total = _slides.length;
+    if (total < 2) return;
+    _pc.animateToPage((_idx + arah) % total, duration: const Duration(milliseconds: 450), curve: Curves.easeOut);
+  }
+
+  Widget _panah(bool kiri) {
+    return Positioned(
+      left: kiri ? 10 : null,
+      right: kiri ? null : 10,
+      top: 0,
+      bottom: 0,
+      child: Center(
+        child: GestureDetector(
+          onTap: () => _geser(kiri ? -1 : 1),
+          child: Container(
+            padding: const EdgeInsets.all(7),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.20),
+              shape: BoxShape.circle,
+              border: Border.all(color: Colors.white.withValues(alpha: 0.40)),
+              boxShadow: [BoxShadow(color: const Color(0xFF172554).withValues(alpha: 0.30), blurRadius: 10, offset: const Offset(0, 4))],
+            ),
+            child: Icon(kiri ? Icons.chevron_left_rounded : Icons.chevron_right_rounded, color: Colors.white, size: 20),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final slides = _slides;
+    if (slides.isEmpty) return const SizedBox.shrink();
+    return Column(
+      children: [
+        SizedBox(
+          height: 220,
+          child: Stack(
+            children: [
+              PageView.builder(
+                controller: _pc,
+                itemCount: slides.length,
+                onPageChanged: (i) => setState(() => _idx = i),
+                itemBuilder: (context, i) {
+                  final s = slides[i];
+                  final kartu = s.isBerita
+                      ? _KartuBeritaPenting(berita: s.berita!, onTekan: () => widget.onBerita(s.berita!))
+                      : _KartuPengumumanSorotan(pengumuman: s.pengumuman!, onTekan: widget.onPengumuman);
+                  return Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(26),
+                      border: Border.all(color: Colors.white.withValues(alpha: 0.55), width: 1.5),
+                      boxShadow: [
+                        BoxShadow(
+                          color: (s.isBerita ? const Color(0xFFF87171) : const Color(0xFF38BDF8)).withValues(alpha: 0.30),
+                          blurRadius: 22,
+                          offset: const Offset(0, 10),
+                        ),
+                      ],
+                    ),
+                    padding: const EdgeInsets.all(2.5),
+                    child: kartu,
+                  );
+                },
+              ),
+              if (slides.length > 1) _panah(true),
+              if (slides.length > 1) _panah(false),
+            ],
+          ),
+        ),
+        if (slides.length > 1) ...[
+          const SizedBox(height: 10),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              for (int i = 0; i < slides.length; i++)
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 300),
+                  margin: const EdgeInsets.symmetric(horizontal: 3),
+                  width: i == _idx ? 18 : 7,
+                  height: 7,
+                  decoration: BoxDecoration(
+                    color: i == _idx ? Colors.white : Colors.white.withValues(alpha: 0.35),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// Kartu slide pengumuman terbaru pada carousel sorotan — bahasa
+/// visualnya sama dengan kartu berita penting, versi biru.
+class _KartuPengumumanSorotan extends StatelessWidget {
+  final Pengumuman pengumuman;
+  final VoidCallback onTekan;
+  const _KartuPengumumanSorotan({required this.pengumuman, required this.onTekan});
+
+  Widget _kepala() {
+    return Row(
+      children: [
+        Container(
+          padding: const EdgeInsets.all(7),
+          decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+          child: const Icon(Icons.campaign_rounded, color: kBiru, size: 18),
+        ),
+        const SizedBox(width: 9),
+        const Text('Pengumuman Terbaru', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15)),
+        const Spacer(),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.18),
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.30)),
+          ),
+          child: const Text('TERBARU', style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 0.8)),
+        ),
+      ],
+    );
+  }
+
+  Widget _tombolLihat() {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(999)),
+      child: const Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('Lihat Pengumuman', style: TextStyle(color: kBiruGelap, fontWeight: FontWeight.w800, fontSize: 12.5)),
+          SizedBox(width: 5),
+          Icon(Icons.arrow_forward_rounded, size: 15, color: kBiruGelap),
+        ],
+      ),
+    );
+  }
+
+  Widget _isi() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _kepala(),
+        const Spacer(),
+        Text(pengumuman.judul, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16.5), maxLines: 1, overflow: TextOverflow.ellipsis),
+        const SizedBox(height: 3),
+        Text(pengumuman.isi, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: Colors.white.withValues(alpha: 0.88), fontSize: 13, height: 1.4)),
+        const SizedBox(height: 11),
+        _tombolLihat(),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (pengumuman.gambarUrl != null && pengumuman.lampiranGambar) {
+      return Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: [BoxShadow(color: const Color(0xFF2563EB).withValues(alpha: 0.35), blurRadius: 18, offset: const Offset(0, 9))],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(24),
+          child: SizedBox(
+            height: 214,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Image.network(
+                  pengumuman.gambarUrl!,
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stack) => Container(decoration: const BoxDecoration(gradient: gradBiru)),
+                ),
+                Container(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [Colors.transparent, const Color(0xFF172554).withValues(alpha: 0.92)],
+                      stops: const [0.30, 1.0],
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                    ),
+                  ),
+                ),
+                Padding(padding: const EdgeInsets.all(17), child: _isi()),
+                Material(color: Colors.transparent, child: InkWell(onTap: onTekan)),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+    return Material(
+      borderRadius: BorderRadius.circular(24),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(24),
+        onTap: onTekan,
+        child: Container(
+          height: 214,
+          padding: const EdgeInsets.all(17),
+          decoration: BoxDecoration(
+            gradient: gradBiru,
+            borderRadius: BorderRadius.circular(24),
+            boxShadow: [BoxShadow(color: const Color(0xFF2563EB).withValues(alpha: 0.35), blurRadius: 16, offset: const Offset(0, 8))],
+          ),
+          child: Stack(
+            children: [
+              Positioned(right: -14, bottom: -18, child: Icon(Icons.campaign_rounded, size: 110, color: Colors.white.withValues(alpha: 0.08))),
+              _isi(),
             ],
           ),
         ),

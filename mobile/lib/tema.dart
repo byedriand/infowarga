@@ -24,13 +24,19 @@ const gradMerah = LinearGradient(
 );
 
 BoxDecoration kartuPutih({double radius = 20}) => BoxDecoration(
-      color: Colors.white,
+      color: const Color(0xFFF7FAFF),
       borderRadius: BorderRadius.circular(radius),
+      border: Border.all(color: Colors.white.withValues(alpha: 0.65)),
       boxShadow: [
         BoxShadow(
-          color: const Color(0xFF0B1B33).withValues(alpha: 0.06),
-          blurRadius: 16,
-          offset: const Offset(0, 6),
+          color: const Color(0xFF0B1B33).withValues(alpha: 0.20),
+          blurRadius: 22,
+          offset: const Offset(0, 10),
+        ),
+        BoxShadow(
+          color: const Color(0xFF7DD3FC).withValues(alpha: 0.10),
+          blurRadius: 30,
+          offset: const Offset(0, 14),
         ),
       ],
     );
@@ -368,8 +374,9 @@ class KepalaLayar extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         gradient: gradien,
-        borderRadius: BorderRadius.circular(22),
-        boxShadow: [BoxShadow(color: bayang.withValues(alpha: 0.35), blurRadius: 18, offset: const Offset(0, 8))],
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
+        boxShadow: [BoxShadow(color: bayang.withValues(alpha: 0.30), blurRadius: 22, offset: const Offset(0, 10))],
       ),
       child: Stack(
         children: [

@@ -227,7 +227,7 @@ class _ChipFilter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: aktif ? kBiru : Colors.white,
+      color: aktif ? Colors.white : Colors.white.withValues(alpha: 0.14),
       borderRadius: BorderRadius.circular(999),
       child: InkWell(
         borderRadius: BorderRadius.circular(999),
@@ -236,14 +236,17 @@ class _ChipFilter extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(999),
-            border: Border.all(color: aktif ? kBiru : kGaris),
+            border: Border.all(color: aktif ? Colors.white : Colors.white.withValues(alpha: 0.25)),
             boxShadow: aktif
-                ? [BoxShadow(color: kBiru.withValues(alpha: 0.3), blurRadius: 8, offset: const Offset(0, 3))]
+                ? [
+                    BoxShadow(color: Colors.white.withValues(alpha: 0.35), blurRadius: 12, offset: const Offset(0, 4)),
+                    BoxShadow(color: const Color(0xFF172554).withValues(alpha: 0.25), blurRadius: 10, offset: const Offset(0, 4)),
+                  ]
                 : null,
           ),
           child: Text(
             label,
-            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: aktif ? Colors.white : kAbu),
+            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: aktif ? kBiruGelap : Colors.white.withValues(alpha: 0.88)),
           ),
         ),
       ),
