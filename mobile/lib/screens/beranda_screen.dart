@@ -127,6 +127,7 @@ class _BerandaScreenState extends State<BerandaScreen> with SingleTickerProvider
                       end: Alignment(1 - 0.3 * t, 1 - 0.5 * t),
                     ),
                     borderRadius: BorderRadius.circular(26),
+                    border: Border.all(color: Colors.white.withValues(alpha: 0.28)),
                     boxShadow: [
                       BoxShadow(color: kBiru.withValues(alpha: 0.38), blurRadius: 22, offset: const Offset(0, 10)),
                     ],
@@ -290,10 +291,10 @@ class _BerandaScreenState extends State<BerandaScreen> with SingleTickerProvider
             ],
           ),
           const SizedBox(height: 22),
-          JudulSeksi(teks: 'Pengumuman Terbaru', aksiLabel: 'Lihat Semua', onAksi: () => widget.keTab(1)),
+          JudulSeksi(teks: 'Pengumuman Terbaru', aksiLabel: 'Lihat Semua', onAksi: () => widget.keTab(1), terang: true),
           const SizedBox(height: 10),
           if (!_memuat && _pengumuman.isEmpty)
-            const Text('Belum ada pengumuman dari pengurus RT.', style: TextStyle(color: kAbu)),
+            Text('Belum ada pengumuman dari pengurus RT.', style: TextStyle(color: Colors.white.withValues(alpha: 0.8))),
           ..._pengumuman.take(3).toList().asMap().entries.map((e) => Padding(
                 padding: const EdgeInsets.only(bottom: 10),
                 child: Muncul(
@@ -303,7 +304,7 @@ class _BerandaScreenState extends State<BerandaScreen> with SingleTickerProvider
               )),
           if (_aspirasi.isNotEmpty) ...[
             const SizedBox(height: 12),
-            JudulSeksi(teks: 'Aspirasi Terakhir', aksiLabel: 'Semua', onAksi: () => widget.keTab(3)),
+            JudulSeksi(teks: 'Aspirasi Terakhir', aksiLabel: 'Semua', onAksi: () => widget.keTab(3), terang: true),
             const SizedBox(height: 10),
             ..._aspirasi.take(2).toList().asMap().entries.map((e) => Padding(
                   padding: const EdgeInsets.only(bottom: 10),
@@ -582,11 +583,11 @@ class _KartuMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: warna.withValues(alpha: 0.07),
+        color: Colors.white.withValues(alpha: 0.94),
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: warna.withValues(alpha: 0.12)),
+        border: Border.all(color: Colors.white),
         boxShadow: [
-          BoxShadow(color: warna.withValues(alpha: 0.10), blurRadius: 14, offset: const Offset(0, 6)),
+          BoxShadow(color: const Color(0xFF172554).withValues(alpha: 0.25), blurRadius: 16, offset: const Offset(0, 8)),
         ],
       ),
       child: Material(

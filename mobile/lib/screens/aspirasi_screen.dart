@@ -161,6 +161,7 @@ class _AspirasiScreenState extends State<AspirasiScreen> {
                 ? const KerangkaDaftar()
                 : tampil.isEmpty
                     ? KeadaanKosong(
+                        gelap: true,
                         ikon: _modeArsip ? Icons.archive_rounded : Icons.forum_rounded,
                         gradien: gradHijau,
                         judul: _modeArsip ? 'Arsip Masih Kosong' : 'Belum Ada Aspirasi',

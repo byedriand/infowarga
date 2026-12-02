@@ -94,12 +94,13 @@ class _NotifikasiScreenState extends State<NotifikasiScreen> {
                 if (_belumDibaca > 0)
                   TextButton.icon(
                     onPressed: _tandaiSemua,
+                    style: TextButton.styleFrom(foregroundColor: Colors.white),
                     icon: const Icon(Icons.done_all_rounded, size: 16),
                     label: const Text('Tandai Semua Dibaca', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5)),
                   ),
                 TextButton.icon(
                   onPressed: _bersihkan,
-                  style: TextButton.styleFrom(foregroundColor: const Color(0xFFDC2626)),
+                  style: TextButton.styleFrom(foregroundColor: const Color(0xFFFCA5A5)),
                   icon: const Icon(Icons.delete_sweep_rounded, size: 16),
                   label: const Text('Bersihkan', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5)),
                 ),
@@ -114,6 +115,7 @@ class _NotifikasiScreenState extends State<NotifikasiScreen> {
                 ? const KerangkaDaftar()
                 : _list.isEmpty
                     ? const KeadaanKosong(
+                        gelap: true,
                         ikon: Icons.notifications_rounded,
                         gradien: gradUngu,
                         judul: 'Belum Ada Notifikasi',

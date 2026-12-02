@@ -83,16 +83,16 @@ class _MainShellState extends State<MainShell> {
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
               child: Row(
                 children: [
-                  const LogoBadge(ukuran: 44),
+                  const LogoBadge(ukuran: 44, diAtasGelap: true),
                   const SizedBox(width: 11),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('Info Warga', style: TextStyle(fontSize: 17.5, fontWeight: FontWeight.w800, color: kTinta)),
+                        const Text('Info Warga', style: TextStyle(fontSize: 17.5, fontWeight: FontWeight.w800, color: Colors.white)),
                         Text(
                           rt == null ? 'Aplikasi Warga' : 'Aplikasi Warga • RT ${rt.nomorRt} / RW ${rt.nomorRw}',
-                          style: const TextStyle(fontSize: 11.5, color: kAbu),
+                          style: TextStyle(fontSize: 11.5, color: Colors.white.withValues(alpha: 0.75)),
                           overflow: TextOverflow.ellipsis,
                         ),
                       ],
@@ -103,7 +103,7 @@ class _MainShellState extends State<MainShell> {
                     child: Badge(
                       isLabelVisible: _belumDibaca > 0,
                       label: Text('$_belumDibaca'),
-                      child: const Icon(Icons.notifications_rounded, color: kTinta, size: 22),
+                      child: const Icon(Icons.notifications_rounded, color: Colors.white, size: 22),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -111,7 +111,12 @@ class _MainShellState extends State<MainShell> {
                     onTap: () => _keTab(5),
                     child: Container(
                       padding: const EdgeInsets.all(2.2),
-                      decoration: const BoxDecoration(gradient: gradBiru, shape: BoxShape.circle),
+                      decoration: BoxDecoration(
+                        gradient: gradBiru,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.white.withValues(alpha: 0.45), width: 1.2),
+                        boxShadow: [BoxShadow(color: const Color(0xFF38BDF8).withValues(alpha: 0.45), blurRadius: 12, offset: const Offset(0, 4))],
+                      ),
                       child: Container(
                         width: 38,
                         height: 38,
@@ -153,19 +158,19 @@ class _MainShellState extends State<MainShell> {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(26),
               boxShadow: [
-                BoxShadow(color: const Color(0xFF0B1B33).withValues(alpha: 0.16), blurRadius: 24, offset: const Offset(0, 10)),
+                BoxShadow(color: const Color(0xFF0B1B33).withValues(alpha: 0.35), blurRadius: 24, offset: const Offset(0, 10)),
               ],
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(26),
               child: BackdropFilter(
-                filter: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                filter: ui.ImageFilter.blur(sigmaX: 22, sigmaY: 22),
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.55),
+                    color: Colors.white.withValues(alpha: 0.16),
                     borderRadius: BorderRadius.circular(26),
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.65)),
+                    border: Border.all(color: Colors.white.withValues(alpha: 0.38)),
                   ),
                   child: Row(
               children: [
@@ -217,17 +222,16 @@ class _ItemNav extends StatelessWidget {
                 curve: Curves.easeOutCubic,
                 padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 5),
                 decoration: BoxDecoration(
-                  gradient: aktif ? gradBiru : null,
-                  color: aktif ? null : Colors.transparent,
+                  color: aktif ? Colors.white : Colors.transparent,
                   borderRadius: BorderRadius.circular(999),
                   boxShadow: aktif
-                      ? [BoxShadow(color: kBiru.withValues(alpha: 0.35), blurRadius: 10, offset: const Offset(0, 4))]
+                      ? [BoxShadow(color: Colors.white.withValues(alpha: 0.45), blurRadius: 12, offset: const Offset(0, 4))]
                       : null,
                 ),
                 child: Badge(
                   isLabelVisible: lencana > 0,
                   label: Text('$lencana'),
-                  child: Icon(ikon, size: 21, color: aktif ? Colors.white : const Color(0xFF7186AD)),
+                  child: Icon(ikon, size: 21, color: aktif ? kBiruGelap : Colors.white.withValues(alpha: 0.78)),
                 ),
               ),
               const SizedBox(height: 3),
@@ -236,7 +240,7 @@ class _ItemNav extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 10.5,
                   fontWeight: aktif ? FontWeight.w800 : FontWeight.w500,
-                  color: aktif ? kBiru : const Color(0xFF7186AD),
+                  color: aktif ? Colors.white : Colors.white.withValues(alpha: 0.62),
                 ),
               ),
             ],
@@ -256,10 +260,11 @@ class _TombolKepala extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Colors.white.withValues(alpha: 0.16),
         shape: BoxShape.circle,
+        border: Border.all(color: Colors.white.withValues(alpha: 0.28)),
         boxShadow: [
-          BoxShadow(color: const Color(0xFF0B1B33).withValues(alpha: 0.08), blurRadius: 12, offset: const Offset(0, 4)),
+          BoxShadow(color: const Color(0xFF0B1B33).withValues(alpha: 0.18), blurRadius: 12, offset: const Offset(0, 4)),
         ],
       ),
       child: Material(
@@ -305,17 +310,18 @@ class _LatarAppState extends State<_LatarApp> with SingleTickerProviderStateMixi
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    colors: const [Color(0xFFC9DEFF), Color(0xFFEAF2FF), Color(0xFFD3E5FF)],
-                    stops: const [0, 0.5, 1],
-                    begin: Alignment(-1 + 0.4 * t, -1),
-                    end: Alignment(1, 1 - 0.4 * t),
+                    colors: const [Color(0xFF172554), Color(0xFF1E40AF), Color(0xFF2563EB), Color(0xFF1E3A8A)],
+                    stops: const [0, 0.45, 0.78, 1],
+                    begin: Alignment(-1 + 0.35 * t, -1),
+                    end: Alignment(1, 1 - 0.35 * t),
                   ),
                 ),
               ),
             ),
-            Positioned(top: -60 + 22 * t, right: -40 + 14 * t, child: const _Gelembung(ukuran: 190, warna: Color(0x297DD3FC))),
-            Positioned(top: 240 - 18 * t, left: -70 + 12 * t, child: const _Gelembung(ukuran: 150, warna: Color(0x1F2563EB))),
-            Positioned(bottom: -50 + 16 * t, right: 30 - 10 * t, child: const _Gelembung(ukuran: 130, warna: Color(0x24FFFFFF))),
+            Positioned(top: -60 + 22 * t, right: -40 + 14 * t, child: const _Gelembung(ukuran: 200, warna: Color(0x4D38BDF8))),
+            Positioned(top: 240 - 18 * t, left: -70 + 12 * t, child: const _Gelembung(ukuran: 150, warna: Color(0x14FFFFFF))),
+            Positioned(bottom: -50 + 16 * t, right: 30 - 10 * t, child: const _Gelembung(ukuran: 150, warna: Color(0x3860A5FA))),
+            Positioned(bottom: 190 + 14 * t, left: -50 + 10 * t, child: const _Gelembung(ukuran: 90, warna: Color(0x297DD3FC))),
           ],
         );
       },

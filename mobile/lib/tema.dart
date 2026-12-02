@@ -184,13 +184,14 @@ class JudulSeksi extends StatelessWidget {
   final String teks;
   final String? aksiLabel;
   final VoidCallback? onAksi;
-  const JudulSeksi({super.key, required this.teks, this.aksiLabel, this.onAksi});
+  final bool terang;
+  const JudulSeksi({super.key, required this.teks, this.aksiLabel, this.onAksi, this.terang = false});
 
   @override
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Expanded(child: Text(teks, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: kTinta))),
+        Expanded(child: Text(teks, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: terang ? Colors.white : kTinta))),
         if (aksiLabel != null)
           TextButton(
             onPressed: onAksi,
@@ -198,8 +199,8 @@ class JudulSeksi extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(aksiLabel!, style: const TextStyle(fontWeight: FontWeight.w700, color: kBiru)),
-                const Icon(Icons.chevron_right, size: 16, color: kBiru),
+                Text(aksiLabel!, style: TextStyle(fontWeight: FontWeight.w700, color: terang ? Colors.white : kBiru)),
+                Icon(Icons.chevron_right, size: 16, color: terang ? Colors.white : kBiru),
               ],
             ),
           ),
@@ -840,6 +841,7 @@ class KeadaanKosong extends StatelessWidget {
   final String pesan;
   final String? aksiLabel;
   final VoidCallback? onAksi;
+  final bool gelap;
   const KeadaanKosong({
     super.key,
     required this.ikon,
@@ -848,6 +850,7 @@ class KeadaanKosong extends StatelessWidget {
     required this.pesan,
     this.aksiLabel,
     this.onAksi,
+    this.gelap = false,
   });
 
   @override
@@ -870,11 +873,11 @@ class KeadaanKosong extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 20),
-        Text(judul, textAlign: TextAlign.center, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: kTinta)),
+        Text(judul, textAlign: TextAlign.center, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: gelap ? Colors.white : kTinta)),
         const SizedBox(height: 6),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 40),
-          child: Text(pesan, textAlign: TextAlign.center, style: const TextStyle(color: kAbu, fontSize: 13.5, height: 1.5)),
+          child: Text(pesan, textAlign: TextAlign.center, style: TextStyle(color: gelap ? Colors.white.withValues(alpha: 0.78) : kAbu, fontSize: 13.5, height: 1.5)),
         ),
         if (aksiLabel != null && onAksi != null) ...[
           const SizedBox(height: 20),

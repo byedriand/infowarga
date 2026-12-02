@@ -70,6 +70,7 @@ class _BeritaScreenState extends State<BeritaScreen> {
                 ? const KerangkaDaftar()
                 : _list.isEmpty
                     ? const KeadaanKosong(
+                        gelap: true,
                         ikon: Icons.newspaper_rounded,
                         gradien: gradOranye,
                         judul: 'Belum Ada Berita Penting',

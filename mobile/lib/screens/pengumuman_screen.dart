@@ -70,6 +70,7 @@ class _PengumumanScreenState extends State<PengumumanScreen> {
                 ? const KerangkaDaftar()
                 : _list.isEmpty
                     ? const KeadaanKosong(
+                        gelap: true,
                         ikon: Icons.campaign_rounded,
                         gradien: gradBiru,
                         judul: 'Belum Ada Pengumuman',
