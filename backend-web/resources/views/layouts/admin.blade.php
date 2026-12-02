@@ -139,24 +139,26 @@
 
   {{-- ============ KONTEN ============ --}}
   <div class="flex-1 min-w-0 flex flex-col">
-    <header class="sticky top-0 z-20 bg-[#EDF2FA]/85 backdrop-blur-md border-b border-slate-200/70">
-      <div class="max-w-[1440px] mx-auto w-full px-5 lg:px-8 py-4 flex items-center gap-4">
+    <header class="sisi sticky top-0 z-20 overflow-hidden shadow-lg shadow-blue-950/25">
+      <div class="kisi absolute inset-0 pointer-events-none"></div>
+      <div class="absolute -top-24 right-32 w-72 h-72 rounded-full bg-sky-400/25 blur-3xl pointer-events-none"></div>
+      <div class="relative max-w-[1440px] mx-auto w-full px-5 lg:px-8 py-4 flex items-center gap-4">
         <div class="min-w-0">
-          <h1 class="text-lg lg:text-xl font-extrabold text-slate-900 truncate">@yield('judul', 'Dashboard')</h1>
-          <p class="text-xs text-slate-500 font-medium">{{ now()->locale('id')->translatedFormat('l, d F Y') }}</p>
+          <h1 class="text-lg lg:text-xl font-extrabold text-white truncate">@yield('judul', 'Dashboard')</h1>
+          <p class="text-xs text-blue-200 font-medium">{{ now()->locale('id')->translatedFormat('l, d F Y') }}</p>
         </div>
         <div class="ml-auto flex items-center gap-3">
-          <span class="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold bg-white border border-slate-200 text-blue-800 rounded-full px-3 py-1.5 shadow-sm">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/></svg>
+          <span class="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold bg-white/10 border border-white/20 text-blue-50 rounded-full px-3 py-1.5 backdrop-blur">
+            <svg class="w-3.5 h-3.5 text-sky-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/></svg>
             {{ auth()->user()->rt->label() }}
           </span>
-          <a href="{{ route('admin.profil.edit') }}" class="flex items-center gap-2.5 bg-white border border-slate-200 hover:border-blue-300 rounded-full pl-1.5 pr-3.5 py-1.5 shadow-sm transition-all" title="Ubah profil">
+          <a href="{{ route('admin.profil.edit') }}" class="flex items-center gap-2.5 bg-white/10 border border-white/20 hover:bg-white/20 rounded-full pl-1.5 pr-3.5 py-1.5 backdrop-blur transition-all" title="Ubah profil">
             @if(auth()->user()->foto_url)
-            <img src="{{ auth()->user()->foto_url }}" alt="Foto {{ auth()->user()->nama }}" class="w-7 h-7 rounded-full object-cover">
+            <img src="{{ auth()->user()->foto_url }}" alt="Foto {{ auth()->user()->nama }}" class="w-7 h-7 rounded-full object-cover ring-2 ring-white/40">
             @else
-            <span class="w-7 h-7 rounded-full bg-gradient-to-br from-sky-400 to-blue-700 text-white flex items-center justify-center text-xs font-extrabold">{{ strtoupper(substr(auth()->user()->nama, 0, 1)) }}</span>
+            <span class="w-7 h-7 rounded-full bg-gradient-to-br from-sky-400 to-blue-700 text-white flex items-center justify-center text-xs font-extrabold ring-2 ring-white/40">{{ strtoupper(substr(auth()->user()->nama, 0, 1)) }}</span>
             @endif
-            <span class="text-xs font-bold text-slate-700 hidden lg:block">{{ auth()->user()->nama }}</span>
+            <span class="text-xs font-bold text-white hidden lg:block">{{ auth()->user()->nama }}</span>
           </a>
         </div>
       </div>
