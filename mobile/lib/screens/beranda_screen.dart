@@ -583,11 +583,11 @@ class _KartuMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.94),
+        gradient: gradien,
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: Colors.white),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.25)),
         boxShadow: [
-          BoxShadow(color: const Color(0xFF172554).withValues(alpha: 0.25), blurRadius: 16, offset: const Offset(0, 8)),
+          BoxShadow(color: warna.withValues(alpha: 0.45), blurRadius: 16, offset: const Offset(0, 8)),
         ],
       ),
       child: Material(
@@ -598,17 +598,31 @@ class _KartuMenu extends StatelessWidget {
           onTap: onTekan,
           child: Stack(
             children: [
+              Positioned(
+                top: -18,
+                right: -10,
+                child: Icon(ikon, size: 84, color: Colors.white.withValues(alpha: 0.10)),
+              ),
               Padding(
                 padding: const EdgeInsets.all(15),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    UbinIkon(ikon: ikon, gradien: gradien, ukuran: 50, ikonUkuran: 24),
+                    Container(
+                      width: 50,
+                      height: 50,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.20),
+                        borderRadius: BorderRadius.circular(15),
+                        border: Border.all(color: Colors.white.withValues(alpha: 0.30)),
+                      ),
+                      child: Icon(ikon, color: Colors.white, size: 24),
+                    ),
                     const SizedBox(height: 11),
-                    Text(judul, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: kTinta)),
+                    Text(judul, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: Colors.white)),
                     const SizedBox(height: 1),
-                    Text(sub, style: const TextStyle(color: kAbu, fontSize: 11.5), maxLines: 1, overflow: TextOverflow.ellipsis),
+                    Text(sub, style: TextStyle(color: Colors.white.withValues(alpha: 0.82), fontSize: 11.5), maxLines: 1, overflow: TextOverflow.ellipsis),
                   ],
                 ),
               ),
@@ -617,8 +631,12 @@ class _KartuMenu extends StatelessWidget {
                 bottom: 12,
                 child: Container(
                   padding: const EdgeInsets.all(6),
-                  decoration: BoxDecoration(color: warna.withValues(alpha: 0.13), shape: BoxShape.circle),
-                  child: Icon(Icons.arrow_forward_rounded, size: 14, color: warna),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.22),
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white.withValues(alpha: 0.30)),
+                  ),
+                  child: const Icon(Icons.arrow_forward_rounded, size: 14, color: Colors.white),
                 ),
               ),
             ],
