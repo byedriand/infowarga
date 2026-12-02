@@ -65,7 +65,7 @@
             </span>
             <span class="min-w-0">
               <span class="block font-extrabold text-[15px] leading-tight truncate">{{ auth()->user()->nama }}</span>
-              <span class="inline-flex items-center gap-1 mt-1.5 text-[10.5px] font-bold bg-sky-400/20 border border-sky-200/30 text-sky-100 rounded-full px-2 py-0.5">
+              <span class="inline-flex items-center gap-1 mt-1.5 text-[10px] font-bold whitespace-nowrap bg-sky-400/20 border border-sky-200/30 text-sky-100 rounded-full px-2 py-0.5">
                 <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/></svg>
                 {{ auth()->user()->peran === 'pak_rt' ? 'Pak RT — Admin Utama' : 'Sekretaris RT' }}
               </span>
