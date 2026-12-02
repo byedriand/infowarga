@@ -26,7 +26,7 @@
   <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center shadow-md shadow-amber-500/30 shrink-0">
     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/></svg>
   </span>
-  <p class="leading-relaxed">Anda masuk sebagai Sekretaris RT. Sesuai ketentuan, <b>isi aspirasi warga bersifat rahasia</b> dan hanya dapat dilihat Pak RT. Anda tetap dapat memantau jumlah dan status aspirasi.</p>
+  <p class="leading-relaxed">Anda masuk sebagai Sekretaris RT. <b>Isi aspirasi warga bersifat rahasia</b> dan hanya dapat dibuka Pak RT. Dari halaman ini Anda dapat memantau jumlah dan status aspirasi, sementara publikasi pengumuman dan berita penting tetap dapat Anda kelola.</p>
 </div>
 @endif
 
