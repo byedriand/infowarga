@@ -23,10 +23,28 @@ class _BerandaScreenState extends State<BerandaScreen> {
   bool _memuat = true;
   String? _galat;
 
+  Timer? _penjagaWaktu;
+  String _sapaanTerakhir = '';
+
   @override
   void initState() {
     super.initState();
+    _sapaanTerakhir = _sapaan();
+    // Cek tiap 30 detik; layar hanya dibangun ulang saat sapaannya
+    // benar-benar berganti (mis. sore -> malam pukul 18.00).
+    _penjagaWaktu = Timer.periodic(const Duration(seconds: 30), (_) {
+      final sekarang = _sapaan();
+      if (mounted && sekarang != _sapaanTerakhir) {
+        setState(() => _sapaanTerakhir = sekarang);
+      }
+    });
     _muat();
+  }
+
+  @override
+  void dispose() {
+    _penjagaWaktu?.cancel();
+    super.dispose();
   }
 
   Future<T?> _aman<T>(Future<T> f) async {
@@ -61,12 +79,24 @@ class _BerandaScreenState extends State<BerandaScreen> {
 
   String _tgl(DateTime t) => DateFormat('d MMM y', 'id_ID').format(t);
 
+  // Sapaan mengikuti jam perangkat secara real-time:
+  // pagi 04.00-10.59, siang 11.00-14.59, sore 15.00-17.59,
+  // malam 18.00-03.59.
   String _sapaan() {
     final jam = DateTime.now().hour;
-    if (jam < 11) return 'Selamat pagi';
-    if (jam < 15) return 'Selamat siang';
-    if (jam < 19) return 'Selamat sore';
+    if (jam >= 4 && jam < 11) return 'Selamat pagi';
+    if (jam >= 11 && jam < 15) return 'Selamat siang';
+    if (jam >= 15 && jam < 18) return 'Selamat sore';
     return 'Selamat malam';
+  }
+
+  /// Ikon + warna cahaya sesuai waktu: fajar, matahari, senja, bulan.
+  (IconData, Color) _ikonWaktu() {
+    final jam = DateTime.now().hour;
+    if (jam >= 4 && jam < 11) return (Icons.wb_twilight_rounded, const Color(0xFFFCD34D));
+    if (jam >= 11 && jam < 15) return (Icons.wb_sunny_rounded, const Color(0xFFFBBF24));
+    if (jam >= 15 && jam < 18) return (Icons.wb_twilight_rounded, const Color(0xFFFB923C));
+    return (Icons.nightlight_round, const Color(0xFFA5B4FC));
   }
 
   void _bukaBerita(Berita b) {
@@ -142,9 +172,41 @@ class _BerandaScreenState extends State<BerandaScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              _sapaan(),
-                              style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 13, fontWeight: FontWeight.w600),
+                            Builder(
+                              builder: (context) {
+                                final (ikon, warna) = _ikonWaktu();
+                                return Row(
+                                  children: [
+                                    Container(
+                                      width: 30,
+                                      height: 30,
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        color: Colors.white.withValues(alpha: 0.16),
+                                        border: Border.all(color: Colors.white.withValues(alpha: 0.30)),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: warna.withValues(alpha: 0.45),
+                                            blurRadius: 12,
+                                            offset: const Offset(0, 4),
+                                          ),
+                                        ],
+                                      ),
+                                      child: Icon(ikon, size: 17, color: warna),
+                                    ),
+                                    const SizedBox(width: 9),
+                                    Text(
+                                      _sapaan(),
+                                      style: TextStyle(
+                                        color: Colors.white.withValues(alpha: 0.90),
+                                        fontSize: 13.5,
+                                        fontWeight: FontWeight.w700,
+                                        letterSpacing: 0.2,
+                                      ),
+                                    ),
+                                  ],
+                                );
+                              },
                             ),
                             const SizedBox(height: 3),
                             Text(
