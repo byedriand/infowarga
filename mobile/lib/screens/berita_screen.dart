@@ -55,7 +55,7 @@ class _BeritaScreenState extends State<BeritaScreen> {
           child: Muncul(
             child: KepalaLayar(
               ikon: Icons.newspaper_rounded,
-              gradien: gradOranye,
+              gradien: gradBerita,
               judul: 'Berita Penting',
               sub: 'Duka, keamanan, darurat & fasilitas — hanya yang terverifikasi Pak RT.',
               chip: !_memuat && _list.isNotEmpty ? '${_list.length} berita' : null,
@@ -72,7 +72,7 @@ class _BeritaScreenState extends State<BeritaScreen> {
                     ? const KeadaanKosong(
                         gelap: true,
                         ikon: Icons.newspaper_rounded,
-                        gradien: gradOranye,
+                        gradien: gradBerita,
                         judul: 'Belum Ada Berita Penting',
                         pesan: 'Berita duka, keamanan, darurat, dan fasilitas yang sudah terverifikasi Pak RT akan tampil di sini.',
                       )

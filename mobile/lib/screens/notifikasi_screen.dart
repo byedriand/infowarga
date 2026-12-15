@@ -62,10 +62,10 @@ class _NotifikasiScreenState extends State<NotifikasiScreen> {
   }
 
   (IconData, Gradient) _gaya(String jenis) => switch (jenis) {
-        'berita_penting' => (Icons.newspaper_rounded, gradOranye),
-        'status_aspirasi' => (Icons.forum_rounded, gradHijau),
+        'berita_penting' => (Icons.newspaper_rounded, gradBerita),
+        'status_aspirasi' => (Icons.forum_rounded, gradAspirasi),
         'pengumuman' => (Icons.campaign_rounded, gradBiru),
-        _ => (Icons.notifications_rounded, gradUngu),
+        _ => (Icons.notifications_rounded, gradNotifikasi),
       };
 
   @override
@@ -78,7 +78,7 @@ class _NotifikasiScreenState extends State<NotifikasiScreen> {
           child: Muncul(
             child: KepalaLayar(
               ikon: Icons.notifications_rounded,
-              gradien: gradUngu,
+              gradien: gradNotifikasi,
               judul: 'Notifikasi',
               sub: 'Pengumuman baru, berita penting & perubahan status aspirasimu.',
               chip: !_memuat && _belumDibaca > 0 ? '$_belumDibaca baru' : null,
@@ -117,7 +117,7 @@ class _NotifikasiScreenState extends State<NotifikasiScreen> {
                     ? const KeadaanKosong(
                         gelap: true,
                         ikon: Icons.notifications_rounded,
-                        gradien: gradUngu,
+                        gradien: gradNotifikasi,
                         judul: 'Belum Ada Notifikasi',
                         pesan: 'Notifikasi pengumuman baru, berita penting, dan perubahan status aspirasimu akan muncul di sini.',
                       )
@@ -142,7 +142,7 @@ class _NotifikasiScreenState extends State<NotifikasiScreen> {
                               child: Muncul(
                               tundaMs: (i * 60).clamp(0, 360),
                               child: Material(
-                                color: n.sudahDibaca ? Colors.white : const Color(0xFFEFF6FF),
+                                color: Colors.transparent,
                                 borderRadius: BorderRadius.circular(18),
                                 child: InkWell(
                                   borderRadius: BorderRadius.circular(18),
@@ -161,7 +161,7 @@ class _NotifikasiScreenState extends State<NotifikasiScreen> {
                                   },
                                   child: Container(
                                     padding: const EdgeInsets.all(14),
-                                    decoration: kartuPutih(radius: 18),
+                                    decoration: kartuKaca(radius: 18, sorot: !n.sudahDibaca),
                                     child: Row(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
@@ -173,16 +173,28 @@ class _NotifikasiScreenState extends State<NotifikasiScreen> {
                                             children: [
                                               Text(
                                                 n.judul,
-                                                style: TextStyle(fontWeight: n.sudahDibaca ? FontWeight.w600 : FontWeight.w800, color: kTinta),
+                                                style: TextStyle(
+                                                  fontWeight: n.sudahDibaca ? FontWeight.w600 : FontWeight.w800,
+                                                  color: Colors.white.withValues(alpha: n.sudahDibaca ? 0.88 : 1),
+                                                  fontSize: 14,
+                                                ),
                                               ),
                                               const SizedBox(height: 2),
-                                              Text(n.pesan, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFF475569), fontSize: 13, height: 1.35)),
-                                              const SizedBox(height: 4),
+                                              Text(
+                                                n.pesan,
+                                                maxLines: 2,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: TextStyle(color: Colors.white.withValues(alpha: 0.72), fontSize: 13, height: 1.35),
+                                              ),
+                                              const SizedBox(height: 5),
                                               Row(
                                                 children: [
-                                                  const Icon(Icons.schedule_rounded, size: 12.5, color: kAbu),
+                                                  const Icon(Icons.schedule_rounded, size: 12.5, color: Color(0xFF7DD3FC)),
                                                   const SizedBox(width: 4),
-                                                  Text(DateFormat('d MMM y • HH:mm', 'id_ID').format(n.waktu), style: const TextStyle(color: kAbu, fontSize: 11.5)),
+                                                  Text(
+                                                    DateFormat('d MMM y • HH:mm', 'id_ID').format(n.waktu),
+                                                    style: TextStyle(color: Colors.white.withValues(alpha: 0.60), fontSize: 11.5),
+                                                  ),
                                                 ],
                                               ),
                                             ],
@@ -193,7 +205,13 @@ class _NotifikasiScreenState extends State<NotifikasiScreen> {
                                             margin: const EdgeInsets.only(top: 5),
                                             width: 9,
                                             height: 9,
-                                            decoration: const BoxDecoration(color: kBiru, shape: BoxShape.circle),
+                                            decoration: BoxDecoration(
+                                              color: const Color(0xFFFF4D4D),
+                                              shape: BoxShape.circle,
+                                              boxShadow: [
+                                                BoxShadow(color: const Color(0xFFFF4D4D).withValues(alpha: 0.60), blurRadius: 8),
+                                              ],
+                                            ),
                                           ),
                                       ],
                                     ),

@@ -17,11 +17,53 @@ const gradBiru = LinearGradient(
   end: Alignment.bottomRight,
 );
 
+/// Gradasi kepala tab — satu keluarga biru profesional, dibedakan
+/// rona cahayanya saja (selaras ubin menu beranda).
+const gradBerita = LinearGradient(
+  colors: [Color(0xFF1D4ED8), Color(0xFF2563EB), Color(0xFF6366F1)],
+  begin: Alignment.topLeft,
+  end: Alignment.bottomRight,
+);
+
+const gradAspirasi = LinearGradient(
+  colors: [Color(0xFF3730A3), Color(0xFF4F46E5), Color(0xFF818CF8)],
+  begin: Alignment.topLeft,
+  end: Alignment.bottomRight,
+);
+
+const gradNotifikasi = LinearGradient(
+  colors: [Color(0xFF155E75), Color(0xFF0891B2), Color(0xFF22D3EE)],
+  begin: Alignment.topLeft,
+  end: Alignment.bottomRight,
+);
+
 const gradMerah = LinearGradient(
   colors: [Color(0xFFB91C1C), Color(0xFFDC2626), Color(0xFFF97316)],
   begin: Alignment.topLeft,
   end: Alignment.bottomRight,
 );
+
+/// Kartu kaca gelap di atas latar biru pekat (daftar notifikasi):
+/// gradasi putih tembus cahaya, tepi terang, bayangan navy.
+BoxDecoration kartuKaca({double radius = 18, bool sorot = false}) => BoxDecoration(
+      gradient: LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [
+          Colors.white.withValues(alpha: sorot ? 0.20 : 0.14),
+          Colors.white.withValues(alpha: 0.07),
+        ],
+      ),
+      borderRadius: BorderRadius.circular(radius),
+      border: Border.all(color: Colors.white.withValues(alpha: sorot ? 0.42 : 0.22)),
+      boxShadow: [
+        BoxShadow(
+          color: const Color(0xFF0B1B33).withValues(alpha: 0.30),
+          blurRadius: 18,
+          offset: const Offset(0, 8),
+        ),
+      ],
+    );
 
 BoxDecoration kartuPutih({double radius = 20}) => BoxDecoration(
       color: const Color(0xFFF7FAFF),
@@ -181,7 +223,7 @@ Color warnaKategoriBerita(String k) => switch (k) {
       'duka' => const Color(0xFF475569),
       'keamanan' => const Color(0xFF2563EB),
       'darurat' => const Color(0xFFDC2626),
-      'fasilitas' => const Color(0xFFD97706),
+      'fasilitas' => const Color(0xFF0891B2),
       _ => kAbu,
     };
 
@@ -462,8 +504,14 @@ class KepalaLayar extends StatelessWidget {
               children: [
                 Container(
                   padding: const EdgeInsets.all(11),
-                  decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(15)),
-                  child: Icon(ikon, color: Colors.white, size: 25),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(15),
+                    boxShadow: [
+                      BoxShadow(color: Colors.black.withValues(alpha: 0.18), blurRadius: 12, offset: const Offset(0, 5)),
+                    ],
+                  ),
+                  child: Icon(ikon, color: bayang, size: 25),
                 ),
                 const SizedBox(width: 13),
                 Expanded(

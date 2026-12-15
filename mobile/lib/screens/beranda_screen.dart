@@ -1188,11 +1188,16 @@ class _KartuMenuState extends State<_KartuMenu> with SingleTickerProviderStateMi
                 style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: Colors.white, letterSpacing: 0.2),
               ),
               const SizedBox(height: 1),
-              Text(
-                widget.sub,
-                style: TextStyle(color: Colors.white.withValues(alpha: 0.75), fontSize: 11.5),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+              // Ruang kanan disisakan untuk lingkaran panah di pojok
+              // bawah, agar teks sub tidak tertutup panah.
+              Padding(
+                padding: const EdgeInsets.only(right: 38),
+                child: Text(
+                  widget.sub,
+                  style: TextStyle(color: Colors.white.withValues(alpha: 0.75), fontSize: 11.5),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
             ],
           ),

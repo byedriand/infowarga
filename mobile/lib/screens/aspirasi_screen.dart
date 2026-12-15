@@ -67,14 +67,14 @@ class _AspirasiScreenState extends State<AspirasiScreen> {
           child: Muncul(
             child: KepalaLayar(
               ikon: Icons.forum_rounded,
-              gradien: gradHijau,
+              gradien: gradAspirasi,
               judul: 'Aspirasi Warga',
               sub: 'Sampaikan masukan & aduan RT/RW ke Pak RT.',
               kanan: FilledButton.icon(
                 onPressed: _baru,
                 style: FilledButton.styleFrom(
                   backgroundColor: Colors.white,
-                  foregroundColor: const Color(0xFF047857),
+                  foregroundColor: const Color(0xFF4338CA),
                   padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
                 ),
@@ -93,7 +93,7 @@ class _AspirasiScreenState extends State<AspirasiScreen> {
                 Expanded(
                   child: _KartuRingkasan(
                     ikon: Icons.hourglass_top_rounded,
-                    gradien: gradOranye,
+                    gradien: gradNotifikasi,
                     angka: '$_nBerlangsung',
                     label: 'Sedang Diproses',
                   ),
@@ -102,7 +102,7 @@ class _AspirasiScreenState extends State<AspirasiScreen> {
                 Expanded(
                   child: _KartuRingkasan(
                     ikon: Icons.check_circle_rounded,
-                    gradien: gradHijau,
+                    gradien: gradAspirasi,
                     angka: '$_nSelesai',
                     label: 'Sudah Selesai',
                   ),
@@ -163,7 +163,7 @@ class _AspirasiScreenState extends State<AspirasiScreen> {
                     ? KeadaanKosong(
                         gelap: true,
                         ikon: _modeArsip ? Icons.archive_rounded : Icons.forum_rounded,
-                        gradien: gradHijau,
+                        gradien: gradAspirasi,
                         judul: _modeArsip ? 'Arsip Masih Kosong' : 'Belum Ada Aspirasi',
                         pesan: _modeArsip
                             ? 'Aspirasi yang sudah selesai bisa kamu arsipkan dari halaman detailnya agar daftarmu tetap rapi.'
