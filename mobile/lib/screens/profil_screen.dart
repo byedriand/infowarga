@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import '../models/models.dart';
 import '../services/api_service.dart';
@@ -12,13 +14,25 @@ class ProfilScreen extends StatefulWidget {
   State<ProfilScreen> createState() => _ProfilScreenState();
 }
 
-class _ProfilScreenState extends State<ProfilScreen> {
+class _ProfilScreenState extends State<ProfilScreen> with SingleTickerProviderStateMixin {
   Pengguna? _saya;
+  bool _tekanUbah = false;
+  bool _tekanKeluar = false;
+
+  // Satu pengendali untuk sapuan kilau & denyut cahaya seluruh layar.
+  late final AnimationController _anim =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 5200))..repeat();
 
   @override
   void initState() {
     super.initState();
     _muat();
+  }
+
+  @override
+  void dispose() {
+    _anim.dispose();
+    super.dispose();
   }
 
   void _muat() {
@@ -63,192 +77,409 @@ class _ProfilScreenState extends State<ProfilScreen> {
         padding: EdgeInsets.fromLTRB(16, 4, 16, 0),
         child: Column(
           children: [
-            BlokKerangka(tinggi: 190, radius: 24),
+            BlokKerangka(tinggi: 210, radius: 24),
             SizedBox(height: 16),
-            BlokKerangka(tinggi: 210, radius: 20),
+            BlokKerangka(tinggi: 240, radius: 20),
           ],
         ),
       );
     }
     final rt = s.rt;
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
-      children: [
-        Muncul(
+    return AnimatedBuilder(
+      animation: _anim,
+      builder: (context, _) {
+        final fase = _anim.value;
+        final kilau = fase < 0.20 ? fase / 0.20 : -1.0;
+        final denyut = 0.5 + 0.5 * math.sin(fase * 2 * math.pi);
+        return ListView(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
+          children: [
+            Muncul(child: _kartuKepala(s, rt, kilau, denyut)),
+            const SizedBox(height: 16),
+            Muncul(
+              tundaMs: 90,
+              child: _kartuKaca(
+                radius: 20,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                  child: Column(
+                    children: [
+                      _baris(Icons.badge_rounded, const Color(0xFF38BDF8), 'Peran', 'Warga', denyut),
+                      _garis(),
+                      _baris(Icons.home_work_rounded, const Color(0xFF60A5FA), 'Wilayah', rt?.label ?? '-', denyut),
+                      _garis(),
+                      _baris(Icons.house_rounded, const Color(0xFF818CF8), 'Nomor Rumah', s.nomorRumah ?? '-', denyut),
+                      _garis(),
+                      _baris(Icons.phone_rounded, const Color(0xFF22D3EE), 'Nomor HP', s.nomorHp ?? '-', denyut),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 14),
+            Muncul(tundaMs: 130, child: _tombolUbah(kilau)),
+            const SizedBox(height: 12),
+            Muncul(tundaMs: 160, child: _tombolKeluar()),
+          ],
+        );
+      },
+    );
+  }
+
+  /// Kartu kaca biru gelap — bahasa visual yang sama dengan ubin menu
+  /// beranda & dock: blur latar, gradien kaca, tepi bercahaya.
+  Widget _kartuKaca({required double radius, required Widget child}) {
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(radius),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF38BDF8).withValues(alpha: 0.14),
+            blurRadius: 24,
+            offset: const Offset(0, 10),
+          ),
+          BoxShadow(
+            color: const Color(0xFF0B1B33).withValues(alpha: 0.35),
+            blurRadius: 18,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(radius),
+        child: BackdropFilter(
+          filter: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16),
           child: Container(
             decoration: BoxDecoration(
-              gradient: gradBiru,
-              borderRadius: BorderRadius.circular(24),
-              boxShadow: [BoxShadow(color: kBiru.withValues(alpha: 0.35), blurRadius: 18, offset: const Offset(0, 8))],
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Colors.white.withValues(alpha: 0.18),
+                  Colors.white.withValues(alpha: 0.06),
+                ],
+              ),
+              borderRadius: BorderRadius.circular(radius),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.30)),
             ),
             child: Stack(
               children: [
                 Positioned(
-                  top: -44,
-                  right: -24,
+                  top: 0,
+                  left: 18,
+                  right: 18,
                   child: Container(
-                    width: 140,
-                    height: 140,
-                    decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: 0.10)),
-                  ),
-                ),
-                Positioned(
-                  bottom: -56,
-                  left: -20,
-                  child: Container(
-                    width: 120,
-                    height: 120,
-                    decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: 0.07)),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: Column(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(3),
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white.withValues(alpha: 0.55), width: 2),
-                        ),
-                        child: s.fotoUrl != null
-                            ? ClipOval(
-                                child: Image.network(
-                                  s.fotoUrl!,
-                                  width: 68,
-                                  height: 68,
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (context, error, stack) => _avatarInisial(s),
-                                ),
-                              )
-                            : _avatarInisial(s),
+                    height: 1,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [
+                          Colors.white.withValues(alpha: 0),
+                          Colors.white.withValues(alpha: 0.55),
+                          Colors.white.withValues(alpha: 0),
+                        ],
                       ),
-                      const SizedBox(height: 12),
-                      Text(s.nama, style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800)),
-                      const SizedBox(height: 2),
-                      Text(s.email, style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 13)),
-                      const SizedBox(height: 12),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.2),
-                          borderRadius: BorderRadius.circular(999),
-                          border: Border.all(color: Colors.white.withValues(alpha: 0.25)),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(Icons.location_on_rounded, size: 13, color: Colors.white),
-                            const SizedBox(width: 4),
-                            Text(
-                              rt == null ? 'Warga' : 'Warga • RT ${rt.nomorRt} / RW ${rt.nomorRw} — ${rt.namaWilayah}',
-                              style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
+                child,
               ],
             ),
           ),
         ),
-        const SizedBox(height: 16),
-        Muncul(
-          tundaMs: 90,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-            decoration: kartuPutih(radius: 20),
-            child: Column(
-              children: [
-                _baris(Icons.badge_rounded, gradBiru, 'Peran', 'Warga'),
-                const Divider(height: 1, color: kGaris),
-                _baris(Icons.home_work_rounded, gradLangit, 'Wilayah', rt?.label ?? '-'),
-                const Divider(height: 1, color: kGaris),
-                _baris(Icons.house_rounded, gradOranye, 'Nomor Rumah', s.nomorRumah ?? '-'),
-                const Divider(height: 1, color: kGaris),
-                _baris(Icons.phone_rounded, gradHijau, 'Nomor HP', s.nomorHp ?? '-'),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 14),
-        Muncul(
-          tundaMs: 130,
-          child: Container(
-            decoration: BoxDecoration(
-              gradient: gradBiru,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.25)),
-              boxShadow: [
-                BoxShadow(color: const Color(0xFF2563EB).withValues(alpha: 0.45), blurRadius: 18, offset: const Offset(0, 8)),
-              ],
-            ),
-            child: Material(
-              color: Colors.transparent,
-              borderRadius: BorderRadius.circular(18),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(18),
-                onTap: _ubahProfil,
-                child: const Padding(
-                padding: EdgeInsets.symmetric(vertical: 15),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Icons.edit_rounded, color: Colors.white, size: 19),
-                    SizedBox(width: 8),
-                    Text('Ubah Profil', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 14.5)),
-                  ],
-                ),
-              ),
-            ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 12),
-        Muncul(
-          tundaMs: 160,
-          child: Material(
-            color: const Color(0xFFFEF2F2),
-            borderRadius: BorderRadius.circular(16),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(16),
-              onTap: _keluar,
-              child: const Padding(
-                padding: EdgeInsets.symmetric(vertical: 15),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Icons.logout_rounded, color: Color(0xFFDC2626), size: 19),
-                    SizedBox(width: 8),
-                    Text('Keluar dari Akun', style: TextStyle(color: Color(0xFFDC2626), fontWeight: FontWeight.w700, fontSize: 14.5)),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
+      ),
     );
   }
 
+  Widget _kartuKepala(Pengguna s, Rt? rt, double kilau, double denyut) {
+    return _kartuKaca(
+      radius: 24,
+      child: Stack(
+        children: [
+          // Cahaya lembut di belakang avatar.
+          Positioned(
+            top: -60,
+            left: 0,
+            right: 0,
+            child: Center(
+              child: Container(
+                width: 190,
+                height: 190,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(
+                    colors: [
+                      const Color(0xFF38BDF8).withValues(alpha: 0.32 + 0.12 * denyut),
+                      const Color(0xFF38BDF8).withValues(alpha: 0),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          if (kilau >= 0) _sapuanKilau(kilau),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 24, 20, 22),
+            child: SizedBox(
+              width: double.infinity,
+              child: Column(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(2.5),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: const LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [Color(0xFF7DD3FC), Color(0xFF2563EB), Color(0xFF818CF8)],
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFF38BDF8).withValues(alpha: 0.45 + 0.20 * denyut),
+                          blurRadius: 22,
+                          offset: const Offset(0, 8),
+                        ),
+                      ],
+                    ),
+                    child: Container(
+                      padding: const EdgeInsets.all(2),
+                      decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xFF172554)),
+                      child: s.fotoUrl != null
+                          ? ClipOval(
+                              child: Image.network(
+                                s.fotoUrl!,
+                                width: 72,
+                                height: 72,
+                                fit: BoxFit.cover,
+                                errorBuilder: (context, error, stack) => _avatarInisial(s),
+                              ),
+                            )
+                          : _avatarInisial(s),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Text(
+                    s.nama,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800, letterSpacing: 0.2),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    s.email,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: Colors.white.withValues(alpha: 0.75), fontSize: 13),
+                  ),
+                  const SizedBox(height: 14),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(color: Colors.white.withValues(alpha: 0.30)),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.location_on_rounded, size: 13, color: Color(0xFF7DD3FC)),
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: Text(
+                            rt == null ? 'Warga' : 'Warga • RT ${rt.nomorRt} / RW ${rt.nomorRw} — ${rt.namaWilayah}',
+                            style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _sapuanKilau(double kilau) {
+    return Positioned.fill(
+      child: LayoutBuilder(
+        builder: (context, batas) {
+          final x = -batas.maxWidth * 0.7 + kilau * batas.maxWidth * 2.0;
+          return Transform.translate(
+            offset: Offset(x, 0),
+            child: Transform.rotate(
+              angle: -0.42,
+              child: Container(
+                width: batas.maxWidth * 0.40,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      Colors.white.withValues(alpha: 0),
+                      Colors.white.withValues(alpha: 0.12),
+                      Colors.white.withValues(alpha: 0),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _tombolUbah(double kilau) {
+    return AnimatedScale(
+      scale: _tekanUbah ? 0.97 : 1.0,
+      duration: const Duration(milliseconds: 150),
+      curve: Curves.easeOutCubic,
+      child: Container(
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFF1E3A8A), Color(0xFF2563EB), Color(0xFF38BDF8)],
+          ),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.30)),
+          boxShadow: [
+            BoxShadow(color: const Color(0xFF2563EB).withValues(alpha: 0.45), blurRadius: 20, offset: const Offset(0, 8)),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(18),
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: _ubahProfil,
+              onTapDown: (_) => setState(() => _tekanUbah = true),
+              onTapUp: (_) => setState(() => _tekanUbah = false),
+              onTapCancel: () => setState(() => _tekanUbah = false),
+              splashColor: Colors.white.withValues(alpha: 0.12),
+              highlightColor: Colors.white.withValues(alpha: 0.05),
+              child: Stack(
+                children: [
+                  if (kilau >= 0) _sapuanKilau(kilau),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 15),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.edit_rounded, color: Colors.white, size: 19),
+                        SizedBox(width: 8),
+                        Text('Ubah Profil', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 14.5)),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _tombolKeluar() {
+    return AnimatedScale(
+      scale: _tekanKeluar ? 0.97 : 1.0,
+      duration: const Duration(milliseconds: 150),
+      curve: Curves.easeOutCubic,
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.07),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: const Color(0xFFF87171).withValues(alpha: 0.45)),
+        ),
+        child: Material(
+          color: Colors.transparent,
+          borderRadius: BorderRadius.circular(18),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(18),
+            onTap: _keluar,
+            onTapDown: (_) => setState(() => _tekanKeluar = true),
+            onTapUp: (_) => setState(() => _tekanKeluar = false),
+            onTapCancel: () => setState(() => _tekanKeluar = false),
+            splashColor: const Color(0xFFF87171).withValues(alpha: 0.12),
+            highlightColor: const Color(0xFFF87171).withValues(alpha: 0.05),
+            child: const Padding(
+              padding: EdgeInsets.symmetric(vertical: 15),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.logout_rounded, color: Color(0xFFFCA5A5), size: 19),
+                  SizedBox(width: 8),
+                  Text('Keluar dari Akun', style: TextStyle(color: Color(0xFFFCA5A5), fontWeight: FontWeight.w700, fontSize: 14.5)),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _garis() => Divider(height: 1, indent: 52, color: Colors.white.withValues(alpha: 0.10));
+
   Widget _avatarInisial(Pengguna s) => Container(
-        width: 68,
-        height: 68,
-        decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.18), shape: BoxShape.circle),
+        width: 72,
+        height: 72,
+        decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.16), shape: BoxShape.circle),
         alignment: Alignment.center,
-        child: Text(inisialNama(s.nama), style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w800)),
+        child: Text(inisialNama(s.nama), style: const TextStyle(color: Colors.white, fontSize: 25, fontWeight: FontWeight.w800)),
       );
 
-  Widget _baris(IconData ikon, Gradient gradien, String label, String nilai) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 11),
+  Widget _baris(IconData ikon, Color cahaya, String label, String nilai, double denyut) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
         child: Row(
           children: [
-            UbinIkon(ikon: ikon, gradien: gradien, ukuran: 38, ikonUkuran: 18),
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Colors.white.withValues(alpha: 0.24),
+                    Colors.white.withValues(alpha: 0.09),
+                  ],
+                ),
+                borderRadius: BorderRadius.circular(13),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.32)),
+                boxShadow: [
+                  BoxShadow(
+                    color: cahaya.withValues(alpha: 0.30 + 0.16 * denyut),
+                    blurRadius: 14,
+                    offset: const Offset(0, 5),
+                  ),
+                ],
+              ),
+              child: Icon(ikon, color: Colors.white, size: 19),
+            ),
             const SizedBox(width: 12),
-            SizedBox(width: 92, child: Text(label, style: const TextStyle(color: kAbu, fontSize: 13))),
-            Expanded(child: Text(nilai, style: const TextStyle(fontWeight: FontWeight.w600, color: kTinta, fontSize: 13.5))),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    label.toUpperCase(),
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.55),
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 1.1,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    nilai,
+                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 14),
+                  ),
+                ],
+              ),
+            ),
           ],
         ),
       );
