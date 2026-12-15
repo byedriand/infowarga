@@ -50,7 +50,7 @@ Sumber informasi warga saat ini tersebar di grup WhatsApp (48%) dan pengeras sua
 |---|---|
 | ![Daftar aspirasi](docs/screenshots/web-aspirasi.png) | ![Detail aspirasi](docs/screenshots/web-detail-aspirasi.png) |
 
-**Aplikasi mobile warga** (tema biru kaca — diperbarui 2 Desember 2026):
+**Aplikasi mobile warga** (bahasa visual biru profesional — galeri sedang diperbarui ke tampilan terbaru, 15 Desember 2026):
 
 | Beranda | Berita Penting | Aspirasi warga |
 |---|---|---|
@@ -64,9 +64,10 @@ Sumber informasi warga saat ini tersebar di grup WhatsApp (48%) dan pengeras sua
 
 ### Warga (aplikasi mobile)
 
-- **Onboarding 3 slide** beranimasi + **registrasi wizard 3 langkah** berbasis alamat RT/RW; akun baru diverifikasi Pak RT sebelum aktif penuh
-- **Beranda premium**: sambutan personal, carousel sorotan berita penting & pengumuman terbaru (bingkai kaca, panah geser, jalan otomatis), menu cepat ubin gradasi, dan ringkasan aspirasi — semua di atas latar biru beranimasi dengan dock navigasi kaca
-- **Pengumuman & Berita Penting** dengan lampiran foto/dokumen, lembar detail, dan penanda penerbit (Pak RT / Sekretaris RT)
+- **Onboarding 3 slide** + **registrasi wizard 3 langkah** berbasis alamat RT/RW; akun baru diverifikasi Pak RT sebelum aktif penuh
+- **Beranda premium**: sapaan real-time mengikuti jam (pagi/siang/sore/malam berikon cuaca), carousel sorotan berita penting & pengumuman terbaru yang digeser manual dengan panah, ubin menu kaca biru berchip ikon gradasi, dan ringkasan aspirasi — di atas latar biru pekat dengan dock navigasi kaca
+- **Pengumuman & Berita Penting** dengan lampiran foto/dokumen (nama file tampil sesuai nama aslinya), lembar baca ala aplikasi berita (foto hero, isi per paragraf), dan penanda penerbit (Pak RT / Sekretaris RT)
+- **Pengalaman modern**: font Plus Jakarta Sans, umpan balik haptik, transisi tab & halaman halus, dan **tanpa animasi otomatis** — aplikasi diam sepenuhnya saat tidak disentuh, sehingga mulus di HP kelas bawah sekalipun
 - **Aspirasi berbukti**: warga menyampaikan saran/keluhan/laporan **dengan lampiran foto atau dokumen** (PDF, Word, Excel, ZIP — maks 20 MB), lalu memantau perjalanan statusnya tahap demi tahap
 - **Foto bukti dari Pak RT** pada setiap perubahan status — bisa diketuk untuk tampil layar penuh (pinch-to-zoom)
 - **Notifikasi**: tandai semua dibaca, geser untuk menghapus, bersihkan semua
@@ -141,7 +142,7 @@ Basis data mengikuti ERD proposal — **9 entitas**: RT, PENGGUNA, ASPIRASI, RIW
 
 Wilayah percontohan: RT 005 / RW 012, Jl. Pluto Utara (wilayah survei proposal).
 
-## Status Pengembangan (per 30 November 2026)
+## Status Pengembangan (per 15 Desember 2026)
 
 **Selesai & terverifikasi berjalan ujung-ke-ujung:**
 
@@ -152,13 +153,17 @@ Wilayah percontohan: RT 005 / RW 012, Jl. Pluto Utara (wilayah survei proposal).
 - [x] CRUD pengumuman/berita dengan lampiran foto **dan dokumen**, pencarian, arsip, verifikasi berita & warga, edit data warga, profil pengurus
 - [x] Pemrosesan aspirasi 6 tahap + lampiran bukti dua arah (warga ↔ Pak RT), tampil foto antar-platform, status Selesai terkunci hijau
 - [x] Siklus hidup aspirasi: arsip Pak RT, arsip pribadi warga, hapus permanen dua tahap
-- [x] Mobile: onboarding premium, registrasi wizard, Beranda premium beranimasi, 6 tab, ubah profil + foto, notifikasi terkelola, penampil foto layar penuh
+- [x] Mobile: onboarding, registrasi wizard, Beranda premium, 6 tab, ubah profil + foto, notifikasi terkelola, penampil foto layar penuh
+- [x] Bahasa visual mobile final: satu keluarga biru profesional (kaca + chip ikon gradasi berwarna), kepala tab selaras, kartu notifikasi kaca gelap, lembar baca berita/pengumuman per paragraf
+- [x] Kinerja mobile: tanpa animasi otomatis (gerakan hanya dari interaksi), tab tersembunyi berhenti menggambar, gambar didekode seukuran tampil, bayangan dirampingkan
+- [x] Nama lampiran tampil sesuai nama file asli di web & mobile
 - [x] Zona waktu WIB dipastikan di server; backend menyala otomatis di Windows (pintasan Startup)
 - [x] Mobile berjalan di HP fisik (Poco F7) dan mode web; logo resmi transparan di web & mobile
 
 **Menuju 100%:**
 
 - [ ] Build APK rilis dan pasang di tombol unduh landing (`public/unduhan/info-warga.apk`)
+- [ ] Galeri screenshot diperbarui ke tampilan mobile terbaru
 - [ ] Uji menyeluruh peran Sekretaris (kunci aspirasi di semua rute)
 - [ ] Foto tim & tautan media sosial pada seksi Tim landing
 - [ ] Deploy ke VPS dengan Docker + PostgreSQL
@@ -187,6 +192,8 @@ infowarga/
 - **27 Nov 2026** — Proposal final; pembangunan dimulai. Backend + landing berjalan, mobile terpasang di HP fisik, redesign UI sesuai prototipe.
 - **29 Nov 2026** — Dashboard & CRUD pengurus dirombak premium; fitur lampiran foto; arsip & pencarian; profil pengurus; zona waktu WIB; onboarding mobile 3 slide; wizard registrasi; rombak total UI mobile.
 - **30 Nov 2026** — Onboarding & Beranda premium; ubah profil warga; foto tampil antar-platform (rute media CORS); label peran di semua byline; lencana antrean sidebar; lampiran umum foto + dokumen; backend otomatis; kunci status Selesai; arsip aspirasi dua sisi; README & galeri diperbarui.
+- **2 Des 2026** — Galeri screenshot live di repo dengan data contoh yang dirapikan; verifikasi peran Sekretaris (isi aspirasi terkunci); kepala dashboard web biru.
+- **15 Des 2026** — Bahasa visual mobile dirombak profesional satu keluarga biru (ubin kaca, chip ikon gradasi, pin lokasi merah, DARURAT solid); sapaan real-time berikon cuaca; carousel manual mulus; kepala tab selaras; lembar baca ala aplikasi berita; nama lampiran sesuai file asli; nol animasi otomatis demi kelancaran di HP kelas bawah; paket poles modern (haptik, transisi halus, status bar terang).
 
 <div align="center">
 
