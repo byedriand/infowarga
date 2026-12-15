@@ -32,7 +32,7 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
   @override
   void initState() {
     super.initState();
-    _latar = AnimationController(vsync: this, duration: const Duration(seconds: 8))..repeat(reverse: true);
+    _latar = AnimationController(vsync: this, duration: const Duration(seconds: 8))..value = 0.3;
     _password.addListener(() => setState(() {}));
     api.daftarRt().then((v) {
       if (mounted) {

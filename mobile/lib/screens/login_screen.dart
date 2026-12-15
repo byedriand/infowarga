@@ -243,7 +243,7 @@ class _LatarHidupState extends State<_LatarHidup> with SingleTickerProviderState
   @override
   void initState() {
     super.initState();
-    _pengendali = AnimationController(vsync: this, duration: const Duration(seconds: 8))..repeat(reverse: true);
+    _pengendali = AnimationController(vsync: this, duration: const Duration(seconds: 8))..value = 0.3;
   }
 
   @override
@@ -312,7 +312,7 @@ class _CincinDenyutState extends State<_CincinDenyut> with SingleTickerProviderS
   @override
   void initState() {
     super.initState();
-    _pengendali = AnimationController(vsync: this, duration: const Duration(milliseconds: 2800))..repeat();
+    _pengendali = AnimationController(vsync: this, duration: const Duration(milliseconds: 2800))..value = 0.25;
   }
 
   @override

@@ -24,7 +24,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> with SingleTickerProvider
   @override
   void initState() {
     super.initState();
-    _latar = AnimationController(vsync: this, duration: const Duration(seconds: 8))..repeat(reverse: true);
+    _latar = AnimationController(vsync: this, duration: const Duration(seconds: 8))..value = 0.3;
   }
 
   @override
@@ -282,7 +282,7 @@ class _PartikelLatarState extends State<_PartikelLatar> with SingleTickerProvide
   @override
   void initState() {
     super.initState();
-    _pengendali = AnimationController(vsync: this, duration: const Duration(seconds: 16))..repeat();
+    _pengendali = AnimationController(vsync: this, duration: const Duration(seconds: 16))..value = 0.4;
   }
 
   @override
@@ -342,7 +342,7 @@ class _TombolBerkilauState extends State<_TombolBerkilau> with SingleTickerProvi
   @override
   void initState() {
     super.initState();
-    _pengendali = AnimationController(vsync: this, duration: const Duration(milliseconds: 3000))..repeat();
+    _pengendali = AnimationController(vsync: this, duration: const Duration(milliseconds: 3000))..value = 0.25;
   }
 
   @override
@@ -441,7 +441,7 @@ class _CincinDenyutState extends State<_CincinDenyut> with SingleTickerProviderS
   @override
   void initState() {
     super.initState();
-    _pengendali = AnimationController(vsync: this, duration: const Duration(milliseconds: 2800))..repeat();
+    _pengendali = AnimationController(vsync: this, duration: const Duration(milliseconds: 2800))..value = 0.25;
   }
 
   @override

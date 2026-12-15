@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../models/models.dart';
@@ -991,125 +990,87 @@ class _KartuMenu extends StatefulWidget {
   State<_KartuMenu> createState() => _KartuMenuState();
 }
 
-class _KartuMenuState extends State<_KartuMenu> with SingleTickerProviderStateMixin {
-  late final AnimationController _anim =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 5200))..repeat();
+class _KartuMenuState extends State<_KartuMenu> {
   bool _ditekan = false;
 
   @override
   Widget build(BuildContext context) {
+    // Tanpa animasi otomatis: ubin diam sepenuhnya, hanya bergerak
+    // saat ditekan (skala + tepi menyala). Ringan di HP kentang.
     return RepaintBoundary(
-      child: AnimatedBuilder(
-        animation: _anim,
-        child: _isiStatis(),
-        builder: (context, isi) {
-          final fase = (_anim.value + widget.indeks * 0.23) % 1.0;
-          // Sapuan kilau hanya di 20% pertama siklus, sisanya diam.
-          final kilau = fase < 0.20 ? fase / 0.20 : -1.0;
-          // Denyut cahaya: gelombang sinus pelan sepanjang siklus.
-          final denyut = 0.5 + 0.5 * math.sin(fase * 2 * math.pi);
-          return AnimatedScale(
-            scale: _ditekan ? 0.965 : 1.0,
-            duration: const Duration(milliseconds: 150),
-            curve: Curves.easeOutCubic,
-            child: Container(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(22),
-                boxShadow: [
-                  BoxShadow(
-                    color: widget.cahaya.withValues(alpha: _ditekan ? 0.34 : 0.20),
-                    blurRadius: 16,
-                    offset: const Offset(0, 9),
-                  ),
-                  BoxShadow(
-                    color: const Color(0xFF0B1B33).withValues(alpha: 0.32),
-                    blurRadius: 12,
-                    offset: const Offset(0, 7),
-                  ),
-                ],
+      child: AnimatedScale(
+        scale: _ditekan ? 0.965 : 1.0,
+        duration: const Duration(milliseconds: 150),
+        curve: Curves.easeOutCubic,
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(22),
+            boxShadow: [
+              BoxShadow(
+                color: widget.cahaya.withValues(alpha: _ditekan ? 0.34 : 0.20),
+                blurRadius: 16,
+                offset: const Offset(0, 9),
               ),
-              child: ClipRRect(
+              BoxShadow(
+                color: const Color(0xFF0B1B33).withValues(alpha: 0.32),
+                blurRadius: 12,
+                offset: const Offset(0, 7),
+              ),
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(22),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 160),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Colors.white.withValues(alpha: _ditekan ? 0.26 : 0.20),
+                    Colors.white.withValues(alpha: 0.08),
+                  ],
+                ),
                 borderRadius: BorderRadius.circular(22),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 160),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        Colors.white.withValues(alpha: _ditekan ? 0.26 : 0.20),
-                        Colors.white.withValues(alpha: 0.08),
-                      ],
-                    ),
-                    borderRadius: BorderRadius.circular(22),
-                    border: Border.all(color: Colors.white.withValues(alpha: _ditekan ? 0.55 : 0.30)),
-                  ),
-                  child: Material(
-                    color: Colors.transparent,
-                    child: InkWell(
-                      onTap: widget.onTekan,
-                      onTapDown: (_) => setState(() => _ditekan = true),
-                      onTapUp: (_) => setState(() => _ditekan = false),
-                      onTapCancel: () => setState(() => _ditekan = false),
-                      splashColor: Colors.white.withValues(alpha: 0.10),
-                      highlightColor: Colors.white.withValues(alpha: 0.05),
-                      child: Stack(
-                        children: [
-                          // Cahaya lembut dari sudut ikon (berdenyut).
-                          Positioned(
-                            top: -34,
-                            left: -34,
-                            child: Container(
-                              width: 110,
-                              height: 110,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                gradient: RadialGradient(
-                                  colors: [
-                                    widget.cahaya.withValues(alpha: 0.30 + 0.14 * denyut),
-                                    widget.cahaya.withValues(alpha: 0),
-                                  ],
-                                ),
-                              ),
+                border: Border.all(color: Colors.white.withValues(alpha: _ditekan ? 0.55 : 0.30)),
+              ),
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  onTap: widget.onTekan,
+                  onTapDown: (_) => setState(() => _ditekan = true),
+                  onTapUp: (_) => setState(() => _ditekan = false),
+                  onTapCancel: () => setState(() => _ditekan = false),
+                  splashColor: Colors.white.withValues(alpha: 0.10),
+                  highlightColor: Colors.white.withValues(alpha: 0.05),
+                  child: Stack(
+                    children: [
+                      // Cahaya lembut diam dari sudut ikon.
+                      Positioned(
+                        top: -34,
+                        left: -34,
+                        child: Container(
+                          width: 110,
+                          height: 110,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: RadialGradient(
+                              colors: [
+                                widget.cahaya.withValues(alpha: 0.36),
+                                widget.cahaya.withValues(alpha: 0),
+                              ],
                             ),
                           ),
-                          isi!,
-                          // Sapuan kilau diagonal berkala.
-                          if (kilau >= 0)
-                            Positioned.fill(
-                              child: LayoutBuilder(
-                                builder: (context, batas) {
-                                  final x = -batas.maxWidth * 0.7 + kilau * batas.maxWidth * 2.0;
-                                  return Transform.translate(
-                                    offset: Offset(x, 0),
-                                    child: Transform.rotate(
-                                      angle: -0.42,
-                                      child: Container(
-                                        width: batas.maxWidth * 0.45,
-                                        decoration: BoxDecoration(
-                                          gradient: LinearGradient(
-                                            colors: [
-                                              Colors.white.withValues(alpha: 0),
-                                              Colors.white.withValues(alpha: 0.13),
-                                              Colors.white.withValues(alpha: 0),
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  );
-                                },
-                              ),
-                            ),
-                        ],
+                        ),
                       ),
-                    ),
+                      _isiStatis(),
+                    ],
                   ),
                 ),
               ),
             ),
-          );
-        },
+          ),
+        ),
       ),
     );
   }

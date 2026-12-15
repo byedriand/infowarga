@@ -130,7 +130,8 @@ class _ApungState extends State<Apung> with SingleTickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
-    _pengendali = AnimationController(vsync: this, duration: Duration(milliseconds: widget.durasiMs))..repeat(reverse: true);
+    // Diam: tanpa animasi otomatis, logo duduk tenang di tengah.
+    _pengendali = AnimationController(vsync: this, duration: Duration(milliseconds: widget.durasiMs))..value = 0.5;
   }
 
   @override
