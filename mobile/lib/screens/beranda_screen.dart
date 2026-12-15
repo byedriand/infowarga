@@ -14,7 +14,7 @@ class BerandaScreen extends StatefulWidget {
   State<BerandaScreen> createState() => _BerandaScreenState();
 }
 
-class _BerandaScreenState extends State<BerandaScreen> with SingleTickerProviderStateMixin {
+class _BerandaScreenState extends State<BerandaScreen> {
   Pengguna? _saya;
   List<Pengumuman> _pengumuman = [];
   List<Berita> _berita = [];
@@ -23,19 +23,10 @@ class _BerandaScreenState extends State<BerandaScreen> with SingleTickerProvider
   bool _memuat = true;
   String? _galat;
 
-  // Napas hero: gradien bergeser pelan + lingkaran hias melayang.
-  late final AnimationController _anim = AnimationController(vsync: this, duration: const Duration(seconds: 11))..repeat(reverse: true);
-
   @override
   void initState() {
     super.initState();
     _muat();
-  }
-
-  @override
-  void dispose() {
-    _anim.dispose();
-    super.dispose();
   }
 
   Future<T?> _aman<T>(Future<T> f) async {
@@ -113,19 +104,12 @@ class _BerandaScreenState extends State<BerandaScreen> with SingleTickerProvider
         padding: const EdgeInsets.fromLTRB(16, 2, 16, 26),
         children: [
           Muncul(
-            child: RepaintBoundary(
-              child: AnimatedBuilder(
-              animation: _anim,
-              builder: (context, _) {
-                final t = _anim.value;
-                final ayun = math.sin(t * math.pi);
-                final ayun2 = math.cos(t * math.pi);
-                return Container(
+            child: Container(
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: gradBiru.colors,
-                      begin: Alignment(-1 + 0.5 * t, -1 + 0.3 * t),
-                      end: Alignment(1 - 0.3 * t, 1 - 0.5 * t),
+                      begin: const Alignment(-0.75, -0.85),
+                      end: const Alignment(0.85, 0.75),
                     ),
                     borderRadius: BorderRadius.circular(26),
                     border: Border.all(color: Colors.white.withValues(alpha: 0.28)),
@@ -136,8 +120,8 @@ class _BerandaScreenState extends State<BerandaScreen> with SingleTickerProvider
                   child: Stack(
                     children: [
                       Positioned(
-                        top: -38 + 12 * ayun,
-                        right: -22 + 9 * ayun2,
+                        top: -32,
+                        right: -18,
                         child: Container(
                           width: 140,
                           height: 140,
@@ -145,8 +129,8 @@ class _BerandaScreenState extends State<BerandaScreen> with SingleTickerProvider
                         ),
                       ),
                       Positioned(
-                        bottom: -52 + 13 * ayun2,
-                        left: -18 + 10 * ayun,
+                        bottom: -46,
+                        left: -13,
                         child: Container(
                           width: 120,
                           height: 120,
@@ -204,9 +188,6 @@ class _BerandaScreenState extends State<BerandaScreen> with SingleTickerProvider
                       ),
                     ],
                   ),
-                );
-              },
-              ),
             ),
           ),
           if (_galat != null)
@@ -393,37 +374,22 @@ class _StatKaca extends StatelessWidget {
   }
 }
 
-/// Pil DARURAT yang berdenyut pelan agar tertangkap mata.
-class _PilDenyut extends StatefulWidget {
+/// Pil DARURAT pada kartu berita penting (diam, tanpa denyut otomatis).
+class _PilDenyut extends StatelessWidget {
   const _PilDenyut();
-  @override
-  State<_PilDenyut> createState() => _PilDenyutState();
-}
-
-class _PilDenyutState extends State<_PilDenyut> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1150))..repeat(reverse: true);
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
-    return ScaleTransition(
-      scale: Tween<double>(begin: 1.0, end: 1.13).animate(CurvedAnimation(parent: _c, curve: Curves.easeInOut)),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-        decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.24), borderRadius: BorderRadius.circular(999)),
-        child: const Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.circle, size: 6, color: Colors.white),
-            SizedBox(width: 5),
-            Text('DARURAT', style: TextStyle(color: Colors.white, fontSize: 9.5, fontWeight: FontWeight.w800, letterSpacing: 0.8)),
-          ],
-        ),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+      decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.24), borderRadius: BorderRadius.circular(999)),
+      child: const Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.circle, size: 6, color: Colors.white),
+          SizedBox(width: 5),
+          Text('DARURAT', style: TextStyle(color: Colors.white, fontSize: 9.5, fontWeight: FontWeight.w800, letterSpacing: 0.8)),
+        ],
       ),
     );
   }
@@ -437,14 +403,10 @@ class _KartuBeritaPenting extends StatelessWidget {
   Widget _kepala() {
     return Row(
       children: [
-        Apung(
-          jarak: 2,
-          durasiMs: 1800,
-          child: Container(
-            padding: const EdgeInsets.all(7),
-            decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-            child: const Icon(Icons.warning_amber_rounded, color: Color(0xFFDC2626), size: 18),
-          ),
+        Container(
+          padding: const EdgeInsets.all(7),
+          decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+          child: const Icon(Icons.warning_amber_rounded, color: Color(0xFFDC2626), size: 18),
         ),
         const SizedBox(width: 9),
         const Text('Berita Penting Baru', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15)),
@@ -592,8 +554,9 @@ class _SlideSorotan {
 }
 
 /// Carousel sorotan di Beranda: berita dan pengumuman terbaru dalam
-/// bingkai kaca bercahaya — bisa digeser dengan panah maupun usap,
-/// berjalan otomatis tiap 5 detik, ada titik indikator di bawahnya.
+/// bingkai kaca bercahaya — digeser manual dengan usap atau panah di
+/// baris indikator (tidak berjalan otomatis, sesuai aturan gerakan:
+/// animasi otomatis hanya di ubin menu).
 class _CarouselSorotan extends StatefulWidget {
   final List<Berita> berita;
   final List<Pengumuman> pengumuman;
@@ -607,7 +570,6 @@ class _CarouselSorotan extends StatefulWidget {
 
 class _CarouselSorotanState extends State<_CarouselSorotan> {
   final PageController _pc = PageController();
-  Timer? _timer;
   int _idx = 0;
 
   List<_SlideSorotan> get _slides {
@@ -619,18 +581,7 @@ class _CarouselSorotanState extends State<_CarouselSorotan> {
   }
 
   @override
-  void initState() {
-    super.initState();
-    _timer = Timer.periodic(const Duration(seconds: 5), (_) {
-      final total = _slides.length;
-      if (total < 2 || !_pc.hasClients || !mounted || !TickerMode.of(context)) return;
-      _pc.animateToPage((_idx + 1) % total, duration: const Duration(milliseconds: 550), curve: Curves.easeInOut);
-    });
-  }
-
-  @override
   void dispose() {
-    _timer?.cancel();
     _pc.dispose();
     super.dispose();
   }
@@ -638,31 +589,7 @@ class _CarouselSorotanState extends State<_CarouselSorotan> {
   void _geser(int arah) {
     final total = _slides.length;
     if (total < 2) return;
-    _pc.animateToPage((_idx + arah) % total, duration: const Duration(milliseconds: 450), curve: Curves.easeOut);
-  }
-
-  Widget _panah(bool kiri) {
-    return Positioned(
-      left: kiri ? 10 : null,
-      right: kiri ? null : 10,
-      top: 0,
-      bottom: 0,
-      child: Center(
-        child: GestureDetector(
-          onTap: () => _geser(kiri ? -1 : 1),
-          child: Container(
-            padding: const EdgeInsets.all(7),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.20),
-              shape: BoxShape.circle,
-              border: Border.all(color: Colors.white.withValues(alpha: 0.40)),
-              boxShadow: [BoxShadow(color: const Color(0xFF172554).withValues(alpha: 0.30), blurRadius: 10, offset: const Offset(0, 4))],
-            ),
-            child: Icon(kiri ? Icons.chevron_left_rounded : Icons.chevron_right_rounded, color: Colors.white, size: 20),
-          ),
-        ),
-      ),
-    );
+    _pc.animateToPage((_idx + arah) % total, duration: const Duration(milliseconds: 480), curve: Curves.easeOutCubic);
   }
 
   @override
@@ -701,19 +628,20 @@ class _CarouselSorotanState extends State<_CarouselSorotan> {
                   );
                 },
               ),
-              if (slides.length > 1) _panah(true),
-              if (slides.length > 1) _panah(false),
             ],
           ),
         ),
         if (slides.length > 1) ...[
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
+              _PanahCarousel(kiri: true, onTekan: () => _geser(-1)),
+              const SizedBox(width: 14),
               for (int i = 0; i < slides.length; i++)
                 AnimatedContainer(
                   duration: const Duration(milliseconds: 300),
+                  curve: Curves.easeOutCubic,
                   margin: const EdgeInsets.symmetric(horizontal: 3),
                   width: i == _idx ? 18 : 7,
                   height: 7,
@@ -722,10 +650,71 @@ class _CarouselSorotanState extends State<_CarouselSorotan> {
                     borderRadius: BorderRadius.circular(999),
                   ),
                 ),
+              const SizedBox(width: 14),
+              _PanahCarousel(kiri: false, onTekan: () => _geser(1)),
             ],
           ),
         ],
       ],
+    );
+  }
+}
+
+/// Tombol panah carousel di baris indikator: lingkaran kaca rapi
+/// sejajar titik indikator, mengecil halus saat ditekan.
+class _PanahCarousel extends StatefulWidget {
+  final bool kiri;
+  final VoidCallback onTekan;
+  const _PanahCarousel({required this.kiri, required this.onTekan});
+
+  @override
+  State<_PanahCarousel> createState() => _PanahCarouselState();
+}
+
+class _PanahCarouselState extends State<_PanahCarousel> {
+  bool _ditekan = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedScale(
+      scale: _ditekan ? 0.88 : 1.0,
+      duration: const Duration(milliseconds: 140),
+      curve: Curves.easeOutCubic,
+      child: Material(
+        color: Colors.transparent,
+        shape: const CircleBorder(),
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: widget.onTekan,
+          onTapDown: (_) => setState(() => _ditekan = true),
+          onTapUp: (_) => setState(() => _ditekan = false),
+          onTapCancel: () => setState(() => _ditekan = false),
+          splashColor: Colors.white.withValues(alpha: 0.14),
+          highlightColor: Colors.white.withValues(alpha: 0.06),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 160),
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: Colors.white.withValues(alpha: _ditekan ? 0.30 : 0.16),
+              border: Border.all(color: Colors.white.withValues(alpha: _ditekan ? 0.60 : 0.38)),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFF0B1B33).withValues(alpha: 0.28),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Icon(
+              widget.kiri ? Icons.chevron_left_rounded : Icons.chevron_right_rounded,
+              color: Colors.white,
+              size: 21,
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -891,12 +880,6 @@ class _KartuMenuState extends State<_KartuMenu> with SingleTickerProviderStateMi
   late final AnimationController _anim =
       AnimationController(vsync: this, duration: const Duration(milliseconds: 5200))..repeat();
   bool _ditekan = false;
-
-  @override
-  void dispose() {
-    _anim.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {

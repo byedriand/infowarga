@@ -289,55 +289,36 @@ class _TombolKepala extends StatelessWidget {
   }
 }
 
-/// Latar biru hidup untuk seluruh cangkang aplikasi: gradasi biru
-/// bergeser pelan dengan lingkaran cahaya melayang — menggantikan latar
-/// putih polos, selaras nuansa biru web pengurus.
-class _LatarApp extends StatefulWidget {
+/// Latar biru cangkang aplikasi: gradasi biru pekat, kisi halus, dan
+/// lingkaran cahaya — diam (tanpa animasi otomatis) agar ringan dan
+/// tidak mengalihkan perhatian; gerakan hanya ada di ubin menu beranda
+/// dan saat pengguna menyentuh layar.
+class _LatarApp extends StatelessWidget {
   const _LatarApp();
-  @override
-  State<_LatarApp> createState() => _LatarAppState();
-}
-
-class _LatarAppState extends State<_LatarApp> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(seconds: 12))..repeat(reverse: true);
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
-    return RepaintBoundary(
-      child: AnimatedBuilder(
-        animation: _c,
-        // Kisi statis: dibangun sekali, tidak ikut digambar ulang tiap frame.
-        child: const Positioned.fill(child: CustomPaint(painter: _KisiPainter())),
-        builder: (context, kisi) {
-          final t = Curves.easeInOut.transform(_c.value);
-          return Stack(
-            children: [
-              Positioned.fill(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: const [Color(0xFF172554), Color(0xFF1E40AF), Color(0xFF2563EB), Color(0xFF1E3A8A)],
-                      stops: const [0, 0.45, 0.78, 1],
-                      begin: Alignment(-1 + 0.35 * t, -1),
-                      end: Alignment(1, 1 - 0.35 * t),
-                    ),
-                  ),
+    return const RepaintBoundary(
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [Color(0xFF172554), Color(0xFF1E40AF), Color(0xFF2563EB), Color(0xFF1E3A8A)],
+                  stops: [0, 0.45, 0.78, 1],
+                  begin: Alignment(-0.82, -1),
+                  end: Alignment(1, 0.82),
                 ),
               ),
-              kisi!,
-            Positioned(top: -60 + 22 * t, right: -40 + 14 * t, child: const _Gelembung(ukuran: 200, warna: Color(0x4D38BDF8))),
-            Positioned(top: 240 - 18 * t, left: -70 + 12 * t, child: const _Gelembung(ukuran: 150, warna: Color(0x14FFFFFF))),
-            Positioned(bottom: -50 + 16 * t, right: 30 - 10 * t, child: const _Gelembung(ukuran: 150, warna: Color(0x3860A5FA))),
-              Positioned(bottom: 190 + 14 * t, left: -50 + 10 * t, child: const _Gelembung(ukuran: 90, warna: Color(0x297DD3FC))),
-            ],
-          );
-        },
+            ),
+          ),
+          Positioned.fill(child: CustomPaint(painter: _KisiPainter())),
+          Positioned(top: -49, right: -33, child: _Gelembung(ukuran: 200, warna: Color(0x4D38BDF8))),
+          Positioned(top: 231, left: -64, child: _Gelembung(ukuran: 150, warna: Color(0x14FFFFFF))),
+          Positioned(bottom: -42, right: 25, child: _Gelembung(ukuran: 150, warna: Color(0x3860A5FA))),
+          Positioned(bottom: 197, left: -45, child: _Gelembung(ukuran: 90, warna: Color(0x297DD3FC))),
+        ],
       ),
     );
   }

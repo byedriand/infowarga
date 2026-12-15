@@ -249,14 +249,10 @@ void tampilLembarDetail(
               Positioned(
                 top: -40,
                 right: -30,
-                child: Apung(
-                  jarak: 6,
-                  durasiMs: 3200,
-                  child: Container(
-                    width: 150,
-                    height: 150,
-                    decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: 0.10)),
-                  ),
+                child: Container(
+                  width: 150,
+                  height: 150,
+                  decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: 0.10)),
                 ),
               ),
               Positioned(

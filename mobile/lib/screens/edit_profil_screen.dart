@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
@@ -17,7 +16,7 @@ class EditProfilScreen extends StatefulWidget {
   State<EditProfilScreen> createState() => _EditProfilScreenState();
 }
 
-class _EditProfilScreenState extends State<EditProfilScreen> with SingleTickerProviderStateMixin {
+class _EditProfilScreenState extends State<EditProfilScreen> {
   late final TextEditingController _nama;
   late final TextEditingController _rumah;
   late final TextEditingController _hp;
@@ -27,9 +26,6 @@ class _EditProfilScreenState extends State<EditProfilScreen> with SingleTickerPr
   bool _memuat = false;
   bool _tekanSimpan = false;
   String? _galat;
-
-  late final AnimationController _anim =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 5200))..repeat();
 
   @override
   void initState() {
@@ -42,7 +38,6 @@ class _EditProfilScreenState extends State<EditProfilScreen> with SingleTickerPr
 
   @override
   void dispose() {
-    _anim.dispose();
     _nama.dispose();
     _rumah.dispose();
     _hp.dispose();
@@ -209,9 +204,8 @@ class _EditProfilScreenState extends State<EditProfilScreen> with SingleTickerPr
               ),
             ),
           ),
-          // Kolom statis: hanya cahaya cincin avatar & kilau tombol simpan
-          // yang beranimasi (AnimatedBuilder kecil), formulir tidak
-          // dibangun ulang tiap frame.
+          // Layar diam: tidak ada animasi otomatis; gerakan hanya dari
+          // sentuhan (tekan tombol) dan animasi masuk.
           Column(
                 children: [
                   SafeArea(
@@ -255,35 +249,28 @@ class _EditProfilScreenState extends State<EditProfilScreen> with SingleTickerPr
                             child: Stack(
                               clipBehavior: Clip.none,
                               children: [
-                                AnimatedBuilder(
-                                  animation: _anim,
+                                Container(
+                                  padding: const EdgeInsets.all(2.5),
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    gradient: const LinearGradient(
+                                      begin: Alignment.topLeft,
+                                      end: Alignment.bottomRight,
+                                      colors: [Color(0xFF7DD3FC), Color(0xFF2563EB), Color(0xFF818CF8)],
+                                    ),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: const Color(0xFF38BDF8).withValues(alpha: 0.55),
+                                        blurRadius: 24,
+                                        offset: const Offset(0, 8),
+                                      ),
+                                    ],
+                                  ),
                                   child: Container(
                                     padding: const EdgeInsets.all(2),
                                     decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xFF172554)),
                                     child: _avatar(),
                                   ),
-                                  builder: (context, isi) {
-                                    final denyut = 0.5 + 0.5 * math.sin(_anim.value * 2 * math.pi);
-                                    return Container(
-                                      padding: const EdgeInsets.all(2.5),
-                                      decoration: BoxDecoration(
-                                        shape: BoxShape.circle,
-                                        gradient: const LinearGradient(
-                                          begin: Alignment.topLeft,
-                                          end: Alignment.bottomRight,
-                                          colors: [Color(0xFF7DD3FC), Color(0xFF2563EB), Color(0xFF818CF8)],
-                                        ),
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color: const Color(0xFF38BDF8).withValues(alpha: 0.45 + 0.20 * denyut),
-                                            blurRadius: 24,
-                                            offset: const Offset(0, 8),
-                                          ),
-                                        ],
-                                      ),
-                                      child: isi,
-                                    );
-                                  },
                                 ),
                                 Positioned(
                                   right: -2,
@@ -470,13 +457,6 @@ class _EditProfilScreenState extends State<EditProfilScreen> with SingleTickerPr
                                   highlightColor: Colors.white.withValues(alpha: 0.05),
                                   child: Stack(
                                     children: [
-                                      AnimatedBuilder(
-                                        animation: _anim,
-                                        builder: (context, _) {
-                                          final fase = _anim.value;
-                                          return fase < 0.20 ? _sapuanKilau(fase / 0.20) : const SizedBox.shrink();
-                                        },
-                                      ),
                                       Padding(
                                         padding: const EdgeInsets.symmetric(vertical: 16),
                                         child: Row(
@@ -516,31 +496,4 @@ class _EditProfilScreenState extends State<EditProfilScreen> with SingleTickerPr
     );
   }
 
-  Widget _sapuanKilau(double kilau) {
-    return Positioned.fill(
-      child: LayoutBuilder(
-        builder: (context, batas) {
-          final x = -batas.maxWidth * 0.7 + kilau * batas.maxWidth * 2.0;
-          return Transform.translate(
-            offset: Offset(x, 0),
-            child: Transform.rotate(
-              angle: -0.42,
-              child: Container(
-                width: batas.maxWidth * 0.40,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      Colors.white.withValues(alpha: 0),
-                      Colors.white.withValues(alpha: 0.12),
-                      Colors.white.withValues(alpha: 0),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
 }

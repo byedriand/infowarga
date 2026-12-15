@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../models/models.dart';
 import '../services/api_service.dart';
@@ -13,25 +12,15 @@ class ProfilScreen extends StatefulWidget {
   State<ProfilScreen> createState() => _ProfilScreenState();
 }
 
-class _ProfilScreenState extends State<ProfilScreen> with SingleTickerProviderStateMixin {
+class _ProfilScreenState extends State<ProfilScreen> {
   Pengguna? _saya;
   bool _tekanUbah = false;
   bool _tekanKeluar = false;
-
-  // Satu pengendali untuk sapuan kilau & denyut cahaya seluruh layar.
-  late final AnimationController _anim =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 5200))..repeat();
 
   @override
   void initState() {
     super.initState();
     _muat();
-  }
-
-  @override
-  void dispose() {
-    _anim.dispose();
-    super.dispose();
   }
 
   void _muat() {
@@ -84,8 +73,8 @@ class _ProfilScreenState extends State<ProfilScreen> with SingleTickerProviderSt
       );
     }
     final rt = s.rt;
-    // ListView statis: hanya cahaya kepala & kilau tombol yang beranimasi
-    // (AnimatedBuilder kecil di dalam masing-masing), bukan seluruh layar.
+    // Layar diam: tidak ada animasi otomatis di profil; gerakan hanya
+    // dari sentuhan (tekan tombol) dan animasi masuk.
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
       children: [
@@ -185,10 +174,30 @@ class _ProfilScreenState extends State<ProfilScreen> with SingleTickerProviderSt
   Widget _kartuKepala(Pengguna s, Rt? rt) {
     return _kartuKaca(
       radius: 24,
-      child: AnimatedBuilder(
-        animation: _anim,
-        // Isi kepala statis: dibangun sekali, bukan tiap frame.
-        child: Padding(
+      child: Stack(
+        children: [
+          // Cahaya lembut di belakang avatar (diam).
+          Positioned(
+            top: -60,
+            left: 0,
+            right: 0,
+            child: Center(
+              child: Container(
+                width: 190,
+                height: 190,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(
+                    colors: [
+                      const Color(0xFF38BDF8).withValues(alpha: 0.38),
+                      const Color(0xFF38BDF8).withValues(alpha: 0),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Padding(
             padding: const EdgeInsets.fromLTRB(20, 24, 20, 22),
             child: SizedBox(
               width: double.infinity,
@@ -267,67 +276,8 @@ class _ProfilScreenState extends State<ProfilScreen> with SingleTickerProviderSt
                 ],
               ),
             ),
-        ),
-        builder: (context, isi) {
-          final fase = _anim.value;
-          final kilau = fase < 0.20 ? fase / 0.20 : -1.0;
-          final denyut = 0.5 + 0.5 * math.sin(fase * 2 * math.pi);
-          return Stack(
-            children: [
-              // Cahaya lembut di belakang avatar (berdenyut).
-              Positioned(
-                top: -60,
-                left: 0,
-                right: 0,
-                child: Center(
-                  child: Container(
-                    width: 190,
-                    height: 190,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: RadialGradient(
-                        colors: [
-                          const Color(0xFF38BDF8).withValues(alpha: 0.32 + 0.12 * denyut),
-                          const Color(0xFF38BDF8).withValues(alpha: 0),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              isi!,
-              if (kilau >= 0) _sapuanKilau(kilau),
-            ],
-          );
-        },
-      ),
-    );
-  }
-
-  Widget _sapuanKilau(double kilau) {
-    return Positioned.fill(
-      child: LayoutBuilder(
-        builder: (context, batas) {
-          final x = -batas.maxWidth * 0.7 + kilau * batas.maxWidth * 2.0;
-          return Transform.translate(
-            offset: Offset(x, 0),
-            child: Transform.rotate(
-              angle: -0.42,
-              child: Container(
-                width: batas.maxWidth * 0.40,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      Colors.white.withValues(alpha: 0),
-                      Colors.white.withValues(alpha: 0.12),
-                      Colors.white.withValues(alpha: 0),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          );
-        },
+          ),
+        ],
       ),
     );
   }
@@ -363,13 +313,6 @@ class _ProfilScreenState extends State<ProfilScreen> with SingleTickerProviderSt
               highlightColor: Colors.white.withValues(alpha: 0.05),
               child: Stack(
                 children: [
-                  AnimatedBuilder(
-                    animation: _anim,
-                    builder: (context, _) {
-                      final fase = _anim.value;
-                      return fase < 0.20 ? _sapuanKilau(fase / 0.20) : const SizedBox.shrink();
-                    },
-                  ),
                   const Padding(
                     padding: EdgeInsets.symmetric(vertical: 15),
                     child: Row(
