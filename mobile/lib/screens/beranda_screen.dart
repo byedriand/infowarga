@@ -580,6 +580,25 @@ class _CarouselSorotanState extends State<_CarouselSorotan> {
     return semua.take(5).toList();
   }
 
+  bool _sudahPramuat = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_sudahPramuat) return;
+    _sudahPramuat = true;
+    // Pramuat foto slide dengan ukuran dekode yang sama seperti tampilannya
+    // (cacheWidth 800), jadi tidak ada dekode gambar di tengah animasi geser.
+    for (final slide in _slides) {
+      final url = slide.isBerita
+          ? (slide.berita!.lampiranGambar ? slide.berita!.gambarUrl : null)
+          : (slide.pengumuman!.lampiranGambar ? slide.pengumuman!.gambarUrl : null);
+      if (url != null) {
+        precacheImage(ResizeImage(NetworkImage(url), width: 800), context);
+      }
+    }
+  }
+
   @override
   void dispose() {
     _pc.dispose();
@@ -589,7 +608,7 @@ class _CarouselSorotanState extends State<_CarouselSorotan> {
   void _geser(int arah) {
     final total = _slides.length;
     if (total < 2) return;
-    _pc.animateToPage((_idx + arah) % total, duration: const Duration(milliseconds: 480), curve: Curves.easeOutCubic);
+    _pc.animateToPage((_idx + arah) % total, duration: const Duration(milliseconds: 520), curve: Curves.easeInOutCubic);
   }
 
   @override
@@ -604,6 +623,9 @@ class _CarouselSorotanState extends State<_CarouselSorotan> {
             children: [
               PageView.builder(
                 controller: _pc,
+                // Slide tetangga dibangun di muka: animasi panah tidak
+                // tersendat membangun kartu baru di tengah jalan.
+                allowImplicitScrolling: true,
                 itemCount: slides.length,
                 onPageChanged: (i) => setState(() => _idx = i),
                 itemBuilder: (context, i) {
@@ -611,20 +633,25 @@ class _CarouselSorotanState extends State<_CarouselSorotan> {
                   final kartu = s.isBerita
                       ? _KartuBeritaPenting(berita: s.berita!, onTekan: () => widget.onBerita(s.berita!))
                       : _KartuPengumumanSorotan(pengumuman: s.pengumuman!, onTekan: widget.onPengumuman);
-                  return Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(26),
-                      border: Border.all(color: Colors.white.withValues(alpha: 0.55), width: 1.5),
-                      boxShadow: [
-                        BoxShadow(
-                          color: (s.isBerita ? const Color(0xFFF87171) : const Color(0xFF38BDF8)).withValues(alpha: 0.30),
-                          blurRadius: 22,
-                          offset: const Offset(0, 10),
-                        ),
-                      ],
+                  // RepaintBoundary: kartu digambar sekali lalu digeser
+                  // sebagai gambar utuh — bayangan & foto tidak digambar
+                  // ulang tiap frame selama transisi.
+                  return RepaintBoundary(
+                    child: Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(26),
+                        border: Border.all(color: Colors.white.withValues(alpha: 0.55), width: 1.5),
+                        boxShadow: [
+                          BoxShadow(
+                            color: (s.isBerita ? const Color(0xFFF87171) : const Color(0xFF38BDF8)).withValues(alpha: 0.30),
+                            blurRadius: 16,
+                            offset: const Offset(0, 10),
+                          ),
+                        ],
+                      ),
+                      padding: const EdgeInsets.all(2.5),
+                      child: kartu,
                     ),
-                    padding: const EdgeInsets.all(2.5),
-                    child: kartu,
                   );
                 },
               ),
