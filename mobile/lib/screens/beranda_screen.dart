@@ -1039,7 +1039,7 @@ class _KartuMenuState extends State<_KartuMenu> {
                 color: Colors.transparent,
                 child: InkWell(
                   onTap: widget.onTekan,
-                  onTapDown: (_) => setState(() => _ditekan = true),
+                  onTapDown: (_) { HapticFeedback.lightImpact(); setState(() => _ditekan = true); },
                   onTapUp: (_) => setState(() => _ditekan = false),
                   onTapCancel: () => setState(() => _ditekan = false),
                   splashColor: Colors.white.withValues(alpha: 0.10),
