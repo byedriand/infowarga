@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import '../models/models.dart';
 import '../services/api_service.dart';
@@ -800,7 +801,7 @@ class _PanahCarouselState extends State<_PanahCarousel> {
         child: InkWell(
           customBorder: const CircleBorder(),
           onTap: widget.onTekan,
-          onTapDown: (_) => setState(() => _ditekan = true),
+          onTapDown: (_) { HapticFeedback.lightImpact(); setState(() => _ditekan = true); }
           onTapUp: (_) => setState(() => _ditekan = false),
           onTapCancel: () => setState(() => _ditekan = false),
           splashColor: Colors.white.withValues(alpha: 0.14),

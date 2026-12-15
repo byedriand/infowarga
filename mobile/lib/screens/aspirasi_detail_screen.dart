@@ -65,7 +65,7 @@ class _AspirasiDetailScreenState extends State<AspirasiDetailScreen> {
         children: [
           Container(
             decoration: const BoxDecoration(
-              gradient: gradBiru,
+              gradient: gradAspirasi,
               borderRadius: BorderRadius.vertical(bottom: Radius.circular(28)),
             ),
             child: Stack(

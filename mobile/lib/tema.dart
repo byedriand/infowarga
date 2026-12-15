@@ -232,7 +232,7 @@ class PilKategori extends StatelessWidget {
 
 Color warnaKategoriAspirasi(String k) => switch (k) {
       'keluhan' => const Color(0xFFDC2626),
-      'laporan' => const Color(0xFFD97706),
+      'laporan' => const Color(0xFF4F46E5),
       _ => const Color(0xFF2563EB),
     };
 

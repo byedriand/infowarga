@@ -196,7 +196,7 @@ class _AspirasiFormScreenState extends State<AspirasiFormScreen> {
                       const SizedBox(width: 10),
                       _pilihanKategori('keluhan', 'Keluhan', Icons.sentiment_dissatisfied_rounded, gradMerahMuda),
                       const SizedBox(width: 10),
-                      _pilihanKategori('laporan', 'Laporan', Icons.campaign_rounded, gradOranye),
+                      _pilihanKategori('laporan', 'Laporan', Icons.campaign_rounded, gradAspirasi),
                     ],
                   ),
                   _label('Judul Aspirasi'),

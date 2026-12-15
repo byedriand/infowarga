@@ -1,5 +1,6 @@
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../models/models.dart';
 import '../services/api_service.dart';
 import '../tema.dart';
@@ -55,6 +56,7 @@ class _MainShellState extends State<MainShell> {
   }
 
   void _keTab(int i) {
+    if (i != _index) HapticFeedback.selectionClick();
     setState(() => _index = i);
     if (i == 0 || i == 4) _muatBadge();
   }
@@ -149,7 +151,20 @@ class _MainShellState extends State<MainShell> {
                   index: _index,
                   children: [
                     for (var i = 0; i < halaman.length; i++)
-                      TickerMode(enabled: _index == i, child: halaman[i]),
+                      TickerMode(
+                        enabled: _index == i,
+                        child: AnimatedOpacity(
+                          opacity: _index == i ? 1 : 0,
+                          duration: const Duration(milliseconds: 220),
+                          curve: Curves.easeOutCubic,
+                          child: AnimatedSlide(
+                            offset: _index == i ? Offset.zero : const Offset(0, 0.012),
+                            duration: const Duration(milliseconds: 220),
+                            curve: Curves.easeOutCubic,
+                            child: halaman[i],
+                          ),
+                        ),
+                      ),
                   ],
                 ),
               ),

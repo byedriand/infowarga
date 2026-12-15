@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'services/api_service.dart';
@@ -10,6 +11,12 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initializeDateFormatting('id_ID', null);
   await api.muatToken();
+  // Ikon status bar putih di atas latar biru pekat.
+  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    statusBarIconBrightness: Brightness.light,
+    statusBarBrightness: Brightness.dark,
+  ));
   runApp(const InfoWargaApp());
 }
 
@@ -27,6 +34,11 @@ class InfoWargaApp extends StatelessWidget {
       title: 'Info Warga',
       debugShowCheckedModeBanner: false,
       theme: dasar.copyWith(
+        // Transisi halaman geser halus ala aplikasi modern.
+        pageTransitionsTheme: const PageTransitionsTheme(builders: {
+          TargetPlatform.android: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+        }),
         textTheme: GoogleFonts.plusJakartaSansTextTheme(dasar.textTheme),
         inputDecorationTheme: InputDecorationTheme(
           filled: true,
