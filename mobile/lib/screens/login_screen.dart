@@ -208,13 +208,13 @@ class _LoginScreenState extends State<LoginScreen> {
                   const SizedBox(height: 22),
                   const Muncul(
                     tundaMs: 300,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
+                    child: Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: 8,
+                      runSpacing: 8,
                       children: [
                         _ChipPercaya(ikon: Icons.forum_rounded, label: 'Aspirasi terpantau'),
-                        SizedBox(width: 8),
                         _ChipPercaya(ikon: Icons.verified_rounded, label: 'Info resmi RT'),
-                        SizedBox(width: 8),
                         _ChipPercaya(ikon: Icons.lock_rounded, label: 'Data aman'),
                       ],
                     ),
