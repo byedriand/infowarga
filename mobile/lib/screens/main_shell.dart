@@ -173,7 +173,7 @@ class _MainShellState extends State<MainShell> {
             child: ClipRRect(
               borderRadius: BorderRadius.circular(26),
               child: BackdropFilter(
-                filter: ui.ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                filter: ui.ImageFilter.blur(sigmaX: 9, sigmaY: 9),
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
                   decoration: BoxDecoration(

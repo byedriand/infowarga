@@ -58,9 +58,9 @@ BoxDecoration kartuKaca({double radius = 18, bool sorot = false}) => BoxDecorati
       border: Border.all(color: Colors.white.withValues(alpha: sorot ? 0.42 : 0.22)),
       boxShadow: [
         BoxShadow(
-          color: const Color(0xFF0B1B33).withValues(alpha: 0.30),
-          blurRadius: 18,
-          offset: const Offset(0, 8),
+          color: const Color(0xFF0B1B33).withValues(alpha: 0.26),
+          blurRadius: 12,
+          offset: const Offset(0, 6),
         ),
       ],
     );
@@ -71,14 +71,14 @@ BoxDecoration kartuPutih({double radius = 20}) => BoxDecoration(
       border: Border.all(color: Colors.white.withValues(alpha: 0.65)),
       boxShadow: [
         BoxShadow(
-          color: const Color(0xFF0B1B33).withValues(alpha: 0.20),
-          blurRadius: 22,
-          offset: const Offset(0, 10),
+          color: const Color(0xFF0B1B33).withValues(alpha: 0.17),
+          blurRadius: 13,
+          offset: const Offset(0, 7),
         ),
         BoxShadow(
-          color: const Color(0xFF7DD3FC).withValues(alpha: 0.10),
-          blurRadius: 30,
-          offset: const Offset(0, 14),
+          color: const Color(0xFF7DD3FC).withValues(alpha: 0.08),
+          blurRadius: 18,
+          offset: const Offset(0, 10),
         ),
       ],
     );
@@ -194,12 +194,36 @@ class PilKategori extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // DARURAT tampil solid merah menyala (bukan kaca/tint) agar
+    // langsung tertangkap mata; kategori lain tint lembut.
+    final darurat = teks.toLowerCase() == 'darurat';
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(color: warna.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(999)),
-      child: Text(
-        teks.toUpperCase(),
-        style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 0.6, color: warna),
+      decoration: BoxDecoration(
+        gradient: darurat ? gradMerah : null,
+        color: darurat ? null : warna.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(999),
+        boxShadow: darurat
+            ? [BoxShadow(color: const Color(0xFFDC2626).withValues(alpha: 0.45), blurRadius: 10, offset: const Offset(0, 4))]
+            : null,
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (darurat) ...[
+            const Icon(Icons.warning_amber_rounded, size: 11, color: Colors.white),
+            const SizedBox(width: 4),
+          ],
+          Text(
+            teks.toUpperCase(),
+            style: TextStyle(
+              fontSize: 10,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 0.6,
+              color: darurat ? Colors.white : warna,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -558,7 +582,7 @@ class KepalaLayar extends StatelessWidget {
         gradient: gradien,
         borderRadius: BorderRadius.circular(24),
         border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
-        boxShadow: [BoxShadow(color: bayang.withValues(alpha: 0.30), blurRadius: 22, offset: const Offset(0, 10))],
+        boxShadow: [BoxShadow(color: bayang.withValues(alpha: 0.28), blurRadius: 15, offset: const Offset(0, 8))],
       ),
       child: Stack(
         children: [

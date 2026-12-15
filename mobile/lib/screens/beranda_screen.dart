@@ -456,7 +456,14 @@ class _PilDenyut extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-      decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.24), borderRadius: BorderRadius.circular(999)),
+      decoration: BoxDecoration(
+        gradient: gradMerah,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.45)),
+        boxShadow: [
+          BoxShadow(color: const Color(0xFFDC2626).withValues(alpha: 0.50), blurRadius: 10, offset: const Offset(0, 4)),
+        ],
+      ),
       child: const Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -479,8 +486,15 @@ class _KartuBeritaPenting extends StatelessWidget {
       children: [
         Container(
           padding: const EdgeInsets.all(7),
-          decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-          child: const Icon(Icons.warning_amber_rounded, color: Color(0xFFDC2626), size: 18),
+          decoration: BoxDecoration(
+            gradient: gradMerah,
+            shape: BoxShape.circle,
+            border: Border.all(color: Colors.white.withValues(alpha: 0.55), width: 1.2),
+            boxShadow: [
+              BoxShadow(color: const Color(0xFFDC2626).withValues(alpha: 0.55), blurRadius: 12, offset: const Offset(0, 5)),
+            ],
+          ),
+          child: const Icon(Icons.warning_amber_rounded, color: Colors.white, size: 18),
         ),
         const SizedBox(width: 9),
         const Text('Berita Penting Baru', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15)),
@@ -1003,14 +1017,14 @@ class _KartuMenuState extends State<_KartuMenu> with SingleTickerProviderStateMi
                 borderRadius: BorderRadius.circular(22),
                 boxShadow: [
                   BoxShadow(
-                    color: widget.cahaya.withValues(alpha: _ditekan ? 0.34 : 0.16 + 0.08 * denyut),
-                    blurRadius: 22,
-                    offset: const Offset(0, 10),
+                    color: widget.cahaya.withValues(alpha: _ditekan ? 0.34 : 0.20),
+                    blurRadius: 16,
+                    offset: const Offset(0, 9),
                   ),
                   BoxShadow(
-                    color: const Color(0xFF0B1B33).withValues(alpha: 0.35),
-                    blurRadius: 18,
-                    offset: const Offset(0, 8),
+                    color: const Color(0xFF0B1B33).withValues(alpha: 0.32),
+                    blurRadius: 12,
+                    offset: const Offset(0, 7),
                   ),
                 ],
               ),
