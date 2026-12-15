@@ -326,7 +326,7 @@ tailwind.config = { theme: { extend: { fontFamily: { sans: ['"Plus Jakarta Sans"
     <div class="blob absolute -bottom-28 -left-20 w-72 h-72 rounded-full bg-cyan-300/20 blur-3xl" style="animation-delay:-7s"></div>
     <div class="relative">
       <h2 class="text-3xl md:text-4xl font-extrabold tracking-tight">Untuk Lingkungan yang Lebih Informatif</h2>
-      <p class="text-blue-100 mt-4 max-w-2xl mx-auto leading-relaxed">Info Warga dikembangkan Kelompok 1 untuk mata kuliah Startup Digital, Universitas Kebangsaan Republik Indonesia — berdasarkan survei kebutuhan warga di lingkungan RT percontohan.</p>
+      <p class="text-blue-100 mt-4 max-w-2xl mx-auto leading-relaxed">Info Warga dikembangkan Kelompok 1, Universitas Kebangsaan Republik Indonesia — berdasarkan survei kebutuhan warga di lingkungan RT percontohan.</p>
       <a href="{{ route('unduh') }}" class="btn-kilau inline-flex items-center gap-2 mt-9 bg-white text-blue-800 px-8 py-3.5 rounded-2xl font-extrabold shadow-xl shadow-blue-950/25 hover:-translate-y-0.5 transition">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg>
         Unduh Aplikasi Sekarang
@@ -341,7 +341,7 @@ tailwind.config = { theme: { extend: { fontFamily: { sans: ['"Plus Jakarta Sans"
   <div class="reveal text-center max-w-2xl mx-auto">
     <span class="text-xs font-extrabold tracking-[0.2em] text-blue-700 bg-blue-50 px-4 py-1.5 rounded-full">TIM PENGEMBANG</span>
     <h2 class="text-3xl md:text-4xl font-extrabold mt-4 tracking-tight">Kelompok 1 — Tim di Balik Info Warga</h2>
-    <p class="text-slate-600 mt-3">Tiga mahasiswa Sistem Informasi Universitas Kebangsaan Republik Indonesia yang merancang, membangun, dan mengembangkan Info Warga pada mata kuliah Startup Digital.</p>
+    <p class="text-slate-600 mt-3">Tiga mahasiswa Sistem Informasi Universitas Kebangsaan Republik Indonesia yang merancang, membangun, dan mengembangkan Info Warga.</p>
   </div>
   @php($tim = [
     ['nama' => 'Nayla Rabia Gustari', 'peran' => 'CEO dan CPO', 'npm' => '20241320034', 'inisial' => 'NRG', 'grad' => 'from-indigo-600 via-blue-600 to-sky-500', 'github' => '#', 'ig' => '#'],
@@ -383,7 +383,7 @@ tailwind.config = { theme: { extend: { fontFamily: { sans: ['"Plus Jakarta Sans"
       <img src="{{ $logo }}" alt="Logo Info Warga" class="w-9 h-9 rounded-xl shadow">
       <div class="text-sm"><span class="font-extrabold text-slate-800">Info Warga</span> <span class="text-slate-500">— Inspirasi, Aspirasi, Harmoni.</span></div>
     </div>
-    <div class="text-sm text-slate-500">Kelompok 1 — Startup Digital · Universitas Kebangsaan Republik Indonesia</div>
+    <div class="text-sm text-slate-500">Kelompok 1 · Universitas Kebangsaan Republik Indonesia</div>
   </div>
 </footer>
 

@@ -170,7 +170,7 @@
     </main>
 
     <footer class="w-full max-w-[1440px] mx-auto px-5 lg:px-8 pb-6 text-[11px] text-slate-400 font-medium">
-      Info Warga — {{ auth()->user()->rt->label() }} • Kelompok 1 Startup Digital
+      Info Warga — {{ auth()->user()->rt->label() }} • Kelompok 1
     </footer>
   </div>
 </div>

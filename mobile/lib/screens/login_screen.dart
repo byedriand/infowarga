@@ -118,7 +118,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     tundaMs: 240,
                     geser: 22,
                     child: Container(
-                      decoration: kartuPutih(radius: 28),
+                      decoration: kartuKaca(radius: 28, sorot: true),
                       padding: const EdgeInsets.fromLTRB(20, 22, 20, 22),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -126,20 +126,23 @@ class _LoginScreenState extends State<LoginScreen> {
                           TextField(
                             controller: _email,
                             keyboardType: TextInputType.emailAddress,
-                            decoration: const InputDecoration(
-                              labelText: 'Email',
-                              prefixIcon: Icon(Icons.mail_rounded, size: 20),
-                            ),
+                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+                            decoration: dekorasiKaca('Email', Icons.mail_rounded),
                           ),
                           const SizedBox(height: 14),
                           TextField(
                             controller: _password,
                             obscureText: _sembunyi,
-                            decoration: InputDecoration(
-                              labelText: 'Kata Sandi',
-                              prefixIcon: const Icon(Icons.lock_rounded, size: 20),
-                              suffixIcon: IconButton(
-                                icon: Icon(_sembunyi ? Icons.visibility_rounded : Icons.visibility_off_rounded, size: 20),
+                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+                            decoration: dekorasiKaca(
+                              'Kata Sandi',
+                              Icons.lock_rounded,
+                              akhir: IconButton(
+                                icon: Icon(
+                                  _sembunyi ? Icons.visibility_rounded : Icons.visibility_off_rounded,
+                                  size: 20,
+                                  color: Colors.white.withValues(alpha: 0.75),
+                                ),
                                 onPressed: () => setState(() => _sembunyi = !_sembunyi),
                               ),
                             ),
@@ -150,16 +153,16 @@ class _LoginScreenState extends State<LoginScreen> {
                               child: Container(
                                 padding: const EdgeInsets.all(12),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFFEF2F2),
+                                  color: const Color(0xFFDC2626).withValues(alpha: 0.18),
                                   borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(color: const Color(0xFFFECACA)),
+                                  border: Border.all(color: const Color(0xFFF87171).withValues(alpha: 0.55)),
                                 ),
                                 child: Row(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    const Icon(Icons.error_rounded, size: 17, color: Color(0xFFB91C1C)),
+                                    const Icon(Icons.error_rounded, size: 17, color: Color(0xFFFCA5A5)),
                                     const SizedBox(width: 8),
-                                    Expanded(child: Text(_galat!, style: const TextStyle(color: Color(0xFFB91C1C), fontSize: 13, height: 1.4))),
+                                    Expanded(child: Text(_galat!, style: const TextStyle(color: Color(0xFFFECACA), fontSize: 13, height: 1.4))),
                                   ],
                                 ),
                               ),
@@ -177,20 +180,20 @@ class _LoginScreenState extends State<LoginScreen> {
                               child: Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                                 decoration: BoxDecoration(
-                                  color: kLatar,
+                                  color: Colors.white.withValues(alpha: 0.10),
                                   borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(color: kGaris),
+                                  border: Border.all(color: Colors.white.withValues(alpha: 0.28)),
                                 ),
                                 child: const Row(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    Icon(Icons.bolt_rounded, size: 15, color: kBiru),
+                                    Icon(Icons.bolt_rounded, size: 15, color: Color(0xFF7DD3FC)),
                                     SizedBox(width: 6),
                                     Flexible(
                                       child: Text(
                                         'Akun demo: warga@infowarga.test — ketuk untuk isi otomatis',
                                         textAlign: TextAlign.center,
-                                        style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: kBiru),
+                                        style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: Color(0xFFBAE6FD)),
                                       ),
                                     ),
                                   ],
@@ -202,7 +205,21 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 22),
+                  const Muncul(
+                    tundaMs: 300,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        _ChipPercaya(ikon: Icons.forum_rounded, label: 'Aspirasi terpantau'),
+                        SizedBox(width: 8),
+                        _ChipPercaya(ikon: Icons.verified_rounded, label: 'Info resmi RT'),
+                        SizedBox(width: 8),
+                        _ChipPercaya(ikon: Icons.lock_rounded, label: 'Data aman'),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 14),
                   Muncul(
                     tundaMs: 330,
                     child: Row(
@@ -229,7 +246,34 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 }
 
-/// Latar gradien bergerak + lingkaran cahaya bergeser (selaras onboarding).
+/// Chip kecil penanda kepercayaan di bawah form masuk.
+class _ChipPercaya extends StatelessWidget {
+  final IconData ikon;
+  final String label;
+  const _ChipPercaya({required this.ikon, required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.24)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(ikon, size: 13, color: const Color(0xFF7DD3FC)),
+          const SizedBox(width: 5),
+          Text(label, style: TextStyle(color: Colors.white.withValues(alpha: 0.92), fontSize: 11, fontWeight: FontWeight.w700)),
+        ],
+      ),
+    );
+  }
+}
+
+/// Latar gradien + lingkaran cahaya (diam, selaras onboarding).
 class _LatarHidup extends StatefulWidget {
   const _LatarHidup();
 

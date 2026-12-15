@@ -148,7 +148,7 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
 
   Widget _label(String teks) => Padding(
         padding: const EdgeInsets.only(bottom: 7, top: 16),
-        child: Text(teks, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5, color: kTinta)),
+        child: Text(teks, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5, color: Colors.white.withValues(alpha: 0.92))),
       );
 
   Widget _kotakGalat() {
@@ -157,16 +157,16 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
       margin: const EdgeInsets.only(top: 16),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
       decoration: BoxDecoration(
-        color: const Color(0xFFFEF2F2),
+        color: const Color(0xFFDC2626).withValues(alpha: 0.18),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFFECACA)),
+        border: Border.all(color: const Color(0xFFF87171).withValues(alpha: 0.55)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.error_rounded, size: 18, color: Color(0xFFDC2626)),
+          const Icon(Icons.error_rounded, size: 18, color: Color(0xFFFCA5A5)),
           const SizedBox(width: 8),
-          Expanded(child: Text(_galat!, style: const TextStyle(color: Color(0xFFB91C1C), fontSize: 13, height: 1.4))),
+          Expanded(child: Text(_galat!, style: const TextStyle(color: Color(0xFFFECACA), fontSize: 13, height: 1.4))),
         ],
       ),
     );
@@ -190,14 +190,14 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(_judulLangkah[i], style: const TextStyle(fontSize: 17.5, fontWeight: FontWeight.w800, color: kTinta)),
+              Text(_judulLangkah[i], style: const TextStyle(fontSize: 17.5, fontWeight: FontWeight.w800, color: Colors.white)),
               Text(
                 i == 0
                     ? 'Nama, email, dan nomor HP kamu.'
                     : i == 1
                         ? 'Terhubung ke lingkungan RT/RW tempat tinggalmu.'
                         : 'Jaga akunmu dengan kata sandi yang kuat.',
-                style: const TextStyle(fontSize: 12.5, color: kAbu, height: 1.35),
+                style: TextStyle(fontSize: 12.5, color: Colors.white.withValues(alpha: 0.72), height: 1.35),
               ),
             ],
           ),
@@ -217,19 +217,22 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
           TextField(
             controller: _nama,
             textCapitalization: TextCapitalization.words,
-            decoration: const InputDecoration(hintText: 'Nama sesuai KTP', prefixIcon: Icon(Icons.person_rounded, size: 20)),
+            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+            decoration: dekorasiKaca('Nama', Icons.person_rounded, petunjuk: 'Nama sesuai KTP'),
           ),
           _label('Email'),
           TextField(
             controller: _email,
             keyboardType: TextInputType.emailAddress,
-            decoration: const InputDecoration(hintText: 'nama@email.com', prefixIcon: Icon(Icons.mail_rounded, size: 20)),
+            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+            decoration: dekorasiKaca('Email', Icons.mail_rounded, petunjuk: 'nama@email.com'),
           ),
           _label('Nomor HP (opsional)'),
           TextField(
             controller: _hp,
             keyboardType: TextInputType.phone,
-            decoration: const InputDecoration(hintText: '08xxxxxxxxxx', prefixIcon: Icon(Icons.phone_rounded, size: 20)),
+            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+            decoration: dekorasiKaca('HP', Icons.phone_rounded, petunjuk: '08xxxxxxxxxx'),
           ),
           _kotakGalat(),
         ],
@@ -247,29 +250,33 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
           _label('RT / RW Tempat Tinggal'),
           DropdownButtonFormField<Rt>(
             value: _rtPilihan,
-            decoration: const InputDecoration(prefixIcon: Icon(Icons.location_on_rounded, size: 20)),
-            hint: const Text('Memuat daftar RT...'),
+            dropdownColor: const Color(0xFF1E40AF),
+            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+            iconEnabledColor: const Color(0xFF7DD3FC),
+            decoration: dekorasiKaca('RT', Icons.location_on_rounded, petunjuk: 'Pilih RT / RW'),
+            hint: Text('Memuat daftar RT...', style: TextStyle(color: Colors.white.withValues(alpha: 0.55))),
             items: _daftarRt.map((rt) => DropdownMenuItem(value: rt, child: Text(rt.label))).toList(),
             onChanged: (v) => setState(() => _rtPilihan = v),
           ),
           _label('Alamat / Nomor Rumah'),
           TextField(
             controller: _rumah,
-            decoration: const InputDecoration(hintText: 'Mis. Blok F15 No. 23', prefixIcon: Icon(Icons.house_rounded, size: 20)),
+            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+            decoration: dekorasiKaca('Rumah', Icons.house_rounded, petunjuk: 'Mis. Blok F15 No. 23'),
           ),
           Container(
             margin: const EdgeInsets.only(top: 18),
             padding: const EdgeInsets.all(13),
-            decoration: BoxDecoration(color: const Color(0xFFEFF6FF), borderRadius: BorderRadius.circular(14)),
+            decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.10), borderRadius: BorderRadius.circular(14), border: Border.all(color: Colors.white.withValues(alpha: 0.24))),
             child: const Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.verified_user_rounded, size: 19, color: kBiru),
+                Icon(Icons.verified_user_rounded, size: 19, color: Color(0xFF7DD3FC)),
                 SizedBox(width: 9),
                 Expanded(
                   child: Text(
                     'Akun barumu akan diverifikasi Pak RT agar hanya warga asli lingkungan ini yang terdaftar.',
-                    style: TextStyle(fontSize: 12.5, color: Color(0xFF1E40AF), height: 1.45),
+                    style: TextStyle(fontSize: 12.5, color: Color(0xFFDBEAFE), height: 1.45),
                   ),
                 ),
               ],
@@ -292,9 +299,9 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
           child: Row(
             children: [
               Icon(ok ? Icons.check_circle_rounded : Icons.circle_outlined,
-                  size: 15, color: ok ? const Color(0xFF059669) : const Color(0xFFCBD5E1)),
+                  size: 15, color: ok ? const Color(0xFF34D399) : Colors.white.withValues(alpha: 0.35)),
               const SizedBox(width: 7),
-              Text(teks, style: TextStyle(fontSize: 12.5, color: ok ? const Color(0xFF065F46) : kAbu)),
+              Text(teks, style: TextStyle(fontSize: 12.5, color: ok ? const Color(0xFFA7F3D0) : Colors.white.withValues(alpha: 0.65))),
             ],
           ),
         );
@@ -308,12 +315,18 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
           TextField(
             controller: _password,
             obscureText: !_lihatSandi,
-            decoration: InputDecoration(
-              hintText: 'Minimal 8 karakter',
-              prefixIcon: const Icon(Icons.lock_rounded, size: 20),
-              suffixIcon: IconButton(
+            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+            decoration: dekorasiKaca(
+              'Sandi',
+              Icons.lock_rounded,
+              petunjuk: 'Minimal 8 karakter',
+              akhir: IconButton(
                 onPressed: () => setState(() => _lihatSandi = !_lihatSandi),
-                icon: Icon(_lihatSandi ? Icons.visibility_off_rounded : Icons.visibility_rounded, size: 20),
+                icon: Icon(
+                  _lihatSandi ? Icons.visibility_off_rounded : Icons.visibility_rounded,
+                  size: 20,
+                  color: Colors.white.withValues(alpha: 0.75),
+                ),
               ),
             ),
           ),
@@ -328,7 +341,7 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
                     height: 6,
                     margin: EdgeInsets.only(right: i == 3 ? 0 : 6),
                     decoration: BoxDecoration(
-                      color: aktif ? warnaSkor : const Color(0xFFE2E8F0),
+                      color: aktif ? warnaSkor : Colors.white.withValues(alpha: 0.18),
                       borderRadius: BorderRadius.circular(99),
                     ),
                   ),
@@ -346,7 +359,8 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
           TextField(
             controller: _konfirmasi,
             obscureText: !_lihatSandi,
-            decoration: const InputDecoration(hintText: 'Ulangi kata sandi', prefixIcon: Icon(Icons.lock_reset_rounded, size: 20)),
+            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+            decoration: dekorasiKaca('Konfirmasi', Icons.lock_reset_rounded, petunjuk: 'Ulangi kata sandi'),
           ),
           _kotakGalat(),
         ],
@@ -447,9 +461,17 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
                 const SizedBox(height: 18),
                 Expanded(
                   child: Container(
-                    decoration: const BoxDecoration(
-                      color: kLatar,
-                      borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          Colors.white.withValues(alpha: 0.16),
+                          Colors.white.withValues(alpha: 0.07),
+                        ],
+                      ),
+                      borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
+                      border: Border.all(color: Colors.white.withValues(alpha: 0.24)),
                     ),
                     child: Column(
                       children: [
@@ -470,10 +492,10 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
                         ),
                         Container(
                           padding: const EdgeInsets.fromLTRB(22, 12, 22, 18),
-                          decoration: const BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
-                            boxShadow: [BoxShadow(color: Color(0x14000000), blurRadius: 18, offset: Offset(0, -6))],
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.08),
+                            borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
+                            border: Border(top: BorderSide(color: Colors.white.withValues(alpha: 0.20))),
                           ),
                           child: Row(
                             children: [
@@ -486,8 +508,8 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
                                       style: OutlinedButton.styleFrom(
                                         padding: const EdgeInsets.symmetric(vertical: 15),
                                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                                        side: const BorderSide(color: kGaris),
-                                        foregroundColor: kTinta,
+                                        side: BorderSide(color: Colors.white.withValues(alpha: 0.40)),
+                                        foregroundColor: Colors.white,
                                       ),
                                       child: const Text('Kembali', style: TextStyle(fontWeight: FontWeight.w700)),
                                     ),

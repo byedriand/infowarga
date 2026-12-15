@@ -189,7 +189,7 @@ tailwind.config = { theme: { extend: { fontFamily: { sans: ['"Plus Jakarta Sans"
     </div>
     </div>
 
-    <p class="mt-5 text-center text-[11px] text-blue-100/70 muncul muncul-5">Info Warga — RT 005 / RW 012 • Kelompok 1 Startup Digital</p>
+    <p class="mt-5 text-center text-[11px] text-blue-100/70 muncul muncul-5">Info Warga — RT 005 / RW 012 • Kelompok 1</p>
   </main>
 
 <script>

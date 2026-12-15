@@ -486,7 +486,15 @@ Widget _pilMeta(IconData ikon, String teks) => Container(
         children: [
           Icon(ikon, size: 13, color: const Color(0xFF7DD3FC)),
           const SizedBox(width: 6),
-          Text(teks, style: TextStyle(color: Colors.white.withValues(alpha: 0.92), fontSize: 12, fontWeight: FontWeight.w600)),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 272),
+            child: Text(
+              teks,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: Colors.white.withValues(alpha: 0.92), fontSize: 12, fontWeight: FontWeight.w600),
+            ),
+          ),
         ],
       ),
     );
@@ -1278,4 +1286,31 @@ String inisialNama(String nama) {
   if (bagian.isEmpty) return '?';
   if (bagian.length == 1) return bagian.first[0].toUpperCase();
   return (bagian[0][0] + bagian[1][0]).toUpperCase();
+}
+
+
+/// Dekorasi kolom isian kaca di atas kartu gelap (login & daftar).
+InputDecoration dekorasiKaca(String label, IconData ikon, {String? petunjuk, Widget? akhir}) {
+  final tepi = OutlineInputBorder(
+    borderRadius: BorderRadius.circular(16),
+    borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.28)),
+  );
+  return InputDecoration(
+    labelText: petunjuk == null ? label : null,
+    hintText: petunjuk,
+    hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.45), fontWeight: FontWeight.w500),
+    labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.75), fontWeight: FontWeight.w600),
+    floatingLabelStyle: const TextStyle(color: Color(0xFF7DD3FC), fontWeight: FontWeight.w700),
+    prefixIcon: Icon(ikon, size: 20, color: const Color(0xFF7DD3FC)),
+    suffixIcon: akhir,
+    filled: true,
+    fillColor: Colors.white.withValues(alpha: 0.10),
+    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+    border: tepi,
+    enabledBorder: tepi,
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(16),
+      borderSide: const BorderSide(color: Color(0xFF38BDF8), width: 1.6),
+    ),
+  );
 }
