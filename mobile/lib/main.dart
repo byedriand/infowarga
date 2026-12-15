@@ -35,7 +35,7 @@ class InfoWargaApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: dasar.copyWith(
         // Transisi halaman geser halus ala aplikasi modern.
-        pageTransitionsTheme: const PageTransitionsTheme(builders: {
+        pageTransitionsTheme: PageTransitionsTheme(builders: {
           TargetPlatform.android: CupertinoPageTransitionsBuilder(),
           TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
         }),
