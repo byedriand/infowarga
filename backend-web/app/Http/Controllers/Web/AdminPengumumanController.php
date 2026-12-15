@@ -30,7 +30,7 @@ class AdminPengumumanController extends Controller
             'judul' => 'required|string|max:150', 'isi' => 'required|string',
             'gambar' => 'nullable|file|mimes:jpg,jpeg,png,webp,pdf,doc,docx,xls,xlsx,ppt,pptx,txt,zip|max:20480',
         ]);
-        $gambar = $request->hasFile('gambar') ? $request->file('gambar')->store('pengumuman', 'public') : null;
+        $gambar = $request->hasFile('gambar') ? \App\Support\Lampiran::simpan($request->file('gambar'), 'pengumuman') : null;
         $item = Pengumuman::create([
             'id_rt' => $request->user()->id_rt, 'id_penerbit' => $request->user()->id,
             'judul' => $data['judul'], 'isi' => $data['isi'], 'gambar' => $gambar, 'tanggal_terbit' => now(),
@@ -57,7 +57,7 @@ class AdminPengumumanController extends Controller
         $isi = ['judul' => $data['judul'], 'isi' => $data['isi']];
         if ($request->hasFile('gambar')) {
             if ($pengumuman->gambar) Storage::disk('public')->delete($pengumuman->gambar);
-            $isi['gambar'] = $request->file('gambar')->store('pengumuman', 'public');
+            $isi['gambar'] = \App\Support\Lampiran::simpan($request->file('gambar'), 'pengumuman');
         } elseif ($request->boolean('hapus_gambar')) {
             if ($pengumuman->gambar) Storage::disk('public')->delete($pengumuman->gambar);
             $isi['gambar'] = null;

@@ -18,7 +18,7 @@ class Pengumuman extends Model
     // Nama berkas lampiran (foto atau dokumen) untuk ditampilkan ke pengguna.
     public function getLampiranNamaAttribute(): ?string
     {
-        return $this->gambar ? basename($this->gambar) : null;
+        return \App\Support\Lampiran::namaTampil($this->gambar);
     }
     // True bila lampiran berupa gambar yang dapat ditampilkan langsung.
     public function getLampiranGambarAttribute(): bool

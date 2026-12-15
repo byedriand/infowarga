@@ -51,7 +51,7 @@ class AspirasiController extends Controller
             'isi' => 'required|string',
             'gambar' => 'nullable|file|mimes:jpg,jpeg,png,webp,pdf,doc,docx,xls,xlsx,ppt,pptx,txt,zip|max:20480',
         ]);
-        $pathGambar = $request->hasFile('gambar') ? $request->file('gambar')->store('aspirasi', 'public') : null;
+        $pathGambar = $request->hasFile('gambar') ? \App\Support\Lampiran::simpan($request->file('gambar'), 'aspirasi') : null;
         $aspirasi = Aspirasi::create([
             'id_rt' => $request->user()->id_rt,
             'id_pengirim' => $request->user()->id,

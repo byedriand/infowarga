@@ -69,7 +69,7 @@ class AdminAspirasiController extends Controller
             'catatan' => 'nullable|string|max:500',
             'gambar' => 'nullable|file|mimes:jpg,jpeg,png,webp,pdf,doc,docx,xls,xlsx,ppt,pptx,txt,zip|max:20480',
         ]);
-        $pathGambar = $request->hasFile('gambar') ? $request->file('gambar')->store('aspirasi', 'public') : null;
+        $pathGambar = $request->hasFile('gambar') ? \App\Support\Lampiran::simpan($request->file('gambar'), 'aspirasi') : null;
         $aspirasi->update(['status' => $data['status']]);
         RiwayatStatusAspirasi::create([
             'id_aspirasi' => $aspirasi->id, 'status' => $data['status'],

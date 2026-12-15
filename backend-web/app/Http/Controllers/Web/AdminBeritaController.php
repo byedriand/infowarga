@@ -31,7 +31,7 @@ class AdminBeritaController extends Controller
             'judul' => 'required|string|max:150', 'deskripsi' => 'required|string',
             'gambar' => 'nullable|file|mimes:jpg,jpeg,png,webp,pdf,doc,docx,xls,xlsx,ppt,pptx,txt,zip|max:20480',
         ]);
-        $gambar = $request->hasFile('gambar') ? $request->file('gambar')->store('berita', 'public') : null;
+        $gambar = $request->hasFile('gambar') ? \App\Support\Lampiran::simpan($request->file('gambar'), 'berita') : null;
         $item = BeritaPenting::create([
             'id_rt' => $request->user()->id_rt, 'id_pelapor' => $request->user()->id,
             'kategori' => $data['kategori'], 'judul' => $data['judul'], 'deskripsi' => $data['deskripsi'],
@@ -64,7 +64,7 @@ class AdminBeritaController extends Controller
         $isi = ['kategori' => $data['kategori'], 'judul' => $data['judul'], 'deskripsi' => $data['deskripsi']];
         if ($request->hasFile('gambar')) {
             if ($berita->gambar) Storage::disk('public')->delete($berita->gambar);
-            $isi['gambar'] = $request->file('gambar')->store('berita', 'public');
+            $isi['gambar'] = \App\Support\Lampiran::simpan($request->file('gambar'), 'berita');
         } elseif ($request->boolean('hapus_gambar')) {
             if ($berita->gambar) Storage::disk('public')->delete($berita->gambar);
             $isi['gambar'] = null;
