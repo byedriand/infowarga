@@ -238,7 +238,7 @@ class _BerandaScreenState extends State<BerandaScreen> {
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const Icon(Icons.location_on_rounded, size: 13, color: Colors.white),
+                                  const Icon(Icons.location_on_rounded, size: 14, color: Color(0xFFFF4D4D)),
                                   const SizedBox(width: 4),
                                   Text(
                                     rt == null ? 'Warga' : 'Warga • RT ${rt.nomorRt} / RW ${rt.nomorRw} — ${rt.namaWilayah}',
@@ -1140,21 +1140,24 @@ class _KartuMenuState extends State<_KartuMenu> with SingleTickerProviderStateMi
                     width: 50,
                     height: 50,
                     decoration: BoxDecoration(
+                      // Chip ikon berwarna penuh (bukan kaca): gradasi
+                      // dari warna cahaya ubin ke biru pekat — mix
+                      // dengan ubin kaca di belakangnya.
                       gradient: LinearGradient(
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                         colors: [
-                          Colors.white.withValues(alpha: 0.26),
-                          Colors.white.withValues(alpha: 0.10),
+                          widget.cahaya,
+                          Color.lerp(widget.cahaya, const Color(0xFF1E3A8A), 0.48)!,
                         ],
                       ),
                       borderRadius: BorderRadius.circular(15),
-                      border: Border.all(color: Colors.white.withValues(alpha: 0.38)),
+                      border: Border.all(color: Colors.white.withValues(alpha: 0.45), width: 1.2),
                       boxShadow: [
                         BoxShadow(
-                          color: widget.cahaya.withValues(alpha: 0.45),
-                          blurRadius: 16,
-                          offset: const Offset(0, 6),
+                          color: widget.cahaya.withValues(alpha: 0.55),
+                          blurRadius: 18,
+                          offset: const Offset(0, 7),
                         ),
                       ],
                     ),

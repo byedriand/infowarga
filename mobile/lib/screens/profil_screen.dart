@@ -260,7 +260,7 @@ class _ProfilScreenState extends State<ProfilScreen> {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.location_on_rounded, size: 13, color: Color(0xFF7DD3FC)),
+                        const Icon(Icons.location_on_rounded, size: 14, color: Color(0xFFFF4D4D)),
                         const SizedBox(width: 4),
                         Flexible(
                           child: Text(
@@ -390,19 +390,21 @@ class _ProfilScreenState extends State<ProfilScreen> {
               width: 40,
               height: 40,
               decoration: BoxDecoration(
+                // Chip ikon berwarna penuh (bukan kaca), senada ubin
+                // menu beranda: gradasi warna cahaya ke biru pekat.
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: [
-                    Colors.white.withValues(alpha: 0.24),
-                    Colors.white.withValues(alpha: 0.09),
+                    cahaya,
+                    Color.lerp(cahaya, const Color(0xFF1E3A8A), 0.48)!,
                   ],
                 ),
                 borderRadius: BorderRadius.circular(13),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.32)),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.45), width: 1.2),
                 boxShadow: [
                   BoxShadow(
-                    color: cahaya.withValues(alpha: 0.38),
+                    color: cahaya.withValues(alpha: 0.50),
                     blurRadius: 14,
                     offset: const Offset(0, 5),
                   ),
