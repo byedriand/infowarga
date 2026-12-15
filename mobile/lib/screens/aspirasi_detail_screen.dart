@@ -104,7 +104,9 @@ class _AspirasiDetailScreenState extends State<AspirasiDetailScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Row(
+                                Wrap(
+                                  spacing: 8,
+                                  runSpacing: 8,
                                   children: [
                                     Container(
                                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -114,7 +116,6 @@ class _AspirasiDetailScreenState extends State<AspirasiDetailScreen> {
                                         style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 0.6, color: warnaKategoriAspirasi(a.kategori)),
                                       ),
                                     ),
-                                    const SizedBox(width: 8),
                                     Container(
                                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                                       decoration: BoxDecoration(
@@ -216,8 +217,9 @@ class _AspirasiDetailScreenState extends State<AspirasiDetailScreen> {
                                 icon: Icon(a.terarsipWarga ? Icons.unarchive_rounded : Icons.archive_rounded, size: 18),
                                 label: Text(a.terarsipWarga ? 'Kembalikan dari Arsip Saya' : 'Arsipkan Aspirasi Ini'),
                                 style: OutlinedButton.styleFrom(
-                                  foregroundColor: kBiru,
-                                  side: const BorderSide(color: kGaris),
+                                  foregroundColor: Colors.white,
+                                  backgroundColor: Colors.white.withValues(alpha: 0.12),
+                                  side: BorderSide(color: Colors.white.withValues(alpha: 0.45)),
                                   padding: const EdgeInsets.symmetric(vertical: 12),
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                                   textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5),
@@ -226,10 +228,10 @@ class _AspirasiDetailScreenState extends State<AspirasiDetailScreen> {
                             ),
                           ],
                           const SizedBox(height: 22),
-                          const Text('Status Laporan Anda', style: TextStyle(fontSize: 16.5, fontWeight: FontWeight.w800, color: kTinta)),
+                          const Text('Status Laporan Anda', style: TextStyle(fontSize: 16.5, fontWeight: FontWeight.w800, color: Colors.white)),
                           const SizedBox(height: 4),
-                          const Text('Pantau perjalanan aspirasimu dari diterima sampai selesai.',
-                              style: TextStyle(color: kAbu, fontSize: 12.5)),
+                          Text('Pantau perjalanan aspirasimu dari diterima sampai selesai.',
+                              style: TextStyle(color: Colors.white.withValues(alpha: 0.78), fontSize: 12.5)),
                           const SizedBox(height: 10),
                           Muncul(
                             tundaMs: 110,

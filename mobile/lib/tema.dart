@@ -275,8 +275,6 @@ void tampilLembarDetail(
       .map((e) => e.trim())
       .where((e) => e.isNotEmpty)
       .toList();
-  final kata = isi.trim().split(RegExp(r'\s+')).length;
-  final menitBaca = (kata / 180).ceil().clamp(1, 99);
   showModalBottomSheet(
     context: context,
     isScrollControlled: true,
@@ -393,14 +391,7 @@ void tampilLembarDetail(
                     style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: Colors.white, height: 1.28, letterSpacing: 0.1),
                   ),
                   const SizedBox(height: 12),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      _pilMeta(Icons.schedule_rounded, meta),
-                      _pilMeta(Icons.menu_book_rounded, '$menitBaca menit baca'),
-                    ],
-                  ),
+                  _pilMeta(Icons.schedule_rounded, meta),
                   const SizedBox(height: 18),
                   Container(height: 1, color: Colors.white.withValues(alpha: 0.18)),
                   const SizedBox(height: 18),
