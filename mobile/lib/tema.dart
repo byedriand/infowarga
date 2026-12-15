@@ -268,16 +268,27 @@ void tampilLembarDetail(
   String? dokumenUrl,
   String? dokumenNama,
 }) {
+  // Isi dipecah per paragraf agar teks panjang tidak jadi tembok
+  // tulisan: paragraf pertama jadi pembuka (lead), sisanya berjarak.
+  final paragraf = isi
+      .split(RegExp(r'\n\s*\n|\n'))
+      .map((e) => e.trim())
+      .where((e) => e.isNotEmpty)
+      .toList();
+  final kata = isi.trim().split(RegExp(r'\s+')).length;
+  final menitBaca = (kata / 180).ceil().clamp(1, 99);
   showModalBottomSheet(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
     builder: (_) => DraggableScrollableSheet(
       expand: false,
-      initialChildSize: 0.55,
-      maxChildSize: 0.9,
+      initialChildSize: 0.84,
+      maxChildSize: 0.96,
+      snap: true,
+      snapSizes: const [0.84, 0.96],
       builder: (context, scroll) => ClipRRect(
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
         child: Container(
           decoration: const BoxDecoration(
             gradient: LinearGradient(
@@ -308,7 +319,7 @@ void tampilLembarDetail(
               ),
               ListView(
                 controller: scroll,
-                padding: const EdgeInsets.fromLTRB(22, 12, 22, 28),
+                padding: const EdgeInsets.fromLTRB(22, 12, 22, 34),
                 children: [
                   Center(
                     child: Container(
@@ -317,61 +328,102 @@ void tampilLembarDetail(
                       decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.55), borderRadius: BorderRadius.circular(99)),
                     ),
                   ),
-                  const SizedBox(height: 18),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(999),
-                        boxShadow: [BoxShadow(color: const Color(0xFF172554).withValues(alpha: 0.25), blurRadius: 10, offset: const Offset(0, 4))],
-                      ),
-                      child: atas,
-                    ),
-                  ),
-                  if (gambarUrl != null) ...[
-                    const SizedBox(height: 16),
-                    Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: Colors.white.withValues(alpha: 0.45), width: 1.5),
-                        boxShadow: [BoxShadow(color: const Color(0xFF38BDF8).withValues(alpha: 0.30), blurRadius: 16, offset: const Offset(0, 8))],
-                      ),
-                      padding: const EdgeInsets.all(2.5),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(17),
-                        child: Image.network(
-                          gambarUrl,
-                          width: double.infinity,
-                          height: 200,
-                          cacheWidth: 800,
-                          fit: BoxFit.cover,
-                          loadingBuilder: (context, child, progres) => progres == null
-                              ? child
-                              : Container(
-                                  height: 200,
-                                  color: Colors.white.withValues(alpha: 0.12),
-                                  child: const Center(child: CircularProgressIndicator(color: Colors.white)),
-                                ),
-                          errorBuilder: (context, error, stack) => const SizedBox.shrink(),
+                  const SizedBox(height: 16),
+                  // Foto hero dengan label kategori menempel di atasnya.
+                  if (gambarUrl != null)
+                    Stack(
+                      children: [
+                        Container(
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(22),
+                            border: Border.all(color: Colors.white.withValues(alpha: 0.45), width: 1.5),
+                            boxShadow: [BoxShadow(color: const Color(0xFF38BDF8).withValues(alpha: 0.30), blurRadius: 18, offset: const Offset(0, 10))],
+                          ),
+                          padding: const EdgeInsets.all(2.5),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(19),
+                            child: Image.network(
+                              gambarUrl,
+                              width: double.infinity,
+                              height: 216,
+                              cacheWidth: 800,
+                              fit: BoxFit.cover,
+                              loadingBuilder: (context, child, progres) => progres == null
+                                  ? child
+                                  : Container(
+                                      height: 216,
+                                      color: Colors.white.withValues(alpha: 0.12),
+                                      child: const Center(child: CircularProgressIndicator(color: Colors.white)),
+                                    ),
+                              errorBuilder: (context, error, stack) => const SizedBox.shrink(),
+                            ),
+                          ),
                         ),
+                        Positioned(
+                          left: 14,
+                          bottom: 14,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(999),
+                              boxShadow: [BoxShadow(color: const Color(0xFF172554).withValues(alpha: 0.30), blurRadius: 10, offset: const Offset(0, 4))],
+                            ),
+                            child: atas,
+                          ),
+                        ),
+                      ],
+                    )
+                  else
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(999),
+                          boxShadow: [BoxShadow(color: const Color(0xFF172554).withValues(alpha: 0.25), blurRadius: 10, offset: const Offset(0, 4))],
+                        ),
+                        child: atas,
                       ),
                     ),
-                  ],
-                  const SizedBox(height: 16),
-                  Text(judul, style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w800, color: Colors.white)),
-                  const SizedBox(height: 6),
-                  Text(meta, style: TextStyle(color: Colors.white.withValues(alpha: 0.75), fontSize: 13)),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 18),
+                  Text(
+                    judul,
+                    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: Colors.white, height: 1.28, letterSpacing: 0.1),
+                  ),
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      _pilMeta(Icons.schedule_rounded, meta),
+                      _pilMeta(Icons.menu_book_rounded, '$menitBaca menit baca'),
+                    ],
+                  ),
+                  const SizedBox(height: 18),
+                  Container(height: 1, color: Colors.white.withValues(alpha: 0.18)),
+                  const SizedBox(height: 18),
+                  // Kartu isi: tipografi baca lega, paragraf berjarak,
+                  // paragraf pertama lebih tegas sebagai pembuka.
                   Container(
-                    padding: const EdgeInsets.all(17),
-                    decoration: kartuPutih(radius: 20),
+                    padding: const EdgeInsets.fromLTRB(20, 20, 20, 22),
+                    decoration: kartuPutih(radius: 22),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(isi, style: const TextStyle(fontSize: 15, height: 1.55, color: Color(0xFF1E293B))),
+                        for (var i = 0; i < paragraf.length; i++) ...[
+                          if (i > 0) const SizedBox(height: 14),
+                          Text(
+                            paragraf[i],
+                            style: i == 0
+                                ? const TextStyle(fontSize: 16, height: 1.68, fontWeight: FontWeight.w600, color: Color(0xFF0F172A))
+                                : const TextStyle(fontSize: 15, height: 1.74, color: Color(0xFF334155)),
+                          ),
+                        ],
                         if (dokumenUrl != null) ...[
+                          const SizedBox(height: 18),
+                          const Divider(height: 1, color: kGaris),
                           const SizedBox(height: 14),
                           ChipLampiran(url: dokumenUrl!, nama: dokumenNama ?? 'Lampiran dokumen'),
                         ],
@@ -380,6 +432,23 @@ void tampilLembarDetail(
                   ),
                 ],
               ),
+              // Tombol tutup kaca di pojok kanan atas.
+              Positioned(
+                top: 14,
+                right: 16,
+                child: Material(
+                  color: Colors.white.withValues(alpha: 0.16),
+                  shape: CircleBorder(side: BorderSide(color: Colors.white.withValues(alpha: 0.32))),
+                  child: InkWell(
+                    customBorder: const CircleBorder(),
+                    onTap: () => Navigator.of(context).pop(),
+                    child: const Padding(
+                      padding: EdgeInsets.all(7),
+                      child: Icon(Icons.close_rounded, size: 18, color: Colors.white),
+                    ),
+                  ),
+                ),
+              ),
             ],
           ),
         ),
@@ -387,6 +456,24 @@ void tampilLembarDetail(
     ),
   );
 }
+
+/// Pil meta kaca kecil di lembar baca (tanggal, estimasi baca).
+Widget _pilMeta(IconData ikon, String teks) => Container(
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.26)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(ikon, size: 13, color: const Color(0xFF7DD3FC)),
+          const SizedBox(width: 6),
+          Text(teks, style: TextStyle(color: Colors.white.withValues(alpha: 0.92), fontSize: 12, fontWeight: FontWeight.w600)),
+        ],
+      ),
+    );
 
 
 /// Chip lampiran dokumen (PDF/Word/Excel/ZIP): ketuk untuk membuka di aplikasi luar.
