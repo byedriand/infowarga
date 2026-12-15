@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../models/models.dart';
@@ -114,7 +113,8 @@ class _BerandaScreenState extends State<BerandaScreen> with SingleTickerProvider
         padding: const EdgeInsets.fromLTRB(16, 2, 16, 26),
         children: [
           Muncul(
-            child: AnimatedBuilder(
+            child: RepaintBoundary(
+              child: AnimatedBuilder(
               animation: _anim,
               builder: (context, _) {
                 final t = _anim.value;
@@ -206,6 +206,7 @@ class _BerandaScreenState extends State<BerandaScreen> with SingleTickerProvider
                   ),
                 );
               },
+              ),
             ),
           ),
           if (_galat != null)
@@ -490,6 +491,7 @@ class _KartuBeritaPenting extends StatelessWidget {
                 Image.network(
                   berita.gambarUrl!,
                   fit: BoxFit.cover,
+                  cacheWidth: 800,
                   errorBuilder: (context, error, stack) => Container(decoration: const BoxDecoration(gradient: gradMerah)),
                 ),
                 Container(
@@ -621,7 +623,7 @@ class _CarouselSorotanState extends State<_CarouselSorotan> {
     super.initState();
     _timer = Timer.periodic(const Duration(seconds: 5), (_) {
       final total = _slides.length;
-      if (total < 2 || !_pc.hasClients || !mounted) return;
+      if (total < 2 || !_pc.hasClients || !mounted || !TickerMode.of(context)) return;
       _pc.animateToPage((_idx + 1) % total, duration: const Duration(milliseconds: 550), curve: Curves.easeInOut);
     });
   }
@@ -807,6 +809,7 @@ class _KartuPengumumanSorotan extends StatelessWidget {
                 Image.network(
                   pengumuman.gambarUrl!,
                   fit: BoxFit.cover,
+                  cacheWidth: 800,
                   errorBuilder: (context, error, stack) => Container(decoration: const BoxDecoration(gradient: gradBiru)),
                 ),
                 Container(
@@ -857,6 +860,11 @@ class _KartuPengumumanSorotan extends StatelessWidget {
 /// (langit/biru/nila/sian), bukan warna pelangi. Dilengkapi sapuan
 /// kilau berkala, denyut cahaya ikon, garis cahaya tepi kaca, dan
 /// umpan balik tekan yang halus.
+///
+/// Kinerja: tanpa BackdropFilter (latar di belakangnya gradasi lembut,
+/// jadi semburat kaca memberi rupa yang sama tanpa biaya blur per
+/// frame), isi statis dibangun sekali lewat pola child AnimatedBuilder,
+/// dan RepaintBoundary mengisolasi gambar ulang tiap ubin.
 class _KartuMenu extends StatefulWidget {
   final IconData ikon;
   final Color cahaya;
@@ -892,38 +900,38 @@ class _KartuMenuState extends State<_KartuMenu> with SingleTickerProviderStateMi
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _anim,
-      builder: (context, _) {
-        final fase = (_anim.value + widget.indeks * 0.23) % 1.0;
-        // Sapuan kilau hanya di 20% pertama siklus, sisanya diam.
-        final kilau = fase < 0.20 ? fase / 0.20 : -1.0;
-        // Denyut cahaya ikon: gelombang sinus pelan sepanjang siklus.
-        final denyut = 0.5 + 0.5 * math.sin(fase * 2 * math.pi);
-        return AnimatedScale(
-          scale: _ditekan ? 0.965 : 1.0,
-          duration: const Duration(milliseconds: 150),
-          curve: Curves.easeOutCubic,
-          child: Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(22),
-              boxShadow: [
-                BoxShadow(
-                  color: widget.cahaya.withValues(alpha: _ditekan ? 0.34 : 0.16 + 0.08 * denyut),
-                  blurRadius: 22,
-                  offset: const Offset(0, 10),
-                ),
-                BoxShadow(
-                  color: const Color(0xFF0B1B33).withValues(alpha: 0.35),
-                  blurRadius: 18,
-                  offset: const Offset(0, 8),
-                ),
-              ],
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(22),
-              child: BackdropFilter(
-                filter: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+    return RepaintBoundary(
+      child: AnimatedBuilder(
+        animation: _anim,
+        child: _isiStatis(),
+        builder: (context, isi) {
+          final fase = (_anim.value + widget.indeks * 0.23) % 1.0;
+          // Sapuan kilau hanya di 20% pertama siklus, sisanya diam.
+          final kilau = fase < 0.20 ? fase / 0.20 : -1.0;
+          // Denyut cahaya: gelombang sinus pelan sepanjang siklus.
+          final denyut = 0.5 + 0.5 * math.sin(fase * 2 * math.pi);
+          return AnimatedScale(
+            scale: _ditekan ? 0.965 : 1.0,
+            duration: const Duration(milliseconds: 150),
+            curve: Curves.easeOutCubic,
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(22),
+                boxShadow: [
+                  BoxShadow(
+                    color: widget.cahaya.withValues(alpha: _ditekan ? 0.34 : 0.16 + 0.08 * denyut),
+                    blurRadius: 22,
+                    offset: const Offset(0, 10),
+                  ),
+                  BoxShadow(
+                    color: const Color(0xFF0B1B33).withValues(alpha: 0.35),
+                    blurRadius: 18,
+                    offset: const Offset(0, 8),
+                  ),
+                ],
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(22),
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 160),
                   decoration: BoxDecoration(
@@ -931,8 +939,8 @@ class _KartuMenuState extends State<_KartuMenu> with SingleTickerProviderStateMi
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                       colors: [
-                        Colors.white.withValues(alpha: _ditekan ? 0.24 : 0.18),
-                        Colors.white.withValues(alpha: 0.06),
+                        Colors.white.withValues(alpha: _ditekan ? 0.26 : 0.20),
+                        Colors.white.withValues(alpha: 0.08),
                       ],
                     ),
                     borderRadius: BorderRadius.circular(22),
@@ -949,7 +957,7 @@ class _KartuMenuState extends State<_KartuMenu> with SingleTickerProviderStateMi
                       highlightColor: Colors.white.withValues(alpha: 0.05),
                       child: Stack(
                         children: [
-                          // Cahaya lembut dari sudut ikon.
+                          // Cahaya lembut dari sudut ikon (berdenyut).
                           Positioned(
                             top: -34,
                             left: -34,
@@ -967,30 +975,7 @@ class _KartuMenuState extends State<_KartuMenu> with SingleTickerProviderStateMi
                               ),
                             ),
                           ),
-                          // Ikon air tanda besar yang sangat samar.
-                          Positioned(
-                            top: -20,
-                            right: -12,
-                            child: Icon(widget.ikon, size: 88, color: Colors.white.withValues(alpha: 0.07)),
-                          ),
-                          // Garis cahaya tepi atas kaca.
-                          Positioned(
-                            top: 0,
-                            left: 18,
-                            right: 18,
-                            child: Container(
-                              height: 1,
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  colors: [
-                                    Colors.white.withValues(alpha: 0),
-                                    Colors.white.withValues(alpha: 0.55),
-                                    Colors.white.withValues(alpha: 0),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
+                          isi!,
                           // Sapuan kilau diagonal berkala.
                           if (kilau >= 0)
                             Positioned.fill(
@@ -1018,86 +1003,6 @@ class _KartuMenuState extends State<_KartuMenu> with SingleTickerProviderStateMi
                                 },
                               ),
                             ),
-                          Padding(
-                            padding: const EdgeInsets.all(15),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Stack(
-                                  clipBehavior: Clip.none,
-                                  children: [
-                                    Container(
-                                      width: 50,
-                                      height: 50,
-                                      decoration: BoxDecoration(
-                                        gradient: LinearGradient(
-                                          begin: Alignment.topLeft,
-                                          end: Alignment.bottomRight,
-                                          colors: [
-                                            Colors.white.withValues(alpha: 0.26),
-                                            Colors.white.withValues(alpha: 0.10),
-                                          ],
-                                        ),
-                                        borderRadius: BorderRadius.circular(15),
-                                        border: Border.all(color: Colors.white.withValues(alpha: 0.38)),
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color: widget.cahaya.withValues(alpha: 0.35 + 0.20 * denyut),
-                                            blurRadius: 16,
-                                            offset: const Offset(0, 6),
-                                          ),
-                                        ],
-                                      ),
-                                      child: Icon(widget.ikon, color: Colors.white, size: 24),
-                                    ),
-                                    if (widget.lencana > 0)
-                                      Positioned(
-                                        top: -5,
-                                        right: -5,
-                                        child: Container(
-                                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                          decoration: BoxDecoration(
-                                            color: const Color(0xFFE11D48),
-                                            borderRadius: BorderRadius.circular(999),
-                                            border: Border.all(color: Colors.white, width: 1.5),
-                                          ),
-                                          child: Text(
-                                            '${widget.lencana}',
-                                            style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800),
-                                          ),
-                                        ),
-                                      ),
-                                  ],
-                                ),
-                                const SizedBox(height: 11),
-                                Text(
-                                  widget.judul,
-                                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: Colors.white, letterSpacing: 0.2),
-                                ),
-                                const SizedBox(height: 1),
-                                Text(
-                                  widget.sub,
-                                  style: TextStyle(color: Colors.white.withValues(alpha: 0.75), fontSize: 11.5),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ],
-                            ),
-                          ),
-                          Positioned(
-                            right: 12,
-                            bottom: 12,
-                            child: Container(
-                              padding: const EdgeInsets.all(6),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: _ditekan ? 0.34 : 0.16),
-                                shape: BoxShape.circle,
-                                border: Border.all(color: Colors.white.withValues(alpha: 0.32)),
-                              ),
-                              child: const Icon(Icons.arrow_forward_rounded, size: 14, color: Colors.white),
-                            ),
-                          ),
                         ],
                       ),
                     ),
@@ -1105,9 +1010,120 @@ class _KartuMenuState extends State<_KartuMenu> with SingleTickerProviderStateMi
                 ),
               ),
             ),
+          );
+        },
+      ),
+    );
+  }
+
+  /// Bagian ubin yang tidak berubah per frame: ikon air tanda, garis
+  /// cahaya tepi, ikon + judul + sub, dan tombol panah.
+  Widget _isiStatis() {
+    return Stack(
+      children: [
+        Positioned(
+          top: -20,
+          right: -12,
+          child: Icon(widget.ikon, size: 88, color: Colors.white.withValues(alpha: 0.07)),
+        ),
+        Positioned(
+          top: 0,
+          left: 18,
+          right: 18,
+          child: Container(
+            height: 1,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  Colors.white.withValues(alpha: 0),
+                  Colors.white.withValues(alpha: 0.55),
+                  Colors.white.withValues(alpha: 0),
+                ],
+              ),
+            ),
           ),
-        );
-      },
+        ),
+        Padding(
+          padding: const EdgeInsets.all(15),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Container(
+                    width: 50,
+                    height: 50,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          Colors.white.withValues(alpha: 0.26),
+                          Colors.white.withValues(alpha: 0.10),
+                        ],
+                      ),
+                      borderRadius: BorderRadius.circular(15),
+                      border: Border.all(color: Colors.white.withValues(alpha: 0.38)),
+                      boxShadow: [
+                        BoxShadow(
+                          color: widget.cahaya.withValues(alpha: 0.45),
+                          blurRadius: 16,
+                          offset: const Offset(0, 6),
+                        ),
+                      ],
+                    ),
+                    child: Icon(widget.ikon, color: Colors.white, size: 24),
+                  ),
+                  if (widget.lencana > 0)
+                    Positioned(
+                      top: -5,
+                      right: -5,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFE11D48),
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(color: Colors.white, width: 1.5),
+                        ),
+                        child: Text(
+                          '${widget.lencana}',
+                          style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 11),
+              Text(
+                widget.judul,
+                style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: Colors.white, letterSpacing: 0.2),
+              ),
+              const SizedBox(height: 1),
+              Text(
+                widget.sub,
+                style: TextStyle(color: Colors.white.withValues(alpha: 0.75), fontSize: 11.5),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ),
+        ),
+        Positioned(
+          right: 12,
+          bottom: 12,
+          child: Container(
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: _ditekan ? 0.34 : 0.16),
+              shape: BoxShape.circle,
+              border: Border.all(color: Colors.white.withValues(alpha: 0.32)),
+            ),
+            child: const Icon(Icons.arrow_forward_rounded, size: 14, color: Colors.white),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -1138,6 +1154,7 @@ class _BarisPengumuman extends StatelessWidget {
                     p.gambarUrl!,
                     width: 64,
                     height: 64,
+                    cacheWidth: 192,
                     fit: BoxFit.cover,
                     errorBuilder: (context, error, stack) => const UbinIkon(ikon: Icons.campaign_rounded, gradien: gradBiru, ukuran: 64, ikonUkuran: 26),
                   ),

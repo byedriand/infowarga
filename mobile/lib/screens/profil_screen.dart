@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import '../models/models.dart';
 import '../services/api_service.dart';
@@ -85,44 +84,38 @@ class _ProfilScreenState extends State<ProfilScreen> with SingleTickerProviderSt
       );
     }
     final rt = s.rt;
-    return AnimatedBuilder(
-      animation: _anim,
-      builder: (context, _) {
-        final fase = _anim.value;
-        final kilau = fase < 0.20 ? fase / 0.20 : -1.0;
-        final denyut = 0.5 + 0.5 * math.sin(fase * 2 * math.pi);
-        return ListView(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
-          children: [
-            Muncul(child: _kartuKepala(s, rt, kilau, denyut)),
+    // ListView statis: hanya cahaya kepala & kilau tombol yang beranimasi
+    // (AnimatedBuilder kecil di dalam masing-masing), bukan seluruh layar.
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
+      children: [
+        Muncul(child: _kartuKepala(s, rt)),
             const SizedBox(height: 16),
-            Muncul(
-              tundaMs: 90,
-              child: _kartuKaca(
+        Muncul(
+          tundaMs: 90,
+          child: _kartuKaca(
                 radius: 20,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
                   child: Column(
                     children: [
-                      _baris(Icons.badge_rounded, const Color(0xFF38BDF8), 'Peran', 'Warga', denyut),
+                      _baris(Icons.badge_rounded, const Color(0xFF38BDF8), 'Peran', 'Warga'),
                       _garis(),
-                      _baris(Icons.home_work_rounded, const Color(0xFF60A5FA), 'Wilayah', rt?.label ?? '-', denyut),
+                      _baris(Icons.home_work_rounded, const Color(0xFF60A5FA), 'Wilayah', rt?.label ?? '-'),
                       _garis(),
-                      _baris(Icons.house_rounded, const Color(0xFF818CF8), 'Nomor Rumah', s.nomorRumah ?? '-', denyut),
+                      _baris(Icons.house_rounded, const Color(0xFF818CF8), 'Nomor Rumah', s.nomorRumah ?? '-'),
                       _garis(),
-                      _baris(Icons.phone_rounded, const Color(0xFF22D3EE), 'Nomor HP', s.nomorHp ?? '-', denyut),
+                      _baris(Icons.phone_rounded, const Color(0xFF22D3EE), 'Nomor HP', s.nomorHp ?? '-'),
                     ],
                   ),
                 ),
               ),
             ),
-            const SizedBox(height: 14),
-            Muncul(tundaMs: 130, child: _tombolUbah(kilau)),
-            const SizedBox(height: 12),
-            Muncul(tundaMs: 160, child: _tombolKeluar()),
-          ],
-        );
-      },
+        const SizedBox(height: 14),
+        Muncul(tundaMs: 130, child: _tombolUbah()),
+        const SizedBox(height: 12),
+        Muncul(tundaMs: 160, child: _tombolKeluar()),
+      ],
     );
   }
 
@@ -147,16 +140,16 @@ class _ProfilScreenState extends State<ProfilScreen> with SingleTickerProviderSt
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(radius),
-        child: BackdropFilter(
-          filter: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-          child: Container(
+        // Tanpa BackdropFilter: latar di belakangnya gradasi lembut,
+        // semburat kaca ini memberi rupa yang sama tanpa biaya blur.
+        child: Container(
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [
-                  Colors.white.withValues(alpha: 0.18),
-                  Colors.white.withValues(alpha: 0.06),
+                  Colors.white.withValues(alpha: 0.20),
+                  Colors.white.withValues(alpha: 0.08),
                 ],
               ),
               borderRadius: BorderRadius.circular(radius),
@@ -184,40 +177,18 @@ class _ProfilScreenState extends State<ProfilScreen> with SingleTickerProviderSt
                 child,
               ],
             ),
-          ),
         ),
       ),
     );
   }
 
-  Widget _kartuKepala(Pengguna s, Rt? rt, double kilau, double denyut) {
+  Widget _kartuKepala(Pengguna s, Rt? rt) {
     return _kartuKaca(
       radius: 24,
-      child: Stack(
-        children: [
-          // Cahaya lembut di belakang avatar.
-          Positioned(
-            top: -60,
-            left: 0,
-            right: 0,
-            child: Center(
-              child: Container(
-                width: 190,
-                height: 190,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: [
-                      const Color(0xFF38BDF8).withValues(alpha: 0.32 + 0.12 * denyut),
-                      const Color(0xFF38BDF8).withValues(alpha: 0),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-          if (kilau >= 0) _sapuanKilau(kilau),
-          Padding(
+      child: AnimatedBuilder(
+        animation: _anim,
+        // Isi kepala statis: dibangun sekali, bukan tiap frame.
+        child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 24, 20, 22),
             child: SizedBox(
               width: double.infinity,
@@ -234,7 +205,7 @@ class _ProfilScreenState extends State<ProfilScreen> with SingleTickerProviderSt
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFF38BDF8).withValues(alpha: 0.45 + 0.20 * denyut),
+                          color: const Color(0xFF38BDF8).withValues(alpha: 0.55),
                           blurRadius: 22,
                           offset: const Offset(0, 8),
                         ),
@@ -249,6 +220,7 @@ class _ProfilScreenState extends State<ProfilScreen> with SingleTickerProviderSt
                                 s.fotoUrl!,
                                 width: 72,
                                 height: 72,
+                                cacheWidth: 216,
                                 fit: BoxFit.cover,
                                 errorBuilder: (context, error, stack) => _avatarInisial(s),
                               ),
@@ -295,8 +267,39 @@ class _ProfilScreenState extends State<ProfilScreen> with SingleTickerProviderSt
                 ],
               ),
             ),
-          ),
-        ],
+        ),
+        builder: (context, isi) {
+          final fase = _anim.value;
+          final kilau = fase < 0.20 ? fase / 0.20 : -1.0;
+          final denyut = 0.5 + 0.5 * math.sin(fase * 2 * math.pi);
+          return Stack(
+            children: [
+              // Cahaya lembut di belakang avatar (berdenyut).
+              Positioned(
+                top: -60,
+                left: 0,
+                right: 0,
+                child: Center(
+                  child: Container(
+                    width: 190,
+                    height: 190,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: RadialGradient(
+                        colors: [
+                          const Color(0xFF38BDF8).withValues(alpha: 0.32 + 0.12 * denyut),
+                          const Color(0xFF38BDF8).withValues(alpha: 0),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              isi!,
+              if (kilau >= 0) _sapuanKilau(kilau),
+            ],
+          );
+        },
       ),
     );
   }
@@ -329,7 +332,7 @@ class _ProfilScreenState extends State<ProfilScreen> with SingleTickerProviderSt
     );
   }
 
-  Widget _tombolUbah(double kilau) {
+  Widget _tombolUbah() {
     return AnimatedScale(
       scale: _tekanUbah ? 0.97 : 1.0,
       duration: const Duration(milliseconds: 150),
@@ -360,7 +363,13 @@ class _ProfilScreenState extends State<ProfilScreen> with SingleTickerProviderSt
               highlightColor: Colors.white.withValues(alpha: 0.05),
               child: Stack(
                 children: [
-                  if (kilau >= 0) _sapuanKilau(kilau),
+                  AnimatedBuilder(
+                    animation: _anim,
+                    builder: (context, _) {
+                      final fase = _anim.value;
+                      return fase < 0.20 ? _sapuanKilau(fase / 0.20) : const SizedBox.shrink();
+                    },
+                  ),
                   const Padding(
                     padding: EdgeInsets.symmetric(vertical: 15),
                     child: Row(
@@ -430,7 +439,7 @@ class _ProfilScreenState extends State<ProfilScreen> with SingleTickerProviderSt
         child: Text(inisialNama(s.nama), style: const TextStyle(color: Colors.white, fontSize: 25, fontWeight: FontWeight.w800)),
       );
 
-  Widget _baris(IconData ikon, Color cahaya, String label, String nilai, double denyut) => Padding(
+  Widget _baris(IconData ikon, Color cahaya, String label, String nilai) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 12),
         child: Row(
           children: [
@@ -450,7 +459,7 @@ class _ProfilScreenState extends State<ProfilScreen> with SingleTickerProviderSt
                 border: Border.all(color: Colors.white.withValues(alpha: 0.32)),
                 boxShadow: [
                   BoxShadow(
-                    color: cahaya.withValues(alpha: 0.30 + 0.16 * denyut),
+                    color: cahaya.withValues(alpha: 0.38),
                     blurRadius: 14,
                     offset: const Offset(0, 5),
                   ),

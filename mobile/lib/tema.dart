@@ -307,6 +307,7 @@ void tampilLembarDetail(
                           gambarUrl,
                           width: double.infinity,
                           height: 200,
+                          cacheWidth: 800,
                           fit: BoxFit.cover,
                           loadingBuilder: (context, child, progres) => progres == null
                               ? child

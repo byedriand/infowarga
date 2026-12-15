@@ -102,6 +102,7 @@ class _EditProfilScreenState extends State<EditProfilScreen> with SingleTickerPr
           widget.awal.fotoUrl!,
           width: ukuran,
           height: ukuran,
+          cacheWidth: 288,
           fit: BoxFit.cover,
           errorBuilder: (context, error, stack) => _avatarInisial(ukuran),
         ),
@@ -208,13 +209,10 @@ class _EditProfilScreenState extends State<EditProfilScreen> with SingleTickerPr
               ),
             ),
           ),
-          AnimatedBuilder(
-            animation: _anim,
-            builder: (context, _) {
-              final fase = _anim.value;
-              final kilau = fase < 0.20 ? fase / 0.20 : -1.0;
-              final denyut = 0.5 + 0.5 * math.sin(fase * 2 * math.pi);
-              return Column(
+          // Kolom statis: hanya cahaya cincin avatar & kilau tombol simpan
+          // yang beranimasi (AnimatedBuilder kecil), formulir tidak
+          // dibangun ulang tiap frame.
+          Column(
                 children: [
                   SafeArea(
                     bottom: false,
@@ -257,28 +255,35 @@ class _EditProfilScreenState extends State<EditProfilScreen> with SingleTickerPr
                             child: Stack(
                               clipBehavior: Clip.none,
                               children: [
-                                Container(
-                                  padding: const EdgeInsets.all(2.5),
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    gradient: const LinearGradient(
-                                      begin: Alignment.topLeft,
-                                      end: Alignment.bottomRight,
-                                      colors: [Color(0xFF7DD3FC), Color(0xFF2563EB), Color(0xFF818CF8)],
-                                    ),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: const Color(0xFF38BDF8).withValues(alpha: 0.45 + 0.20 * denyut),
-                                        blurRadius: 24,
-                                        offset: const Offset(0, 8),
-                                      ),
-                                    ],
-                                  ),
+                                AnimatedBuilder(
+                                  animation: _anim,
                                   child: Container(
                                     padding: const EdgeInsets.all(2),
                                     decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xFF172554)),
                                     child: _avatar(),
                                   ),
+                                  builder: (context, isi) {
+                                    final denyut = 0.5 + 0.5 * math.sin(_anim.value * 2 * math.pi);
+                                    return Container(
+                                      padding: const EdgeInsets.all(2.5),
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        gradient: const LinearGradient(
+                                          begin: Alignment.topLeft,
+                                          end: Alignment.bottomRight,
+                                          colors: [Color(0xFF7DD3FC), Color(0xFF2563EB), Color(0xFF818CF8)],
+                                        ),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: const Color(0xFF38BDF8).withValues(alpha: 0.45 + 0.20 * denyut),
+                                            blurRadius: 24,
+                                            offset: const Offset(0, 8),
+                                          ),
+                                        ],
+                                      ),
+                                      child: isi,
+                                    );
+                                  },
                                 ),
                                 Positioned(
                                   right: -2,
@@ -465,32 +470,13 @@ class _EditProfilScreenState extends State<EditProfilScreen> with SingleTickerPr
                                   highlightColor: Colors.white.withValues(alpha: 0.05),
                                   child: Stack(
                                     children: [
-                                      if (kilau >= 0)
-                                        Positioned.fill(
-                                          child: LayoutBuilder(
-                                            builder: (context, batas) {
-                                              final x = -batas.maxWidth * 0.7 + kilau * batas.maxWidth * 2.0;
-                                              return Transform.translate(
-                                                offset: Offset(x, 0),
-                                                child: Transform.rotate(
-                                                  angle: -0.42,
-                                                  child: Container(
-                                                    width: batas.maxWidth * 0.40,
-                                                    decoration: BoxDecoration(
-                                                      gradient: LinearGradient(
-                                                        colors: [
-                                                          Colors.white.withValues(alpha: 0),
-                                                          Colors.white.withValues(alpha: 0.12),
-                                                          Colors.white.withValues(alpha: 0),
-                                                        ],
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                              );
-                                            },
-                                          ),
-                                        ),
+                                      AnimatedBuilder(
+                                        animation: _anim,
+                                        builder: (context, _) {
+                                          final fase = _anim.value;
+                                          return fase < 0.20 ? _sapuanKilau(fase / 0.20) : const SizedBox.shrink();
+                                        },
+                                      ),
                                       Padding(
                                         padding: const EdgeInsets.symmetric(vertical: 16),
                                         child: Row(
@@ -523,11 +509,37 @@ class _EditProfilScreenState extends State<EditProfilScreen> with SingleTickerPr
                       ),
                     ),
                   ),
-                ],
-              );
-            },
+            ],
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _sapuanKilau(double kilau) {
+    return Positioned.fill(
+      child: LayoutBuilder(
+        builder: (context, batas) {
+          final x = -batas.maxWidth * 0.7 + kilau * batas.maxWidth * 2.0;
+          return Transform.translate(
+            offset: Offset(x, 0),
+            child: Transform.rotate(
+              angle: -0.42,
+              child: Container(
+                width: batas.maxWidth * 0.40,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      Colors.white.withValues(alpha: 0),
+                      Colors.white.withValues(alpha: 0.12),
+                      Colors.white.withValues(alpha: 0),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
       ),
     );
   }

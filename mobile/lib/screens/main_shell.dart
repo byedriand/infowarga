@@ -128,6 +128,7 @@ class _MainShellState extends State<MainShell> {
                                   _saya!.fotoUrl!,
                                   width: 34,
                                   height: 34,
+                                  cacheWidth: 102,
                                   fit: BoxFit.cover,
                                   errorBuilder: (context, error, stack) => _avatarKepala(),
                                 ),
@@ -142,7 +143,15 @@ class _MainShellState extends State<MainShell> {
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.only(bottom: 94),
-                child: IndexedStack(index: _index, children: halaman),
+                // TickerMode: animasi tab yang tidak terlihat berhenti,
+                // jadi hanya layar aktif yang memakai tenaga per frame.
+                child: IndexedStack(
+                  index: _index,
+                  children: [
+                    for (var i = 0; i < halaman.length; i++)
+                      TickerMode(enabled: _index == i, child: halaman[i]),
+                  ],
+                ),
               ),
             ),
           ],
@@ -164,7 +173,7 @@ class _MainShellState extends State<MainShell> {
             child: ClipRRect(
               borderRadius: BorderRadius.circular(26),
               child: BackdropFilter(
-                filter: ui.ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+                filter: ui.ImageFilter.blur(sigmaX: 12, sigmaY: 12),
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
                   decoration: BoxDecoration(
@@ -300,32 +309,36 @@ class _LatarAppState extends State<_LatarApp> with SingleTickerProviderStateMixi
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _c,
-      builder: (context, _) {
-        final t = Curves.easeInOut.transform(_c.value);
-        return Stack(
-          children: [
-            Positioned.fill(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: const [Color(0xFF172554), Color(0xFF1E40AF), Color(0xFF2563EB), Color(0xFF1E3A8A)],
-                    stops: const [0, 0.45, 0.78, 1],
-                    begin: Alignment(-1 + 0.35 * t, -1),
-                    end: Alignment(1, 1 - 0.35 * t),
+    return RepaintBoundary(
+      child: AnimatedBuilder(
+        animation: _c,
+        // Kisi statis: dibangun sekali, tidak ikut digambar ulang tiap frame.
+        child: const Positioned.fill(child: CustomPaint(painter: _KisiPainter())),
+        builder: (context, kisi) {
+          final t = Curves.easeInOut.transform(_c.value);
+          return Stack(
+            children: [
+              Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: const [Color(0xFF172554), Color(0xFF1E40AF), Color(0xFF2563EB), Color(0xFF1E3A8A)],
+                      stops: const [0, 0.45, 0.78, 1],
+                      begin: Alignment(-1 + 0.35 * t, -1),
+                      end: Alignment(1, 1 - 0.35 * t),
+                    ),
                   ),
                 ),
               ),
-            ),
-            const Positioned.fill(child: CustomPaint(painter: _KisiPainter())),
+              kisi!,
             Positioned(top: -60 + 22 * t, right: -40 + 14 * t, child: const _Gelembung(ukuran: 200, warna: Color(0x4D38BDF8))),
             Positioned(top: 240 - 18 * t, left: -70 + 12 * t, child: const _Gelembung(ukuran: 150, warna: Color(0x14FFFFFF))),
             Positioned(bottom: -50 + 16 * t, right: 30 - 10 * t, child: const _Gelembung(ukuran: 150, warna: Color(0x3860A5FA))),
-            Positioned(bottom: 190 + 14 * t, left: -50 + 10 * t, child: const _Gelembung(ukuran: 90, warna: Color(0x297DD3FC))),
-          ],
-        );
-      },
+              Positioned(bottom: 190 + 14 * t, left: -50 + 10 * t, child: const _Gelembung(ukuran: 90, warna: Color(0x297DD3FC))),
+            ],
+          );
+        },
+      ),
     );
   }
 }

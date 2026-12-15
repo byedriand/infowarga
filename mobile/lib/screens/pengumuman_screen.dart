@@ -183,6 +183,7 @@ class _KartuPengumuman extends StatelessWidget {
                         p.gambarUrl!,
                         width: double.infinity,
                         height: 150,
+                        cacheWidth: 800,
                         fit: BoxFit.cover,
                         errorBuilder: (context, error, stack) => Container(
                           height: 150,

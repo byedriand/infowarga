@@ -185,6 +185,7 @@ class _KartuBerita extends StatelessWidget {
                         b.gambarUrl!,
                         width: double.infinity,
                         height: 150,
+                        cacheWidth: 800,
                         fit: BoxFit.cover,
                         errorBuilder: (context, error, stack) => Container(
                           height: 150,
