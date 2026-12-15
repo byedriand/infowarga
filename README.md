@@ -46,19 +46,25 @@ Sumber informasi warga saat ini tersebar di grup WhatsApp (48%) dan pengeras sua
 
 **Dashboard web pengurus:**
 
+![Dashboard Pak RT](docs/screenshots/web-dashboard.png)
+
 | Daftar aspirasi warga | Detail & pemrosesan aspirasi |
 |---|---|
 | ![Daftar aspirasi](docs/screenshots/web-aspirasi.png) | ![Detail aspirasi](docs/screenshots/web-detail-aspirasi.png) |
 
-**Aplikasi mobile warga** (bahasa visual biru profesional — galeri sedang diperbarui ke tampilan terbaru, 15 Desember 2026):
+**Aplikasi mobile warga** (bahasa visual biru profesional — diperbarui 15 Desember 2026):
 
-| Beranda | Berita Penting | Aspirasi warga |
-|---|---|---|
-| ![Beranda mobile](docs/screenshots/mobile-beranda.png) | ![Berita mobile](docs/screenshots/mobile-berita.png) | ![Aspirasi mobile](docs/screenshots/mobile-aspirasi.png) |
-
-| Detail aspirasi & foto bukti | Notifikasi | Profil warga | Registrasi warga |
+| Beranda | Pengumuman | Berita Penting | Lembar baca berita |
 |---|---|---|---|
-| ![Detail aspirasi mobile](docs/screenshots/mobile-detail-aspirasi.png) | ![Notifikasi mobile](docs/screenshots/mobile-notifikasi.png) | ![Profil mobile](docs/screenshots/mobile-profil.png) | ![Registrasi warga](docs/screenshots/mobile-daftar.png) |
+| ![Beranda mobile](docs/screenshots/mobile-beranda.png) | ![Pengumuman mobile](docs/screenshots/mobile-pengumuman.png) | ![Berita mobile](docs/screenshots/mobile-berita.png) | ![Lembar baca mobile](docs/screenshots/mobile-lembar-baca.png) |
+
+| Aspirasi warga | Detail aspirasi & linimasa | Notifikasi | Profil warga |
+|---|---|---|---|
+| ![Aspirasi mobile](docs/screenshots/mobile-aspirasi.png) | ![Detail aspirasi mobile](docs/screenshots/mobile-detail-aspirasi.png) | ![Notifikasi mobile](docs/screenshots/mobile-notifikasi.png) | ![Profil mobile](docs/screenshots/mobile-profil.png) |
+
+| Masuk sebagai warga | Registrasi warga |
+|---|---|
+| ![Login mobile](docs/screenshots/mobile-login.png) | ![Registrasi warga](docs/screenshots/mobile-daftar.png) |
 
 ## Fitur
 
@@ -163,7 +169,6 @@ Wilayah percontohan: RT 005 / RW 012, Jl. Pluto Utara (wilayah survei proposal).
 **Menuju 100%:**
 
 - [ ] Build APK rilis dan pasang di tombol unduh landing (`public/unduhan/info-warga.apk`)
-- [ ] Galeri screenshot diperbarui ke tampilan mobile terbaru
 - [ ] Uji menyeluruh peran Sekretaris (kunci aspirasi di semua rute)
 - [ ] Foto tim & tautan media sosial pada seksi Tim landing
 - [ ] Deploy ke VPS dengan Docker + PostgreSQL
