@@ -90,13 +90,21 @@ class _BerandaScreenState extends State<BerandaScreen> {
     return 'Selamat malam';
   }
 
-  /// Ikon + warna cahaya sesuai waktu: fajar, matahari, senja, bulan.
-  (IconData, Color) _ikonWaktu() {
+  /// Ikon + gradasi berwarna sesuai waktu: fajar, matahari, senja,
+  /// malam. Chip-nya berwarna penuh (mix dengan kaca di elemen lain)
+  /// agar jadi titik fokus hero.
+  (IconData, List<Color>, Color) _ikonWaktu() {
     final jam = DateTime.now().hour;
-    if (jam >= 4 && jam < 11) return (Icons.wb_twilight_rounded, const Color(0xFFFCD34D));
-    if (jam >= 11 && jam < 15) return (Icons.wb_sunny_rounded, const Color(0xFFFBBF24));
-    if (jam >= 15 && jam < 18) return (Icons.wb_twilight_rounded, const Color(0xFFFB923C));
-    return (Icons.nightlight_round, const Color(0xFFA5B4FC));
+    if (jam >= 4 && jam < 11) {
+      return (Icons.wb_twilight_rounded, const [Color(0xFFF59E0B), Color(0xFFF97316)], const Color(0xFFF59E0B));
+    }
+    if (jam >= 11 && jam < 15) {
+      return (Icons.wb_sunny_rounded, const [Color(0xFFFACC15), Color(0xFFF97316)], const Color(0xFFF59E0B));
+    }
+    if (jam >= 15 && jam < 18) {
+      return (Icons.wb_twilight_rounded, const [Color(0xFFFB923C), Color(0xFFDB2777)], const Color(0xFFF97316));
+    }
+    return (Icons.nightlight_round, const [Color(0xFF6366F1), Color(0xFF312E81)], const Color(0xFF6366F1));
   }
 
   void _bukaBerita(Berita b) {
@@ -174,25 +182,29 @@ class _BerandaScreenState extends State<BerandaScreen> {
                           children: [
                             Builder(
                               builder: (context) {
-                                final (ikon, warna) = _ikonWaktu();
+                                final (ikon, gradasi, cahaya) = _ikonWaktu();
                                 return Row(
                                   children: [
                                     Container(
-                                      width: 30,
-                                      height: 30,
+                                      width: 32,
+                                      height: 32,
                                       decoration: BoxDecoration(
                                         shape: BoxShape.circle,
-                                        color: Colors.white.withValues(alpha: 0.16),
-                                        border: Border.all(color: Colors.white.withValues(alpha: 0.30)),
+                                        gradient: LinearGradient(
+                                          begin: Alignment.topLeft,
+                                          end: Alignment.bottomRight,
+                                          colors: gradasi,
+                                        ),
+                                        border: Border.all(color: Colors.white.withValues(alpha: 0.45), width: 1.2),
                                         boxShadow: [
                                           BoxShadow(
-                                            color: warna.withValues(alpha: 0.45),
-                                            blurRadius: 12,
-                                            offset: const Offset(0, 4),
+                                            color: cahaya.withValues(alpha: 0.55),
+                                            blurRadius: 14,
+                                            offset: const Offset(0, 5),
                                           ),
                                         ],
                                       ),
-                                      child: Icon(ikon, size: 17, color: warna),
+                                      child: Icon(ikon, size: 18, color: Colors.white),
                                     ),
                                     const SizedBox(width: 9),
                                     Text(
