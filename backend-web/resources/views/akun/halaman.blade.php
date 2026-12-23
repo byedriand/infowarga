@@ -24,6 +24,15 @@
     <div class="px-8 sm:px-10 pt-9 pb-10">
       @if(empty($formReset))
       <div class="flex items-center gap-4">
+        @if(($status ?? 'berhasil') === 'gagal')
+        <div class="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 shadow-lg shadow-amber-500/35 ring-4 ring-amber-100">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none"><path d="M12 5v9" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="12" cy="18" r="1.8" fill="#fff"/></svg>
+        </div>
+        <div>
+          <span class="inline-block rounded-full bg-amber-50 border border-amber-200 px-3 py-1 text-[11px] font-extrabold tracking-[0.12em] uppercase text-amber-700">Perlu Tindakan</span>
+          <h1 class="mt-2 text-[26px] leading-tight font-extrabold tracking-tight text-slate-900">{{ $judul }}</h1>
+        </div>
+        @else
         <div class="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-emerald-400 to-emerald-600 shadow-lg shadow-emerald-500/35 ring-4 ring-emerald-100">
           <svg width="32" height="32" viewBox="0 0 24 24" fill="none"><path d="M4.5 12.5l5 5L19.5 7" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </div>
@@ -31,6 +40,7 @@
           <span class="inline-block rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-[11px] font-extrabold tracking-[0.12em] uppercase text-emerald-700">Berhasil</span>
           <h1 class="mt-2 text-[26px] leading-tight font-extrabold tracking-tight text-slate-900">{{ $judul }}</h1>
         </div>
+        @endif
       </div>
       <p class="mt-5 text-[15px] leading-relaxed text-slate-500 font-medium">{{ $pesan }}</p>
       <div class="mt-7 grid grid-cols-3 gap-3 text-center">

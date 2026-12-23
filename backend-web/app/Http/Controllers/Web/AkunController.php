@@ -17,11 +17,13 @@ class AkunController extends Controller
             $user->update(['email_terverifikasi_pada' => now()]);
             return view('akun.halaman', [
                 'judul' => 'Email Terverifikasi',
+                'status' => 'berhasil',
                 'pesan' => 'Akunmu sudah aktif. Silakan kembali ke aplikasi Info Warga dan masuk dengan email serta kata sandi yang kamu buat saat mendaftar.',
             ]);
         }
         return view('akun.halaman', [
             'judul' => 'Tautan Tidak Berlaku',
+            'status' => 'gagal',
             'pesan' => 'Tautan verifikasi ini sudah kedaluwarsa atau pernah dipakai. Buka aplikasi Info Warga, coba masuk, lalu minta kirim ulang email verifikasi.',
         ]);
     }
@@ -49,6 +51,7 @@ class AkunController extends Controller
         if (!$user || !EmailAkun::pakaiToken($user->email, $data['token'], 'reset')) {
             return view('akun.halaman', [
                 'judul' => 'Tautan Tidak Berlaku',
+            'status' => 'gagal',
                 'pesan' => 'Tautan atur ulang ini sudah kedaluwarsa atau pernah dipakai. Minta tautan baru lewat menu Lupa Kata Sandi di aplikasi.',
             ]);
         }
@@ -59,6 +62,7 @@ class AkunController extends Controller
         $user->tokens()->delete();
         return view('akun.halaman', [
             'judul' => 'Kata Sandi Diperbarui',
+                'status' => 'berhasil',
             'pesan' => 'Kata sandi barumu sudah tersimpan. Silakan masuk lagi lewat aplikasi Info Warga.',
         ]);
     }
