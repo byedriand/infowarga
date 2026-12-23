@@ -143,19 +143,35 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ),
                   const SizedBox(height: 10),
+                  Muncul(
+                    tundaMs: 60,
+                    child: Center(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(99),
+                          border: Border.all(color: Colors.white.withValues(alpha: 0.28)),
+                        ),
+                        child: const Text('APLIKASI RESMI LINGKUNGAN RT',
+                            style: TextStyle(color: Color(0xFFBAE6FD), fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1.6)),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
                   const Muncul(
                     tundaMs: 90,
                     child: Text(
                       'Masuk sebagai Warga',
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w800),
+                      style: TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w800, letterSpacing: -0.4),
                     ),
                   ),
                   const SizedBox(height: 5),
                   Muncul(
                     tundaMs: 160,
                     child: Text(
-                      'Gunakan email & kata sandi yang terdaftar di RT kamu.',
+                      'Gunakan Gmail aktif & kata sandi yang terdaftar di RT kamu.',
                       textAlign: TextAlign.center,
                       style: TextStyle(color: Colors.white.withValues(alpha: 0.82), fontSize: 13.5, height: 1.45),
                     ),
@@ -170,13 +186,27 @@ class _LoginScreenState extends State<LoginScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
+                          Container(
+                            height: 4,
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(colors: [Color(0xFF38BDF8), Color(0xFF2563EB), Color(0xFF818CF8)]),
+                              borderRadius: BorderRadius.circular(99),
+                            ),
+                          ),
+                          const SizedBox(height: 18),
+                          Text('Gmail Aktif',
+                              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5, color: Colors.white.withValues(alpha: 0.92))),
+                          const SizedBox(height: 7),
                           TextField(
                             controller: _email,
                             keyboardType: TextInputType.emailAddress,
                             style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
                             decoration: dekorasiKaca('Email', Icons.mail_rounded),
                           ),
-                          const SizedBox(height: 14),
+                          const SizedBox(height: 16),
+                          Text('Kata Sandi',
+                              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5, color: Colors.white.withValues(alpha: 0.92))),
+                          const SizedBox(height: 7),
                           TextField(
                             controller: _password,
                             obscureText: _sembunyi,

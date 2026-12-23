@@ -196,7 +196,7 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
               Text(_judulLangkah[i], style: const TextStyle(fontSize: 17.5, fontWeight: FontWeight.w800, color: Colors.white)),
               Text(
                 i == 0
-                    ? 'Nama, email, dan nomor HP kamu.'
+                    ? 'Nama, Gmail aktif, dan nomor HP aktif kamu.'
                     : i == 1
                         ? 'Terhubung ke lingkungan RT/RW tempat tinggalmu.'
                         : 'Jaga akunmu dengan kata sandi yang kuat.',
@@ -223,12 +223,25 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
             style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
             decoration: dekorasiKaca('Nama', Icons.person_rounded, petunjuk: 'Nama sesuai KTP'),
           ),
-          _label('Email'),
+          _label('Gmail Aktif'),
           TextField(
             controller: _email,
             keyboardType: TextInputType.emailAddress,
             style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
-            decoration: dekorasiKaca('Email', Icons.mail_rounded, petunjuk: 'nama@email.com'),
+            decoration: dekorasiKaca('Email', Icons.mail_rounded, petunjuk: 'nama@gmail.com'),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(top: 7),
+            child: Row(
+              children: [
+                const Icon(Icons.mark_email_read_rounded, size: 14, color: Color(0xFF7DD3FC)),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text('Tautan aktivasi akun dikirim ke Gmail ini.',
+                      style: TextStyle(fontSize: 12, color: Colors.white.withValues(alpha: 0.7), fontWeight: FontWeight.w600)),
+                ),
+              ],
+            ),
           ),
           _label('Nomor HP Aktif'),
           TextField(
@@ -236,6 +249,19 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
             keyboardType: TextInputType.phone,
             style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
             decoration: dekorasiKaca('HP', Icons.phone_rounded, petunjuk: '08xxxxxxxxxx'),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(top: 7),
+            child: Row(
+              children: [
+                const Icon(Icons.verified_user_rounded, size: 14, color: Color(0xFF7DD3FC)),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text('Nomor aktif milikmu sendiri — diverifikasi Pak RT.',
+                      style: TextStyle(fontSize: 12, color: Colors.white.withValues(alpha: 0.7), fontWeight: FontWeight.w600)),
+                ),
+              ],
+            ),
           ),
           _kotakGalat(),
         ],
