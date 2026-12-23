@@ -40,8 +40,6 @@ tailwind.config = { theme: { extend: { fontFamily: { sans: ['"Plus Jakarta Sans"
   .cincin-gradien{background:linear-gradient(140deg,rgba(125,211,252,.9),rgba(255,255,255,.35) 40%,rgba(59,130,246,.75));padding:1.5px;border-radius:2.1rem;box-shadow:0 30px 60px -18px rgba(2,6,23,.65),0 0 0 1px rgba(255,255,255,.08),0 0 44px -6px rgba(56,189,248,.45)}
   @keyframes denyut{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.8)}}
   .denyut{animation:denyut 1.6s ease-in-out infinite}
-  .chip-demo{transition:all .2s ease}
-  .chip-demo:hover{transform:translateY(-2px);border-color:#93c5fd;background-color:#eff6ff;box-shadow:0 10px 18px -10px rgba(37,99,235,.4)}
   #panggung{perspective:1400px}
   #kartuMasuk{transform-style:preserve-3d;will-change:transform}
 </style>
@@ -161,16 +159,6 @@ tailwind.config = { theme: { extend: { fontFamily: { sans: ['"Plus Jakarta Sans"
             </button>
           </div>
 
-          @if(app()->environment('local'))
-          <div class="mt-5 rounded-2xl border border-dashed border-blue-200 bg-blue-50/60 px-4 py-3">
-            <div class="text-[11px] font-bold tracking-wide text-blue-700">AKUN DEMO — KLIK UNTUK ISI OTOMATIS</div>
-            <div class="mt-2 flex flex-wrap gap-2">
-              <button type="button" class="chip-demo isi-demo text-xs font-bold text-blue-800 bg-white border border-blue-200 rounded-full px-3.5 py-2" data-email="pakrt@infowarga.test">Pak RT — pakrt@infowarga.test</button>
-              <button type="button" class="chip-demo isi-demo text-xs font-bold text-blue-800 bg-white border border-blue-200 rounded-full px-3.5 py-2" data-email="sekretaris@infowarga.test">Sekretaris — sekretaris@infowarga.test</button>
-            </div>
-            <p class="mt-2 text-[11px] text-slate-400">Kata sandi demo: password. Kotak ini hanya muncul di mode lokal, hilang saat production.</p>
-          </div>
-          @endif
 
           <button type="submit" class="tombol-masuk mt-7 w-full bg-gradient-to-r from-blue-800 via-blue-700 to-sky-500 text-white font-bold rounded-2xl py-4 shadow-lg shadow-blue-600/30 flex items-center justify-center gap-2">
             Masuk Dashboard
@@ -216,13 +204,6 @@ tailwind.config = { theme: { extend: { fontFamily: { sans: ['"Plus Jakarta Sans"
   segarkanJam();
   setInterval(segarkanJam, 1000);
 
-  // Isi otomatis akun demo (hanya dirender di mode lokal)
-  document.querySelectorAll('.isi-demo').forEach(function (tombolDemo) {
-    tombolDemo.addEventListener('click', function () {
-      document.getElementById('email').value = tombolDemo.dataset.email;
-      sandi.value = 'password';
-      sandi.focus();
-    });
   });
 
   // Efek miring halus kartu mengikuti mouse (bahasa visual landing page)

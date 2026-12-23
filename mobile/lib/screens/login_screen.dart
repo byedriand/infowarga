@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../services/api_service.dart';
 import '../tema.dart';
@@ -169,38 +168,6 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                           const SizedBox(height: 22),
                           TombolGradien(label: 'Masuk', ikon: Icons.login_rounded, memuat: _memuat, onTekan: _memuat ? null : _masuk),
-                          if (kDebugMode) ...[
-                            const SizedBox(height: 14),
-                            InkWell(
-                              onTap: () {
-                                _email.text = 'warga@infowarga.test';
-                                _password.text = 'password';
-                              },
-                              borderRadius: BorderRadius.circular(12),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.10),
-                                  borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(color: Colors.white.withValues(alpha: 0.28)),
-                                ),
-                                child: const Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Icon(Icons.bolt_rounded, size: 15, color: Color(0xFF7DD3FC)),
-                                    SizedBox(width: 6),
-                                    Flexible(
-                                      child: Text(
-                                        'Akun demo: warga@infowarga.test — ketuk untuk isi otomatis',
-                                        textAlign: TextAlign.center,
-                                        style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: Color(0xFFBAE6FD)),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ],
                         ],
                       ),
                     ),
