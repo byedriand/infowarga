@@ -303,15 +303,20 @@ tailwind.config = { theme: { extend: { fontFamily: { sans: ['"Plus Jakarta Sans"
   </div>
   <div class="grid md:grid-cols-3 gap-6 mt-10">
     @forelse($pengumumanTerbaru as $p)
-    <article class="kartu-berita reveal bg-white border border-slate-200/80 rounded-3xl p-6 flex flex-col">
+    <article class="kartu-berita reveal bg-white border border-slate-200/80 rounded-3xl overflow-hidden flex flex-col">
+      @if($p->lampiran_gambar && $p->gambar_url)
+      <img src="{{ $p->gambar_url }}" alt="{{ $p->judul }}" class="w-full h-44 object-cover" loading="lazy">
+      @endif
+      <div class="p-6 flex flex-col grow">
       <div class="flex items-center gap-3">
         <div class="w-11 h-11 shrink-0 rounded-2xl bg-blue-700 text-white grid place-items-center leading-none">
           <div class="text-center"><div class="text-base font-extrabold">{{ $p->tanggal_terbit->format('d') }}</div><div class="text-[9px] font-bold tracking-wider">{{ strtoupper($p->tanggal_terbit->format('M')) }}</div></div>
         </div>
-        <div class="text-xs text-slate-500 leading-snug">{{ $p->tanggal_terbit->format('d M Y') }}<br>oleh {{ $p->penerbit->nama }}</div>
+        <div class="text-xs text-slate-500 leading-snug">{{ $p->tanggal_terbit->format('d M Y') }}<br>oleh {{ $p->penerbit->label_tampil ?? $p->penerbit->nama }}</div>
       </div>
       <h3 class="font-extrabold mt-4 leading-snug">{{ $p->judul }}</h3>
       <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">{{ \Illuminate\Support\Str::limit($p->isi, 120) }}</p>
+      </div>
     </article>
     @empty
     <p class="text-slate-500 text-sm">Belum ada pengumuman.</p>
