@@ -299,7 +299,7 @@ tailwind.config = { theme: { extend: { fontFamily: { sans: ['"Plus Jakarta Sans"
       <span class="text-xs font-extrabold tracking-[0.2em] text-blue-700 bg-blue-50 px-4 py-1.5 rounded-full">DARI PENGURUS RT</span>
       <h2 class="text-3xl md:text-4xl font-extrabold mt-4 tracking-tight">Pengumuman Terbaru</h2>
     </div>
-    <p class="text-sm text-slate-500 max-w-xs">Pengumuman selengkapnya beserta notifikasinya tersedia di aplikasi Info Warga.</p>
+    <p class="text-sm leading-relaxed text-slate-500 max-w-sm md:text-right md:pb-1">Pengumuman selengkapnya beserta notifikasinya tersedia di aplikasi Info Warga.</p>
   </div>
   <div class="grid md:grid-cols-3 gap-6 mt-10">
     @forelse($pengumumanTerbaru as $p)
