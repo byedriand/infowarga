@@ -44,33 +44,29 @@ Sumber informasi warga saat ini tersebar di grup WhatsApp (48%) dan pengeras sua
 
 ![Landing page Info Warga](docs/screenshots/landing.png)
 
-**Dashboard web pengurus:**
+**Dashboard web pengurus & pemrosesan aspirasi:**
 
 ![Dashboard Pak RT](docs/screenshots/web-dashboard.png)
 
-| Daftar aspirasi warga | Detail & pemrosesan aspirasi |
+![Detail aspirasi](docs/screenshots/web-detail-aspirasi.png)
+
+**Aplikasi mobile warga** (bahasa visual biru profesional):
+
+| Beranda | Detail aspirasi & linimasa | Notifikasi |
+|---|---|---|
+| ![Beranda mobile](docs/screenshots/mobile-beranda.png) | ![Detail aspirasi mobile](docs/screenshots/mobile-detail-aspirasi.png) | ![Notifikasi mobile](docs/screenshots/mobile-notifikasi.png) |
+
+| Masuk sebagai warga | Lupa kata sandi |
 |---|---|
-| ![Daftar aspirasi](docs/screenshots/web-aspirasi.png) | ![Detail aspirasi](docs/screenshots/web-detail-aspirasi.png) |
-
-**Aplikasi mobile warga** (bahasa visual biru profesional — diperbarui 15 Desember 2026):
-
-| Beranda | Pengumuman | Berita Penting | Lembar baca berita |
-|---|---|---|---|
-| ![Beranda mobile](docs/screenshots/mobile-beranda.png) | ![Pengumuman mobile](docs/screenshots/mobile-pengumuman.png) | ![Berita mobile](docs/screenshots/mobile-berita.png) | ![Lembar baca mobile](docs/screenshots/mobile-lembar-baca.png) |
-
-| Aspirasi warga | Detail aspirasi & linimasa | Notifikasi | Profil warga |
-|---|---|---|---|
-| ![Aspirasi mobile](docs/screenshots/mobile-aspirasi.png) | ![Detail aspirasi mobile](docs/screenshots/mobile-detail-aspirasi.png) | ![Notifikasi mobile](docs/screenshots/mobile-notifikasi.png) | ![Profil mobile](docs/screenshots/mobile-profil.png) |
-
-| Masuk sebagai warga | Registrasi warga |
-|---|---|
-| ![Login mobile](docs/screenshots/mobile-login.png) | ![Registrasi warga](docs/screenshots/mobile-daftar.png) |
+| ![Login mobile](docs/screenshots/mobile-login.png) | ![Lupa kata sandi mobile](docs/screenshots/mobile-lupa-sandi.png) |
 
 ## Fitur
 
 ### Warga (aplikasi mobile)
 
-- **Onboarding 3 slide** + **registrasi wizard 3 langkah** berbasis alamat RT/RW; akun baru diverifikasi Pak RT sebelum aktif penuh
+- **Onboarding 3 slide** + **registrasi wizard 3 langkah** berbasis alamat RT/RW dengan **Gmail aktif + nomor HP aktif wajib**
+- **Verifikasi dua lapis**: tautan aktivasi dikirim ke Gmail warga (email resmi dari akun proyek), lalu Pak RT memverifikasi bahwa pendaftar benar warga RT tersebut — aspirasi hanya bisa dikirim setelah keduanya lolos
+- **Lupa kata sandi & kirim ulang verifikasi** lewat halaman khusus, tautan reset sekali pakai dikirim ke Gmail
 - **Beranda premium**: sapaan real-time mengikuti jam (pagi/siang/sore/malam berikon cuaca), carousel sorotan berita penting & pengumuman terbaru yang digeser manual dengan panah, ubin menu kaca biru berchip ikon gradasi, dan ringkasan aspirasi — di atas latar biru pekat dengan dock navigasi kaca
 - **Pengumuman & Berita Penting** dengan lampiran foto/dokumen (nama file tampil sesuai nama aslinya), lembar baca ala aplikasi berita (foto hero, isi per paragraf), dan penanda penerbit (Pak RT / Sekretaris RT)
 - **Pengalaman modern**: font Plus Jakarta Sans, umpan balik haptik, transisi tab & halaman halus, dan **tanpa animasi otomatis** — aplikasi diam sepenuhnya saat tidak disentuh, sehingga mulus di HP kelas bawah sekalipun
@@ -86,6 +82,7 @@ Sumber informasi warga saat ini tersebar di grup WhatsApp (48%) dan pengeras sua
 - **Verifikasi** berita dari Sekretaris dan akun warga baru
 - **Pemrosesan aspirasi**: ubah status 6 tahap + catatan + **lampiran bukti**; status **Selesai terkunci** (hijau, tidak dapat diubah lagi)
 - **Arsip aspirasi** + hapus permanen dua tahap dari dalam arsip
+- **Kelola Pengurus**: Pak RT menambahkan akun Sekretaris (Gmail aktif masing-masing, kata sandi sementara sekali tampil) dan mengatur ulang kata sandi pengurus/warga yang lupa
 - **Profil pengurus**: foto, data diri, dan ganti kata sandi
 
 ### Sekretaris RT (dashboard web)
