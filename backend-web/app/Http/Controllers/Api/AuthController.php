@@ -26,12 +26,17 @@ class AuthController extends Controller
             'email' => 'required|email|unique:pengguna,email',
             'password' => 'required|string|min:8',
             'nomor_rumah' => 'nullable|string|max:50',
-            'nomor_hp' => 'nullable|string|max:20',
+            'nomor_hp' => ['required', 'string', 'regex:/^(\+62|62|0)8\d{7,12}$/'],
+        ], [
+            'nomor_hp.required' => 'Nomor HP aktif wajib diisi.',
+            'nomor_hp.regex' => 'Nomor HP tidak valid. Gunakan nomor aktif Indonesia, contoh 081234567890.',
         ]);
+        $hp = preg_replace('/\D/', '', $data['nomor_hp']);
+        if (str_starts_with($hp, '62')) $hp = '0' . substr($hp, 2);
         $user = User::create([
             'id_rt' => $data['id_rt'], 'nama' => $data['nama'], 'email' => $data['email'],
             'password' => Hash::make($data['password']), 'peran' => 'warga',
-            'nomor_rumah' => $data['nomor_rumah'] ?? null, 'nomor_hp' => $data['nomor_hp'] ?? null,
+            'nomor_rumah' => $data['nomor_rumah'] ?? null, 'nomor_hp' => $hp,
         ]);
         // Akun aktif setelah tautan verifikasi di Gmail diklik.
         try { EmailAkun::kirimVerifikasi($user); } catch (\Throwable $e) { report($e); }

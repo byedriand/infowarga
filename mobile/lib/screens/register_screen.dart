@@ -73,8 +73,11 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
       if (_nama.text.trim().length < 3) return 'Isi nama lengkap dulu ya (minimal 3 huruf).';
       final email = _email.text.trim();
       if (!email.contains('@') || !email.contains('.')) return 'Format email sepertinya belum benar.';
-      final hp = _hp.text.replaceAll(RegExp(r'[^0-9]'), '');
-      if (hp.isNotEmpty && hp.length < 9) return 'Nomor HP terlalu pendek, cek lagi ya.';
+      final hp = _hp.text.replaceAll(RegExp(r'[^0-9+]'), '');
+      if (hp.isEmpty) return 'Nomor HP aktif wajib diisi ya.';
+      if (!RegExp(r'^(\+62|62|0)8\d{7,12}$').hasMatch(hp)) {
+        return 'Nomor HP tidak valid. Gunakan nomor aktif, contoh 081234567890.';
+      }
     } else if (_langkah == 1) {
       if (_rtPilihan == null) {
         return _daftarRt.isEmpty
@@ -123,7 +126,7 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
         email: _email.text.trim(),
         password: _password.text,
         nomorRumah: _rumah.text.trim().isEmpty ? null : _rumah.text.trim(),
-        nomorHp: _hp.text.trim().isEmpty ? null : _hp.text.trim(),
+        nomorHp: _hp.text.trim(),
       );
       if (!mounted) return;
       setState(() => _memuat = false);
@@ -227,7 +230,7 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
             style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
             decoration: dekorasiKaca('Email', Icons.mail_rounded, petunjuk: 'nama@email.com'),
           ),
-          _label('Nomor HP (opsional)'),
+          _label('Nomor HP Aktif'),
           TextField(
             controller: _hp,
             keyboardType: TextInputType.phone,
