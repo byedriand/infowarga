@@ -3,6 +3,7 @@ use App\Http\Controllers\Web\AdminAspirasiController;
 use App\Http\Controllers\Web\AdminAuthController;
 use App\Http\Controllers\Web\AdminBeritaController;
 use App\Http\Controllers\Web\AdminPengumumanController;
+use App\Http\Controllers\Web\AdminPengurusController;
 use App\Http\Controllers\Web\AdminWargaController;
 use App\Http\Controllers\Web\DashboardController;
 use App\Http\Controllers\Web\LandingController;
@@ -44,6 +45,12 @@ Route::prefix('pengurus')->middleware(['auth', 'peran:pak_rt,sekretaris'])->name
         ->middleware('peran:pak_rt')->name('warga.edit');
     Route::put('/warga/{warga}', [AdminWargaController::class, 'update'])
         ->middleware('peran:pak_rt')->name('warga.update');
+    Route::get('/pengurus', [AdminPengurusController::class, 'index'])
+        ->middleware('peran:pak_rt')->name('pengurus.index');
+    Route::post('/pengurus', [AdminPengurusController::class, 'store'])
+        ->middleware('peran:pak_rt')->name('pengurus.store');
+    Route::post('/pengurus/{pengurus}/reset-sandi', [AdminPengurusController::class, 'resetSandi'])
+        ->middleware('peran:pak_rt')->name('pengurus.reset-sandi');
     Route::get('/profil', [ProfilController::class, 'edit'])->name('profil.edit');
     Route::put('/profil', [ProfilController::class, 'update'])->name('profil.update');
     Route::put('/profil/sandi', [ProfilController::class, 'updateSandi'])->name('profil.sandi');
