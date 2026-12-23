@@ -14,18 +14,26 @@ class EmailAkun
     {
         $token = self::buatToken($user->email, 'verifikasi', 60 * 24);
         $url = url('/verifikasi-email/' . $token . '?email=' . urlencode($user->email));
-        self::kirim($user, 'Verifikasi Email Info Warga',
-            'Halo ' . $user->nama . ",\n\nTerima kasih sudah mendaftar di Info Warga. Klik tautan berikut untuk mengaktifkan akunmu:\n\n" . $url .
-            "\n\nTautan berlaku 24 jam. Jika kamu tidak merasa mendaftar, abaikan email ini.\n\nInfo Warga — Inspirasi, Aspirasi, Harmoni.");
+        self::kirim($user, 'Verifikasi Email Info Warga', [
+            'judul' => 'Aktifkan Akun Info Warga Kamu',
+            'isi' => 'Terima kasih sudah mendaftar di Info Warga. Satu langkah lagi — klik tombol di bawah untuk memverifikasi Gmail ini dan mengaktifkan akunmu.',
+            'url' => $url,
+            'tombol' => 'Verifikasi & Aktifkan Akun',
+            'catatan' => 'Tautan berlaku 24 jam. Jika kamu tidak merasa mendaftar, abaikan email ini.',
+        ]);
     }
 
     public static function kirimReset(User $user): void
     {
         $token = self::buatToken($user->email, 'reset', 60);
         $url = url('/reset-sandi/' . $token . '?email=' . urlencode($user->email));
-        self::kirim($user, 'Atur Ulang Kata Sandi Info Warga',
-            'Halo ' . $user->nama . ",\n\nKami menerima permintaan atur ulang kata sandi akun Info Warga milikmu. Klik tautan berikut untuk membuat kata sandi baru:\n\n" . $url .
-            "\n\nTautan berlaku 60 menit dan hanya bisa dipakai satu kali. Jika kamu tidak memintanya, abaikan email ini — kata sandimu tidak berubah.\n\nInfo Warga — Inspirasi, Aspirasi, Harmoni.");
+        self::kirim($user, 'Atur Ulang Kata Sandi Info Warga', [
+            'judul' => 'Atur Ulang Kata Sandi',
+            'isi' => 'Kami menerima permintaan atur ulang kata sandi akun Info Warga milikmu. Klik tombol di bawah untuk membuat kata sandi baru.',
+            'url' => $url,
+            'tombol' => 'Buat Kata Sandi Baru',
+            'catatan' => 'Tautan berlaku 60 menit dan hanya bisa dipakai satu kali. Jika kamu tidak memintanya, abaikan email ini — kata sandimu tidak berubah.',
+        ]);
     }
 
     // Cek token; bila sah, token langsung dihapus (sekali pakai).
@@ -57,10 +65,11 @@ class EmailAkun
         return $token;
     }
 
-    private static function kirim(User $user, string $judul, string $isi): void
+    private static function kirim(User $user, string $subjek, array $data): void
     {
-        Mail::raw($isi, function ($pesan) use ($user, $judul) {
-            $pesan->to($user->email, $user->nama)->subject($judul);
+        $data['nama'] = $user->nama;
+        Mail::send('emails.akun', $data, function ($pesan) use ($user, $subjek) {
+            $pesan->to($user->email, $user->nama)->subject($subjek);
         });
     }
 }
