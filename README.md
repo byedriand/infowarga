@@ -138,7 +138,7 @@ Basis data mengikuti ERD proposal — **9 entitas**: RT, PENGGUNA, ASPIRASI, RIW
 1. **Backend + web** — ikuti `backend-web/SETUP.md`: buat proyek Laravel, timpa dengan folder `backend-web/` dari repo ini, `php artisan migrate:fresh --seed`, lalu jalankan server. Di Windows tersedia `InfoWarga-Backend.bat` (dengan pintasan Startup) agar backend menyala otomatis saat login — melayani web di `127.0.0.1:8000` dan API untuk HP di IP LAN.
 2. **Mobile** — ikuti `mobile/SETUP.md`: `flutter create`, timpa `lib/` + `pubspec.yaml`, tempatkan `assets/logo.png`, `flutter pub get`, `flutter run`. File `mobile/lib/config.dart` di repo memakai `10.0.2.2` (emulator); untuk HP fisik ganti dengan IP LAN laptop **pada salinan lokal saja — jangan commit IP LAN**.
 
-## Akun Demo (dari seeder)
+## Akun Pengurus Awal (dari seeder)
 
 | Peran | Email | Kata sandi |
 |---|---|---|
