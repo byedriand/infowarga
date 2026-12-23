@@ -17,6 +17,7 @@ class _AspirasiScreenState extends State<AspirasiScreen> {
   bool _memuat = true;
   String _filter = 'semua';
   bool _modeArsip = false;
+  bool _terverifikasi = true;
 
   @override
   void initState() {
@@ -26,6 +27,10 @@ class _AspirasiScreenState extends State<AspirasiScreen> {
 
   Future<void> _muat() async {
     setState(() => _memuat = true);
+    try {
+      final profil = await api.profil();
+      if (mounted) setState(() => _terverifikasi = profil.terverifikasi);
+    } catch (_) {}
     try {
       final v = await api.aspirasiSaya(arsip: _modeArsip);
       if (mounted) setState(() { _list = v; _memuat = false; });
@@ -51,6 +56,13 @@ class _AspirasiScreenState extends State<AspirasiScreen> {
   }
 
   Future<void> _baru() async {
+    if (!_terverifikasi) {
+      await konfirmasiAksi(context,
+          judul: 'Menunggu Verifikasi Pak RT',
+          pesan: 'Akunmu sudah aktif, tapi pendaftaranmu belum diverifikasi Pak RT. Aspirasi bisa dikirim setelah Pak RT memverifikasi datamu di Data Warga.',
+          labelYa: 'Mengerti');
+      return;
+    }
     final terkirim = await Navigator.of(context).push<bool>(
       MaterialPageRoute(builder: (_) => const AspirasiFormScreen()));
     if (terkirim == true) _muat();
