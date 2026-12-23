@@ -117,7 +117,7 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
       _galat = null;
     });
     try {
-      await api.register(
+      final pesan = await api.register(
         idRt: _rtPilihan!.id,
         nama: _nama.text.trim(),
         email: _email.text.trim(),
@@ -129,8 +129,8 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
       setState(() => _memuat = false);
       await tampilPerayaan(
         context,
-        judul: 'Akun Berhasil Dibuat!',
-        pesan: 'Selamat datang di Info Warga, ${_nama.text.trim()}.\nSilakan masuk dengan email dan kata sandi yang baru kamu buat.',
+        judul: 'Satu Langkah Lagi!',
+        pesan: '$pesan\nSetelah terverifikasi, masuk dengan email dan kata sandi yang baru kamu buat.',
         ikon: Icons.how_to_reg_rounded,
         gradien: gradHijau,
       );

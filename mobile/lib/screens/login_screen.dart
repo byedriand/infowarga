@@ -46,6 +46,54 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
+  Future<void> _lupaSandi() async {
+    final email = _email.text.trim();
+    if (email.isEmpty) {
+      setState(() => _galat = 'Isi email Gmail kamu dulu, lalu ketuk Lupa kata sandi.');
+      return;
+    }
+    setState(() { _memuat = true; _galat = null; });
+    try {
+      final pesan = await api.lupaSandi(email);
+      if (!mounted) return;
+      await tampilPerayaan(context,
+          judul: 'Periksa Gmail Kamu',
+          pesan: pesan,
+          ikon: Icons.mark_email_read_rounded,
+          gradien: gradBiru);
+    } on ApiException catch (e) {
+      setState(() => _galat = e.pesan);
+    } catch (_) {
+      setState(() => _galat = 'Tidak dapat terhubung ke server. Pastikan server menyala.');
+    } finally {
+      if (mounted) setState(() => _memuat = false);
+    }
+  }
+
+  Future<void> _kirimUlang() async {
+    final email = _email.text.trim();
+    if (email.isEmpty) {
+      setState(() => _galat = 'Isi email Gmail kamu dulu, lalu ketuk Kirim ulang verifikasi.');
+      return;
+    }
+    setState(() { _memuat = true; _galat = null; });
+    try {
+      final pesan = await api.kirimUlangVerifikasi(email);
+      if (!mounted) return;
+      await tampilPerayaan(context,
+          judul: 'Periksa Gmail Kamu',
+          pesan: pesan,
+          ikon: Icons.mark_email_read_rounded,
+          gradien: gradBiru);
+    } on ApiException catch (e) {
+      setState(() => _galat = e.pesan);
+    } catch (_) {
+      setState(() => _galat = 'Tidak dapat terhubung ke server. Pastikan server menyala.');
+    } finally {
+      if (mounted) setState(() => _memuat = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -166,7 +214,15 @@ class _LoginScreenState extends State<LoginScreen> {
                                 ),
                               ),
                             ),
-                          const SizedBox(height: 22),
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: TextButton(
+                              onPressed: _memuat ? null : _lupaSandi,
+                              style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6)),
+                              child: Text('Lupa kata sandi?',
+                                  style: TextStyle(color: Colors.white.withValues(alpha: 0.9), fontWeight: FontWeight.w700, fontSize: 13)),
+                            ),
+                          ),
                           TombolGradien(label: 'Masuk', ikon: Icons.login_rounded, memuat: _memuat, onTekan: _memuat ? null : _masuk),
                         ],
                       ),
@@ -186,7 +242,14 @@ class _LoginScreenState extends State<LoginScreen> {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 6),
+                  Center(
+                    child: TextButton(
+                      onPressed: _memuat ? null : _kirimUlang,
+                      child: Text('Belum menerima email verifikasi? Kirim ulang',
+                          style: TextStyle(color: Colors.white.withValues(alpha: 0.8), fontWeight: FontWeight.w600, fontSize: 12.5)),
+                    ),
+                  ),
                   Muncul(
                     tundaMs: 330,
                     child: Row(

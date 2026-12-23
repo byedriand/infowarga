@@ -1,5 +1,6 @@
 <?php
 use App\Http\Controllers\Web\AdminAspirasiController;
+use App\Http\Controllers\Web\AkunController;
 use App\Http\Controllers\Web\AdminAuthController;
 use App\Http\Controllers\Web\AdminBeritaController;
 use App\Http\Controllers\Web\AdminPengumumanController;
@@ -14,6 +15,11 @@ use Illuminate\Support\Facades\Route;
 // Halaman pertama yang dikunjungi semua orang. TIDAK ada login pengurus di sini.
 Route::get('/', [LandingController::class, 'index'])->name('landing');
 Route::get('/unduh-aplikasi', [LandingController::class, 'unduhAplikasi'])->name('unduh');
+
+// ---------- Verifikasi email & reset kata sandi warga (tautan dari Gmail) ----------
+Route::get('/verifikasi-email/{token}', [AkunController::class, 'verifikasiEmail'])->name('akun.verifikasi');
+Route::get('/reset-sandi/{token}', [AkunController::class, 'formReset'])->name('akun.reset.form');
+Route::post('/reset-sandi', [AkunController::class, 'reset'])->name('akun.reset');
 
 // ---------- Login pengurus (tersembunyi, tidak ditautkan dari landing) ----------
 Route::get('/pengurus/masuk', [AdminAuthController::class, 'formLogin'])->name('pengurus.login');
@@ -45,6 +51,8 @@ Route::prefix('pengurus')->middleware(['auth', 'peran:pak_rt,sekretaris'])->name
         ->middleware('peran:pak_rt')->name('warga.edit');
     Route::put('/warga/{warga}', [AdminWargaController::class, 'update'])
         ->middleware('peran:pak_rt')->name('warga.update');
+    Route::post('/warga/{warga}/reset-sandi', [AdminWargaController::class, 'resetSandi'])
+        ->middleware('peran:pak_rt')->name('warga.reset-sandi');
     Route::get('/pengurus', [AdminPengurusController::class, 'index'])
         ->middleware('peran:pak_rt')->name('pengurus.index');
     Route::post('/pengurus', [AdminPengurusController::class, 'store'])

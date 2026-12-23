@@ -72,7 +72,7 @@ class ApiService {
     return Pengguna.fromJson(data['pengguna']);
   }
 
-  Future<Pengguna> register({
+  Future<String> register({
     required int idRt, required String nama, required String email, required String password,
     String? nomorRumah, String? nomorHp,
   }) async {
@@ -80,8 +80,17 @@ class ApiService {
       'id_rt': idRt, 'nama': nama, 'email': email, 'password': password,
       'nomor_rumah': nomorRumah, 'nomor_hp': nomorHp,
     }) as Map<String, dynamic>;
-    await _simpanToken(data['token'] as String);
-    return Pengguna.fromJson(data['pengguna']);
+    return (data['pesan'] ?? 'Pendaftaran diterima. Periksa Gmail kamu untuk verifikasi.') as String;
+  }
+
+  Future<String> lupaSandi(String email) async {
+    final data = await _post('/lupa-sandi', {'email': email}) as Map<String, dynamic>;
+    return (data['pesan'] ?? 'Tautan atur ulang dikirim ke Gmail kamu.') as String;
+  }
+
+  Future<String> kirimUlangVerifikasi(String email) async {
+    final data = await _post('/kirim-ulang-verifikasi', {'email': email}) as Map<String, dynamic>;
+    return (data['pesan'] ?? 'Tautan verifikasi baru dikirim ke Gmail kamu.') as String;
   }
 
   Future<Pengguna> profil() async => Pengguna.fromJson(await _get('/profil'));

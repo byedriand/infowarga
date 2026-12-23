@@ -5,6 +5,8 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Support\Aktivitas;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class AdminWargaController extends Controller
@@ -44,5 +46,18 @@ class AdminWargaController extends Controller
         $warga->update($data);
         Aktivitas::catat('Mengubah data warga', $warga->nama);
         return redirect()->route('admin.warga.index')->with('sukses', 'Data warga diperbarui.');
+    }
+
+    // Pak RT membantu warga yang lupa kata sandi: sandi sementara sekali tampil.
+    // Jalur utama tetap warga reset sendiri lewat Gmail (Lupa Kata Sandi).
+    public function resetSandi(Request $request, User $warga)
+    {
+        abort_if($warga->id_rt !== $request->user()->id_rt || $warga->peran !== 'warga', 404);
+        $sandi = Str::password(12);
+        $warga->update(['password' => Hash::make($sandi)]);
+        $warga->tokens()->delete();
+        Aktivitas::catat('Mengatur ulang sandi warga', $warga->nama);
+        return back()->with('sukses', 'Kata sandi warga diatur ulang.')
+            ->with('sandi_sementara', ['nama' => $warga->nama, 'email' => $warga->email, 'sandi' => $sandi]);
     }
 }

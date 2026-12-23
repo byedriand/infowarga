@@ -10,6 +10,14 @@
   <p class="mt-1 text-sm text-slate-500 font-medium">Warga terdaftar di lingkungan RT ini. Verifikasi pendaftaran baru agar akun warga aktif penuh.</p>
 </div>
 
+@if(session('sandi_sementara'))
+<div class="kartu mt-6 p-5 border-2 border-emerald-200 bg-emerald-50/70">
+  <p class="text-sm font-extrabold text-emerald-900">Kata sandi sementara — tampil satu kali, segera sampaikan ke {{ session('sandi_sementara.nama') }}</p>
+  <p class="mt-2 text-sm text-emerald-900">Email: <span class="font-bold">{{ session('sandi_sementara.email') }}</span></p>
+  <p class="text-sm text-emerald-900">Kata sandi sementara: <span class="font-mono font-extrabold text-base">{{ session('sandi_sementara.sandi') }}</span></p>
+</div>
+@endif
+
 <div class="kartu mt-6 overflow-hidden">
   <div class="overflow-x-auto">
     <table class="w-full text-sm min-w-[720px]">
@@ -59,6 +67,10 @@
                 @else
                 <button class="px-3.5 py-1.5 bg-gradient-to-r from-blue-700 to-sky-500 hover:from-blue-800 hover:to-sky-600 text-white rounded-lg text-xs font-bold shadow-md shadow-blue-600/25 transition-all">Verifikasi</button>
                 @endif
+              </form>
+              <form method="POST" action="{{ route('admin.warga.reset-sandi', $w) }}" data-konfirmasi="Atur ulang kata sandi {{ $w->nama }}? Kata sandi lamanya berhenti berlaku dan sandi sementara baru ditampilkan satu kali.">
+                @csrf
+                <button class="px-3.5 py-1.5 bg-white border border-slate-300 hover:border-amber-400 hover:text-amber-700 rounded-lg text-xs font-bold transition-all">Reset Sandi</button>
               </form>
             </div>
             @endif

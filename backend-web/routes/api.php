@@ -12,6 +12,8 @@ Route::get('/rt', [AuthController::class, 'daftarRt']);
 Route::get('/media/{path}', [MediaController::class, 'tampil'])->where('path', '.*');
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
+Route::post('/lupa-sandi', [AuthController::class, 'lupaSandi']);
+Route::post('/kirim-ulang-verifikasi', [AuthController::class, 'kirimUlangVerifikasi']);
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/profil', [AuthController::class, 'profil']);

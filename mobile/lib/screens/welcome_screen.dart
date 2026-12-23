@@ -51,8 +51,8 @@ class _WelcomeScreenState extends State<WelcomeScreen> with SingleTickerProvider
   }
 
   Widget _teksSlide(int i) {
-    const gayaJudul = TextStyle(color: Colors.white, fontSize: 27, fontWeight: FontWeight.w800, height: 1.2);
-    const gayaAksen = TextStyle(color: Color(0xFF7DD3FC), fontSize: 27, fontWeight: FontWeight.w800, height: 1.2);
+    const gayaJudul = TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w800, height: 1.16, letterSpacing: -0.4);
+    const gayaAksen = TextStyle(color: Color(0xFF7DD3FC), fontSize: 30, fontWeight: FontWeight.w800, height: 1.16, letterSpacing: -0.4);
     final isi = switch (i) {
       0 => (
           TextSpan(children: [
@@ -76,16 +76,58 @@ class _WelcomeScreenState extends State<WelcomeScreen> with SingleTickerProvider
           'Kirim aspirasi dari HP, lalu pantau statusnya tahap demi tahap — tanpa perlu bertanya-tanya.'
         ),
     };
+    const label = ['APLIKASI RESMI LINGKUNGAN RT', 'PENGUMUMAN & BERITA PENTING', 'ASPIRASI WARGA TERPANTAU'];
+    const fitur = [
+      [(Icons.campaign_rounded, 'Pengumuman resmi'), (Icons.newspaper_rounded, 'Berita terverifikasi'), (Icons.forum_rounded, 'Aspirasi terpantau')],
+      [(Icons.notifications_active_rounded, 'Notifikasi penting'), (Icons.verified_rounded, 'Terverifikasi Pak RT'), (Icons.category_rounded, 'Kategori jelas')],
+      [(Icons.timeline_rounded, '6 tahap status'), (Icons.lock_rounded, 'Privat — hanya Pak RT'), (Icons.photo_camera_rounded, 'Bukti foto & dokumen')],
+    ];
     return Column(
       key: ValueKey(i),
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(99),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.28)),
+          ),
+          child: Text(label[i],
+              style: const TextStyle(color: Color(0xFFBAE6FD), fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1.6)),
+        ),
+        const SizedBox(height: 14),
         Text.rich(isi.$1, textAlign: TextAlign.center),
-        const SizedBox(height: 9),
+        const SizedBox(height: 10),
         Text(
           isi.$2,
           textAlign: TextAlign.center,
-          style: TextStyle(color: Colors.white.withValues(alpha: 0.76), fontSize: 13.5, height: 1.5),
+          style: TextStyle(color: Colors.white.withValues(alpha: 0.78), fontSize: 13.5, height: 1.55),
+        ),
+        const SizedBox(height: 16),
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final f in fitur[i])
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.10),
+                  borderRadius: BorderRadius.circular(99),
+                  border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(f.$1, size: 14, color: const Color(0xFF7DD3FC)),
+                    const SizedBox(width: 6),
+                    Text(f.$2, style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w700)),
+                  ],
+                ),
+              ),
+          ],
         ),
       ],
     );
@@ -128,6 +170,49 @@ class _WelcomeScreenState extends State<WelcomeScreen> with SingleTickerProvider
           SafeArea(
             child: Column(
               children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(22, 14, 22, 0),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 38,
+                        height: 38,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(11),
+                          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.22), blurRadius: 12, offset: const Offset(0, 5))],
+                        ),
+                        padding: const EdgeInsets.all(5),
+                        child: Image.asset('assets/logo.png', fit: BoxFit.contain),
+                      ),
+                      const SizedBox(width: 11),
+                      const Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Info Warga', style: TextStyle(color: Colors.white, fontSize: 16.5, fontWeight: FontWeight.w800, letterSpacing: -0.2)),
+                          Text('RT 005 / RW 012 · Jl. Pluto Utara', style: TextStyle(color: Color(0xFFBAE6FD), fontSize: 11, fontWeight: FontWeight.w600)),
+                        ],
+                      ),
+                      const Spacer(),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(99),
+                          border: Border.all(color: Colors.white.withValues(alpha: 0.28)),
+                        ),
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.verified_rounded, size: 13, color: Color(0xFF7DD3FC)),
+                            SizedBox(width: 5),
+                            Text('Resmi RT', style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w800)),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
                 Expanded(
                   child: PageView(
                     controller: _geser,
@@ -159,21 +244,21 @@ class _WelcomeScreenState extends State<WelcomeScreen> with SingleTickerProvider
                       ),
                       const SizedBox(height: 18),
                       Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
                         children: List.generate(3, (i) {
-                          final aktif = i == _halaman;
-                          return AnimatedContainer(
-                            duration: const Duration(milliseconds: 320),
-                            curve: Curves.easeOut,
-                            margin: const EdgeInsets.symmetric(horizontal: 3),
-                            width: aktif ? 26 : 8,
-                            height: 8,
-                            decoration: BoxDecoration(
-                              color: aktif ? Colors.white : Colors.white.withValues(alpha: 0.35),
-                              borderRadius: BorderRadius.circular(99),
-                              boxShadow: aktif
-                                  ? [BoxShadow(color: Colors.white.withValues(alpha: 0.45), blurRadius: 8)]
-                                  : null,
+                          final aktif = i <= _halaman;
+                          return Expanded(
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 340),
+                              curve: Curves.easeOut,
+                              margin: EdgeInsets.only(right: i < 2 ? 8 : 0),
+                              height: 4,
+                              decoration: BoxDecoration(
+                                color: aktif ? Colors.white : Colors.white.withValues(alpha: 0.28),
+                                borderRadius: BorderRadius.circular(99),
+                                boxShadow: aktif
+                                    ? [BoxShadow(color: Colors.white.withValues(alpha: 0.4), blurRadius: 6)]
+                                    : null,
+                              ),
                             ),
                           );
                         }),

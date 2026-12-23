@@ -13,7 +13,7 @@ class User extends Authenticatable
 
     protected $fillable = [
         'id_rt', 'nama', 'email', 'password', 'peran',
-        'nomor_rumah', 'nomor_hp', 'foto', 'terverifikasi',
+        'nomor_rumah', 'nomor_hp', 'foto', 'terverifikasi', 'email_terverifikasi_pada',
     ];
 
     protected $appends = ['foto_url', 'label_tampil'];
@@ -40,7 +40,7 @@ class User extends Authenticatable
 
     protected function casts(): array
     {
-        return ['password' => 'hashed', 'terverifikasi' => 'boolean'];
+        return ['password' => 'hashed', 'terverifikasi' => 'boolean', 'email_terverifikasi_pada' => 'datetime'];
     }
 
     public function rt() { return $this->belongsTo(Rt::class, 'id_rt'); }

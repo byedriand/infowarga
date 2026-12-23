@@ -5,6 +5,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Rt;
 use App\Models\User;
 use App\Support\Aktivitas;
+use App\Support\EmailAkun;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
@@ -32,8 +33,12 @@ class AuthController extends Controller
             'password' => Hash::make($data['password']), 'peran' => 'warga',
             'nomor_rumah' => $data['nomor_rumah'] ?? null, 'nomor_hp' => $data['nomor_hp'] ?? null,
         ]);
-        $token = $user->createToken('info-warga-mobile')->plainTextToken;
-        return response()->json(['token' => $token, 'pengguna' => $user->load('rt')], 201);
+        // Akun aktif setelah tautan verifikasi di Gmail diklik.
+        try { EmailAkun::kirimVerifikasi($user); } catch (\Throwable $e) { report($e); }
+        return response()->json([
+            'pesan' => 'Pendaftaran diterima. Kami mengirim tautan verifikasi ke ' . $user->email . ' — klik tautan itu untuk mengaktifkan akun, lalu masuk.',
+            'pengguna' => $user->load('rt'),
+        ], 201);
     }
 
     public function login(Request $request)
@@ -46,8 +51,34 @@ class AuthController extends Controller
         if ($user->peran !== 'warga') {
             throw ValidationException::withMessages(['email' => ['Akun pengurus masuk lewat dashboard web, bukan aplikasi mobile.']]);
         }
+        if (!$user->email_terverifikasi_pada) {
+            throw ValidationException::withMessages(['email' => ['Email belum terverifikasi. Klik tautan verifikasi yang kami kirim ke Gmail kamu, atau minta kirim ulang.']]);
+        }
         $token = $user->createToken('info-warga-mobile')->plainTextToken;
         return response()->json(['token' => $token, 'pengguna' => $user->load('rt')]);
+    }
+
+    // Lupa kata sandi: tautan reset dikirim ke Gmail aktif warga.
+    // Jawaban selalu sama agar tidak membocorkan email mana yang terdaftar.
+    public function lupaSandi(Request $request)
+    {
+        $data = $request->validate(['email' => 'required|email']);
+        $user = User::where('email', $data['email'])->where('peran', 'warga')->first();
+        if ($user) {
+            try { EmailAkun::kirimReset($user); } catch (\Throwable $e) { report($e); }
+        }
+        return response()->json(['pesan' => 'Jika email itu terdaftar, tautan atur ulang kata sandi sudah kami kirim ke Gmail tersebut. Periksa kotak masuk dan folder Spam.']);
+    }
+
+    public function kirimUlangVerifikasi(Request $request)
+    {
+        $data = $request->validate(['email' => 'required|email']);
+        $user = User::where('email', $data['email'])->where('peran', 'warga')
+            ->whereNull('email_terverifikasi_pada')->first();
+        if ($user) {
+            try { EmailAkun::kirimVerifikasi($user); } catch (\Throwable $e) { report($e); }
+        }
+        return response()->json(['pesan' => 'Jika akun itu menunggu verifikasi, tautan baru sudah kami kirim ke Gmail tersebut.']);
     }
 
     public function profil(Request $request)
