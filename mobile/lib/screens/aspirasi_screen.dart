@@ -60,7 +60,7 @@ class _AspirasiScreenState extends State<AspirasiScreen> {
       await konfirmasiAksi(context,
           judul: 'Menunggu Verifikasi Pak RT',
           pesan: 'Akunmu sudah aktif, tapi pendaftaranmu belum diverifikasi Pak RT. Aspirasi bisa dikirim setelah Pak RT memverifikasi datamu di Data Warga.',
-          labelYa: 'Mengerti');
+          teksSetuju: 'Mengerti', ikon: Icons.verified_user_rounded);
       return;
     }
     final terkirim = await Navigator.of(context).push<bool>(
