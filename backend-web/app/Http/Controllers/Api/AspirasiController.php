@@ -45,6 +45,9 @@ class AspirasiController extends Controller
 
     public function store(Request $request)
     {
+        if (!$request->user()->terverifikasi) {
+            return response()->json(['message' => 'Akunmu belum diverifikasi Pak RT. Aspirasi bisa dikirim setelah Pak RT memverifikasi pendaftaranmu.'], 403);
+        }
         $data = $request->validate([
             'kategori' => 'required|in:saran,keluhan,laporan',
             'judul' => 'required|string|max:150',
