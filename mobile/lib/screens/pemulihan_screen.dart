@@ -57,7 +57,7 @@ class _PemulihanScreenState extends State<PemulihanScreen> {
           const Positioned.fill(child: _LatarPemulihan()),
           SafeArea(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(22, 10, 22, 26),
+              padding: const EdgeInsets.fromLTRB(22, 10, 22, 30),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -83,11 +83,11 @@ class _PemulihanScreenState extends State<PemulihanScreen> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 34),
+                  const SizedBox(height: 46),
                   Muncul(
                     child: Center(
                       child: Container(
-                        width: 92, height: 92,
+                        width: 104, height: 104,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           gradient: gradBiru,
@@ -96,11 +96,11 @@ class _PemulihanScreenState extends State<PemulihanScreen> {
                         ),
                         child: Icon(
                           _terkirim ? Icons.mark_email_read_rounded : (widget.modeLupaSandi ? Icons.lock_reset_rounded : Icons.verified_user_rounded),
-                          color: Colors.white, size: 44),
+                          color: Colors.white, size: 50),
                       ),
                     ),
                   ),
-                  const SizedBox(height: 22),
+                  const SizedBox(height: 26),
                   Muncul(
                     tundaMs: 60,
                     child: Text(_terkirim ? 'Periksa Gmail Kamu' : _judul,
@@ -122,16 +122,31 @@ class _PemulihanScreenState extends State<PemulihanScreen> {
                   Muncul(
                     tundaMs: 180,
                     child: Container(
-                      padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.10),
+                        color: Colors.white.withValues(alpha: 0.13),
                         borderRadius: BorderRadius.circular(26),
-                        border: Border.all(color: Colors.white.withValues(alpha: 0.24)),
+                        border: Border.all(color: Colors.white.withValues(alpha: 0.30)),
+                        boxShadow: [BoxShadow(color: const Color(0xFF0B1E4B).withValues(alpha: 0.35), blurRadius: 28, offset: const Offset(0, 14))],
                       ),
-                      child: _terkirim ? _isiSukses() : _isiFormulir(),
+                      child: Column(
+                        children: [
+                          Container(
+                            height: 4,
+                            margin: const EdgeInsets.fromLTRB(26, 0, 26, 0),
+                            decoration: const BoxDecoration(
+                              gradient: LinearGradient(colors: [Color(0xFF38BDF8), Color(0xFF2563EB), Color(0xFF38BDF8)]),
+                              borderRadius: BorderRadius.vertical(bottom: Radius.circular(4)),
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
+                            child: _terkirim ? _isiSukses() : _isiFormulir(),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 26),
                   Muncul(
                     tundaMs: 240,
                     child: Row(
@@ -145,6 +160,23 @@ class _PemulihanScreenState extends State<PemulihanScreen> {
                       ],
                     ),
                   ),
+                  const SizedBox(height: 34),
+                  Muncul(
+                    tundaMs: 300,
+                    child: Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: 8, runSpacing: 8,
+                      children: [
+                        _chipKepercayaan(Icons.shield_rounded, 'Data aman'),
+                        _chipKepercayaan(Icons.mark_email_read_rounded, 'Email resmi RT'),
+                        _chipKepercayaan(Icons.lock_rounded, 'Tautan sekali pakai'),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  Text('Inspirasi, Aspirasi, Harmoni.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: Colors.white.withValues(alpha: 0.55), fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 0.4)),
                 ],
               ),
             ),
@@ -276,6 +308,25 @@ class _PemulihanScreenState extends State<PemulihanScreen> {
         const SizedBox(height: 6),
         Text(label, style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 11.5, fontWeight: FontWeight.w700)),
       ],
+    );
+  }
+
+  Widget _chipKepercayaan(IconData ikon, String label) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(99),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(ikon, size: 14, color: const Color(0xFF7DD3FC)),
+          const SizedBox(width: 6),
+          Text(label, style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w700)),
+        ],
+      ),
     );
   }
 
