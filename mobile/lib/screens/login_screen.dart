@@ -3,6 +3,7 @@ import '../services/api_service.dart';
 import '../tema.dart';
 import 'main_shell.dart';
 import 'register_screen.dart';
+import 'pemulihan_screen.dart';
 
 /// Layar masuk warga: latar gradien hidup (sama seperti onboarding),
 /// logo bercincin denyut, kartu form putih melayang dengan animasi
@@ -46,52 +47,14 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  Future<void> _lupaSandi() async {
-    final email = _email.text.trim();
-    if (email.isEmpty) {
-      setState(() => _galat = 'Isi email Gmail kamu dulu, lalu ketuk Lupa kata sandi.');
-      return;
-    }
-    setState(() { _memuat = true; _galat = null; });
-    try {
-      final pesan = await api.lupaSandi(email);
-      if (!mounted) return;
-      await tampilPerayaan(context,
-          judul: 'Periksa Gmail Kamu',
-          pesan: pesan,
-          ikon: Icons.mark_email_read_rounded,
-          gradien: gradBiru);
-    } on ApiException catch (e) {
-      setState(() => _galat = e.pesan);
-    } catch (_) {
-      setState(() => _galat = 'Tidak dapat terhubung ke server. Pastikan server menyala.');
-    } finally {
-      if (mounted) setState(() => _memuat = false);
-    }
+  void _lupaSandi() {
+    Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => PemulihanScreen(modeLupaSandi: true, emailAwal: _email.text.trim())));
   }
 
-  Future<void> _kirimUlang() async {
-    final email = _email.text.trim();
-    if (email.isEmpty) {
-      setState(() => _galat = 'Isi email Gmail kamu dulu, lalu ketuk Kirim ulang verifikasi.');
-      return;
-    }
-    setState(() { _memuat = true; _galat = null; });
-    try {
-      final pesan = await api.kirimUlangVerifikasi(email);
-      if (!mounted) return;
-      await tampilPerayaan(context,
-          judul: 'Periksa Gmail Kamu',
-          pesan: pesan,
-          ikon: Icons.mark_email_read_rounded,
-          gradien: gradBiru);
-    } on ApiException catch (e) {
-      setState(() => _galat = e.pesan);
-    } catch (_) {
-      setState(() => _galat = 'Tidak dapat terhubung ke server. Pastikan server menyala.');
-    } finally {
-      if (mounted) setState(() => _memuat = false);
-    }
+  void _kirimUlang() {
+    Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => PemulihanScreen(modeLupaSandi: false, emailAwal: _email.text.trim())));
   }
 
   @override
