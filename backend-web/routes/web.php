@@ -53,6 +53,8 @@ Route::prefix('pengurus')->middleware(['auth', 'peran:pak_rt,sekretaris'])->name
         ->middleware('peran:pak_rt')->name('warga.update');
     Route::post('/warga/{warga}/reset-sandi', [AdminWargaController::class, 'resetSandi'])
         ->middleware('peran:pak_rt')->name('warga.reset-sandi');
+    Route::delete('/warga/{warga}', [AdminWargaController::class, 'destroy'])
+        ->middleware('peran:pak_rt')->name('warga.destroy');
     Route::get('/pengurus', [AdminPengurusController::class, 'index'])
         ->middleware('peran:pak_rt')->name('pengurus.index');
     Route::post('/pengurus', [AdminPengurusController::class, 'store'])

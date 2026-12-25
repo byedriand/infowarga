@@ -72,6 +72,10 @@
                 @csrf
                 <button class="px-3.5 py-1.5 bg-white border border-slate-300 hover:border-amber-400 hover:text-amber-700 rounded-lg text-xs font-bold transition-all">Reset Sandi</button>
               </form>
+              <form method="POST" action="{{ route('admin.warga.destroy', $w) }}" data-konfirmasi="Hapus akun {{ $w->nama }} ({{ $w->email }})? Akun, aspirasi, dan notifikasinya terhapus permanen dan tidak bisa dikembalikan." data-konfirmasi-tipe="bahaya">
+                @csrf @method('DELETE')
+                <button class="px-3.5 py-1.5 bg-white border border-red-200 text-red-600 hover:bg-red-50 hover:border-red-400 rounded-lg text-xs font-bold transition-all">Hapus</button>
+              </form>
             </div>
             @endif
           </td>
