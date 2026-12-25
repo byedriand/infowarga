@@ -45,6 +45,26 @@ class AdminPengurusController extends Controller
             ->with('sandi_sementara', ['nama' => $pengurus->nama, 'email' => $pengurus->email, 'sandi' => $sandi]);
     }
 
+    // Pak RT membetulkan data Pengurus RT (nama, Gmail, HP).
+    public function edit(Request $request, User $pengurus)
+    {
+        abort_if($pengurus->id_rt !== $request->user()->id_rt || $pengurus->peran !== 'sekretaris', 404);
+        return view('admin.pengurus.form', ['item' => $pengurus]);
+    }
+
+    public function update(Request $request, User $pengurus)
+    {
+        abort_if($pengurus->id_rt !== $request->user()->id_rt || $pengurus->peran !== 'sekretaris', 404);
+        $data = $request->validate([
+            'nama' => 'required|string|max:100',
+            'email' => ['required', 'email', 'max:150', Rule::unique('pengguna', 'email')->ignore($pengurus->id)],
+            'nomor_hp' => 'nullable|string|max:20',
+        ]);
+        $pengurus->update($data);
+        Aktivitas::catat('Mengubah data pengurus', 'Pengurus RT — ' . $pengurus->nama);
+        return redirect()->route('admin.pengurus.index')->with('sukses', 'Data Pengurus RT diperbarui.');
+    }
+
     // Hapus akun Pengurus RT (mis. sudah tidak menjabat / salah buat).
     // Pengumuman & berita yang pernah ia terbitkan ikut terhapus (cascade).
     public function destroy(Request $request, User $pengurus)
