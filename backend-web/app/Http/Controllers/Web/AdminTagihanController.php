@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 
 // Tagihan langganan Info Warga: RT membayar ke tim pengembang via QRIS,
 // lalu mengunggah bukti. Tim mengonfirmasi, masa aktif bertambah 1 bulan.
@@ -64,6 +65,7 @@ class AdminTagihanController extends Controller
             Mail::send('emails.bukti-bayar', [
                 'rt' => $rt, 'pembayar' => $request->user(),
                 'jumlah' => self::tarif(), 'periode' => $bayar->periode,
+                'tautanKonfirmasi' => URL::signedRoute('tagihan.konfirmasi', ['pembayaran' => $bayar->id]),
             ], function ($m) use ($bayar) {
                 $m->to('infowargaukri@gmail.com')
                     ->subject('Bukti Pembayaran Langganan Info Warga — ' . $bayar->periode)
@@ -71,5 +73,24 @@ class AdminTagihanController extends Controller
             });
         } catch (\Throwable $e) { report($e); }
         return back()->with('bayar_sukses', true);
+    }
+
+    // Tautan bertanda tangan dari email tim: konfirmasi pembayaran,
+    // masa aktif RT bertambah 1 bulan dari jatuh tempo terakhir / hari ini.
+    public function konfirmasi(PembayaranLangganan $pembayaran)
+    {
+        if ($pembayaran->status !== 'terkonfirmasi') {
+            $pembayaran->update(['status' => 'terkonfirmasi', 'dikonfirmasi_pada' => now()]);
+            $rt = $pembayaran->rt;
+            $dasar = $rt->langganan_sampai && Carbon::parse($rt->langganan_sampai)->isFuture()
+                ? Carbon::parse($rt->langganan_sampai) : now();
+            $rt->update(['langganan_sampai' => $dasar->addMonth()->toDateString()]);
+        }
+        return view('akun.halaman', [
+            'status' => 'berhasil',
+            'judul' => 'Pembayaran Terkonfirmasi',
+            'pesan' => 'Langganan ' . $pembayaran->rt->label() . ' aktif sampai '
+                . Carbon::parse($pembayaran->rt->fresh()->langganan_sampai)->translatedFormat('d F Y') . '.',
+        ]);
     }
 }

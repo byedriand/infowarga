@@ -21,6 +21,8 @@ Route::get('/unduh-aplikasi', [LandingController::class, 'unduhAplikasi'])->name
 Route::get('/verifikasi-email/{token}', [AkunController::class, 'verifikasiEmail'])->name('akun.verifikasi');
 Route::get('/reset-sandi/{token}', [AkunController::class, 'formReset'])->name('akun.reset.form');
 Route::post('/reset-sandi', [AkunController::class, 'reset'])->name('akun.reset');
+Route::get('/konfirmasi-bayar/{pembayaran}', [AdminTagihanController::class, 'konfirmasi'])
+    ->middleware('signed')->name('tagihan.konfirmasi');
 
 // ---------- Login pengurus (tersembunyi, tidak ditautkan dari landing) ----------
 Route::get('/pengurus/masuk', [AdminAuthController::class, 'formLogin'])->name('pengurus.login');
