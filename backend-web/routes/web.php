@@ -72,6 +72,7 @@ Route::prefix('pengurus')->middleware(['auth', 'peran:pak_rt,sekretaris'])->name
         ->middleware('peran:pak_rt')->name('pengurus.destroy');
     Route::get('/tagihan', [AdminTagihanController::class, 'index'])->name('tagihan.index');
     Route::post('/tagihan', [AdminTagihanController::class, 'store'])->name('tagihan.store');
+    Route::delete('/tagihan/{pembayaran}', [AdminTagihanController::class, 'destroy'])->name('tagihan.destroy');
     Route::get('/profil', [ProfilController::class, 'edit'])->name('profil.edit');
     Route::put('/profil', [ProfilController::class, 'update'])->name('profil.update');
     Route::put('/profil/sandi', [ProfilController::class, 'updateSandi'])->name('profil.sandi');

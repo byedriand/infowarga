@@ -100,9 +100,17 @@
           @endif
         </td>
         <td class="px-6 py-3.5 text-right">
+          <span class="inline-flex items-center gap-2">
           @if($p->bukti_url)
           <a href="{{ $p->bukti_url }}" target="_blank" class="text-xs font-bold text-blue-700 bg-blue-50 border border-blue-200 rounded-full px-3.5 py-2 hover:bg-blue-100 transition-colors">Lihat</a>
           @endif
+          @if($p->status !== 'terkonfirmasi')
+          <form method="POST" action="{{ route('admin.tagihan.destroy', $p) }}" data-konfirmasi="Hapus riwayat pembayaran {{ $p->periode }} ini?" data-konfirmasi-tipe="bahaya">
+            @csrf @method('DELETE')
+            <button class="text-xs font-bold text-red-600 bg-white border border-red-200 rounded-full px-3.5 py-2 hover:bg-red-50 hover:border-red-400 transition-colors">Hapus</button>
+          </form>
+          @endif
+          </span>
         </td>
       </tr>
       @endforeach

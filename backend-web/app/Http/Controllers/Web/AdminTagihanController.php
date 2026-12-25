@@ -28,7 +28,7 @@ class AdminTagihanController extends Controller
         $keadaan = 'perkenalan';
         if ($sampai) {
             $keadaan = $sampai->isPast() ? 'telat'
-                : ($sampai->diffInDays(now()) <= 7 ? 'segera' : 'lunas');
+                : (now()->diffInDays($sampai, false) <= 7 ? 'segera' : 'lunas');
         }
         return view('admin.tagihan.index', [
             'rt' => $rt,
@@ -73,6 +73,15 @@ class AdminTagihanController extends Controller
             });
         } catch (\Throwable $e) { report($e); }
         return back()->with('bayar_sukses', true);
+    }
+
+    // Hapus riwayat yang masih menunggu (salah unggah / data tes).
+    // Yang sudah terkonfirmasi adalah catatan keuangan, tidak bisa dihapus.
+    public function destroy(Request $request, PembayaranLangganan $pembayaran)
+    {
+        abort_if($pembayaran->id_rt !== $request->user()->id_rt || $pembayaran->status === 'terkonfirmasi', 403);
+        $pembayaran->delete();
+        return back()->with('sukses', 'Riwayat pembayaran dihapus.');
     }
 
     // Tautan bertanda tangan dari email tim: konfirmasi pembayaran,
