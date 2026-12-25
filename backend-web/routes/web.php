@@ -5,6 +5,7 @@ use App\Http\Controllers\Web\AdminAuthController;
 use App\Http\Controllers\Web\AdminBeritaController;
 use App\Http\Controllers\Web\AdminPengumumanController;
 use App\Http\Controllers\Web\AdminPengurusController;
+use App\Http\Controllers\Web\AdminTagihanController;
 use App\Http\Controllers\Web\AdminWargaController;
 use App\Http\Controllers\Web\DashboardController;
 use App\Http\Controllers\Web\LandingController;
@@ -67,6 +68,8 @@ Route::prefix('pengurus')->middleware(['auth', 'peran:pak_rt,sekretaris'])->name
         ->middleware('peran:pak_rt')->name('pengurus.update');
     Route::delete('/pengurus/{pengurus}', [AdminPengurusController::class, 'destroy'])
         ->middleware('peran:pak_rt')->name('pengurus.destroy');
+    Route::get('/tagihan', [AdminTagihanController::class, 'index'])->name('tagihan.index');
+    Route::post('/tagihan', [AdminTagihanController::class, 'store'])->name('tagihan.store');
     Route::get('/profil', [ProfilController::class, 'edit'])->name('profil.edit');
     Route::put('/profil', [ProfilController::class, 'update'])->name('profil.update');
     Route::put('/profil/sandi', [ProfilController::class, 'updateSandi'])->name('profil.sandi');
