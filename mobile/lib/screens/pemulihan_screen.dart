@@ -78,7 +78,7 @@ class _PemulihanScreenState extends State<PemulihanScreen> {
                           borderRadius: BorderRadius.circular(99),
                           border: Border.all(color: Colors.white.withValues(alpha: 0.28)),
                         ),
-                        child: const Text('RT 005 / RW 012',
+                        child: const Text('RT 02 / RW 14',
                             style: TextStyle(color: Color(0xFFBAE6FD), fontSize: 10.5, fontWeight: FontWeight.w800)),
                       ),
                     ],

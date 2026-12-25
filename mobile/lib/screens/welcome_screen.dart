@@ -190,7 +190,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> with SingleTickerProvider
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text('Info Warga', style: TextStyle(color: Colors.white, fontSize: 16.5, fontWeight: FontWeight.w800, letterSpacing: -0.2)),
-                          Text('RT 005 / RW 012 · Jl. Pluto Utara', style: TextStyle(color: Color(0xFFBAE6FD), fontSize: 11, fontWeight: FontWeight.w600)),
+                          Text('RT 02 / RW 14 · Jl. Pluto Utara', style: TextStyle(color: Color(0xFFBAE6FD), fontSize: 11, fontWeight: FontWeight.w600)),
                         ],
                       ),
                       const Spacer(),
@@ -665,7 +665,7 @@ class _VisualSambutan extends StatelessWidget {
                   child: const SizedBox.shrink(),
                 ),
                 const SizedBox(width: 7),
-                const Text('Aplikasi resmi lingkungan RT 005 / RW 012', style: TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w600)),
+                const Text('Aplikasi resmi lingkungan RT 02 / RW 14', style: TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w600)),
               ],
             ),
           ),
@@ -852,7 +852,7 @@ class _MiniKepala extends StatelessWidget {
         children: [
           Text('SELAMAT PAGI,', style: TextStyle(color: Colors.white70, fontSize: 8.5, fontWeight: FontWeight.w700, letterSpacing: 0.7)),
           SizedBox(height: 2),
-          Text('Warga RT 005', style: TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w800)),
+          Text('Warga RT 02', style: TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w800)),
         ],
       ),
     );

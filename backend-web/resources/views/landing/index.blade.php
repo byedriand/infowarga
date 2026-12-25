@@ -112,7 +112,7 @@ tailwind.config = { theme: { extend: { fontFamily: { sans: ['"Plus Jakarta Sans"
     <div>
       <div class="naik inline-flex items-center gap-2 bg-white/10 border border-white/25 backdrop-blur px-4 py-1.5 rounded-full text-[13px] font-semibold" style="animation-delay:.05s">
         <span class="denyut w-2 h-2 rounded-full bg-emerald-400"></span>
-        Aplikasi resmi lingkungan RT 005 / RW 012
+        Aplikasi resmi lingkungan RT 02 / RW 14
       </div>
       <h1 class="naik mt-6 text-4xl md:text-[3.4rem] font-extrabold leading-[1.08] tracking-tight" style="animation-delay:.15s">
         Inspirasi, Aspirasi,<br>
@@ -139,7 +139,7 @@ tailwind.config = { theme: { extend: { fontFamily: { sans: ['"Plus Jakarta Sans"
             <div class="flex items-center justify-between">
               <div>
                 <div class="text-[11px] text-blue-200 font-semibold">SELAMAT PAGI,</div>
-                <div class="font-extrabold">Warga RT 005</div>
+                <div class="font-extrabold">Warga RT 02</div>
               </div>
               <div class="relative w-9 h-9 grid place-items-center bg-white/15 rounded-full">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
@@ -147,7 +147,7 @@ tailwind.config = { theme: { extend: { fontFamily: { sans: ['"Plus Jakarta Sans"
               </div>
             </div>
             <div class="mt-4 bg-white/15 rounded-2xl px-4 py-3 text-[13px] font-semibold flex items-center justify-between">
-              <span>Jl. Pluto Utara — RT 005 / RW 012</span>
+              <span>Jl. Pluto Utara — RT 02 / RW 14</span>
               <span class="text-sky-200">Aktif</span>
             </div>
           </div>

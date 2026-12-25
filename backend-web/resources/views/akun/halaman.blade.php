@@ -18,7 +18,7 @@
           <p class="mt-2 text-[28px] leading-none font-extrabold tracking-tight text-white">Info Warga</p>
           <p class="mt-2 text-[13px] font-semibold text-sky-200">Inspirasi, Aspirasi, Harmoni.</p>
         </div>
-        <span class="shrink-0 rounded-full border border-white/40 bg-white/10 px-3 py-1.5 text-[11px] font-bold text-sky-100">RT 005 / RW 012</span>
+        <span class="shrink-0 rounded-full border border-white/40 bg-white/10 px-3 py-1.5 text-[11px] font-bold text-sky-100">RT 02 / RW 14</span>
       </div>
     </div>
     <div class="px-8 sm:px-10 pt-9 pb-10">
@@ -84,7 +84,7 @@
       </div>
     </div>
   </div>
-  <p class="mt-5 text-center text-xs font-semibold text-sky-200/90">Jl. Pluto Utara &middot; RT 005 / RW 012</p>
+  <p class="mt-5 text-center text-xs font-semibold text-sky-200/90">Jl. Pluto Utara &middot; RT 02 / RW 14</p>
 </div>
 </body>
 </html>

@@ -85,7 +85,7 @@ tailwind.config = { theme: { extend: { fontFamily: { sans: ['"Plus Jakarta Sans"
           </div>
 
           <h1 class="mt-6 text-2xl font-extrabold leading-snug muncul muncul-2">Inspirasi, Aspirasi, <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-300 to-cyan-200">Harmoni.</span></h1>
-          <p class="mt-2 text-sm text-blue-100/85 leading-relaxed muncul muncul-2">Ruang kerja resmi pengurus RT 005 / RW 012 untuk mengelola informasi lingkungan.</p>
+          <p class="mt-2 text-sm text-blue-100/85 leading-relaxed muncul muncul-2">Ruang kerja resmi pengurus RT 02 / RW 14 untuk mengelola informasi lingkungan.</p>
 
           <div class="mt-6 space-y-3 muncul muncul-3">
             <div class="kartu-peran rounded-2xl bg-white/10 ring-1 ring-white/15 p-3.5 backdrop-blur-sm">
@@ -171,13 +171,13 @@ tailwind.config = { theme: { extend: { fontFamily: { sans: ['"Plus Jakarta Sans"
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12l7.5-7.5M3 12h18"/></svg>
             Kembali ke halaman utama
           </a>
-          <span class="text-[11px] text-slate-400">RT 005 / RW 012 — Jl. Pluto Utara</span>
+          <span class="text-[11px] text-slate-400">RT 02 / RW 14 — Jl. Pluto Utara</span>
         </div>
       </section>
     </div>
     </div>
 
-    <p class="mt-5 text-center text-[11px] text-blue-100/70 muncul muncul-5">Info Warga — RT 005 / RW 012 • Kelompok 1</p>
+    <p class="mt-5 text-center text-[11px] text-blue-100/70 muncul muncul-5">Info Warga — RT 02 / RW 14 • Kelompok 1</p>
   </main>
 
 <script>

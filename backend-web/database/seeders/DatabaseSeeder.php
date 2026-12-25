@@ -15,7 +15,7 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $rt = Rt::create([
-            'nomor_rt' => '005', 'nomor_rw' => '012',
+            'nomor_rt' => '002', 'nomor_rw' => '014',
             'nama_wilayah' => 'Jl. Pluto Utara',
             'alamat' => 'Jl. Pluto Utara, Margahayu Raya, Bandung',
         ]);
@@ -25,7 +25,7 @@ class DatabaseSeeder extends Seeder
             'password' => Hash::make('password'), 'peran' => 'pak_rt', 'terverifikasi' => true,
         ]);
         $sekretaris = User::create([
-            'id_rt' => $rt->id, 'nama' => 'Sekretaris RT 005', 'email' => 'sekretaris@infowarga.test',
+            'id_rt' => $rt->id, 'nama' => 'Sekretaris RT 02', 'email' => 'sekretaris@infowarga.test',
             'password' => Hash::make('password'), 'peran' => 'sekretaris', 'terverifikasi' => true,
         ]);
         $warga = User::create([

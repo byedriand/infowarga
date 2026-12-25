@@ -23,7 +23,7 @@
 
 ## Tentang Info Warga
 
-Info Warga dibangun mengikuti Proposal UTS Startup Digital **Kelompok 1** (RT 005 / RW 012, Jl. Pluto Utara), berdasarkan survei nyata terhadap **25 warga** pada November 2026:
+Info Warga dibangun mengikuti Proposal UTS Startup Digital **Kelompok 1** (RT 02 / RW 14, Jl. Pluto Utara), berdasarkan survei nyata terhadap **25 warga** pada November 2026:
 
 | Temuan survei | Angka |
 |---|---|
@@ -143,13 +143,13 @@ Basis data mengikuti ERD proposal — **9 entitas**: RT, PENGGUNA, ASPIRASI, RIW
 | Sekretaris RT | sekretaris@infowarga.test | password |
 | Warga (mobile) | warga@infowarga.test | password |
 
-Wilayah percontohan: RT 005 / RW 012, Jl. Pluto Utara (wilayah survei proposal).
+Wilayah percontohan: RT 02 / RW 14, Jl. Pluto Utara (wilayah survei proposal).
 
 ## Status Pengembangan (per 15 Desember 2026)
 
 **Selesai & terverifikasi berjalan ujung-ke-ujung:**
 
-- [x] Backend Laravel: 13 migrasi (9 entitas ERD + foto profil + lampiran + arsip dua sisi), model, middleware peran, API Sanctum, seeder RT 005/RW 012
+- [x] Backend Laravel: 13 migrasi (9 entitas ERD + foto profil + lampiran + arsip dua sisi), model, middleware peran, API Sanctum, seeder RT 02/RW 14
 - [x] Landing page publik: hero beranimasi + mockup HP, statistik survei, alur 6 tahap, seksi Tim, halaman unduh — tanpa tautan login pengurus
 - [x] Login pengurus tersembunyi dengan desain premium (jam WIB langsung, kartu sambutan per peran)
 - [x] Dashboard pengurus: statistik, lencana antrean sidebar, riwayat aktivitas berlabel peran & jam WIB, modal konfirmasi, toast sukses
@@ -199,6 +199,6 @@ infowarga/
 
 <div align="center">
 
-*Info Warga — dikelola Kelompok 1 untuk lingkungan RT 005 / RW 012, Jl. Pluto Utara.*
+*Info Warga — dikelola Kelompok 1 untuk lingkungan RT 02 / RW 14, Jl. Pluto Utara.*
 
 </div>

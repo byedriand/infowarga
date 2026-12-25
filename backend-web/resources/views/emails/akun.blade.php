@@ -13,7 +13,7 @@
         <div style="color:#BAE6FD;font-size:13px;font-weight:600;margin-top:4px;">Inspirasi, Aspirasi, Harmoni.</div>
       </td>
       <td align="right" valign="top">
-        <span style="display:inline-block;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#E0F2FE;font-size:11px;font-weight:700;padding:6px 12px;border-radius:99px;">RT 005 / RW 012</span>
+        <span style="display:inline-block;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#E0F2FE;font-size:11px;font-weight:700;padding:6px 12px;border-radius:99px;">RT 02 / RW 14</span>
       </td>
     </tr></table>
   </td></tr>
@@ -41,7 +41,7 @@
     </div>
   </td></tr>
 </table>
-<div style="color:#94A3B8;font-size:12px;margin-top:22px;line-height:1.6;">Email ini dikirim otomatis oleh sistem Info Warga. Mohon tidak membalas email ini.<br>Jl. Pluto Utara &middot; RT 005 / RW 012</div>
+<div style="color:#94A3B8;font-size:12px;margin-top:22px;line-height:1.6;">Email ini dikirim otomatis oleh sistem Info Warga. Mohon tidak membalas email ini.<br>Jl. Pluto Utara &middot; RT 02 / RW 14</div>
 </td></tr>
 </table>
 </body>
