@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Auth;
 class AdminAuthController extends Controller
 {
     // Login pengurus TIDAK ditautkan dari landing page.
-    // Alamatnya dibagikan langsung ke Pak RT & Sekretaris: /pengurus/masuk
+    // Alamatnya dibagikan langsung ke Pak RT & Pengurus: /pengurus/masuk
     public function formLogin()
     {
         // Pengurus yang sesinya masih aktif langsung diarahkan ke dashboard.
@@ -34,7 +34,7 @@ class AdminAuthController extends Controller
         $request->session()->regenerate();
         Aktivitas::catat('Pengurus masuk dashboard');
         $user = Auth::user();
-        $labelPeran = $user->peran === 'pak_rt' ? 'Pak RT' : 'Sekretaris RT';
+        $labelPeran = $user->peran === 'pak_rt' ? 'Pak RT' : 'Pengurus RT';
         return redirect()->route('admin.dashboard')
             ->with('sukses', 'Selamat datang, '.$user->nama.'! Kamu masuk sebagai '.$labelPeran.'.');
     }

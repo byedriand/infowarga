@@ -182,7 +182,7 @@ class _AspirasiFormScreenState extends State<AspirasiFormScreen> {
                         SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            'Isi aspirasi hanya dapat dilihat oleh Pak RT. Sekretaris RT dan warga lain tidak bisa mengaksesnya.',
+                            'Isi aspirasi hanya dapat dilihat oleh Pak RT. Pengurus RT dan warga lain tidak bisa mengaksesnya.',
                             style: TextStyle(fontSize: 12.5, color: kBiruGelap, height: 1.4),
                           ),
                         ),

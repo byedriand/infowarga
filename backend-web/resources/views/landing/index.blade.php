@@ -281,7 +281,7 @@ tailwind.config = { theme: { extend: { fontFamily: { sans: ['"Plus Jakarta Sans"
         <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">Memakai aplikasi mobile: membaca pengumuman & berita penting, mengirim aspirasi, dan memantau statusnya.</p>
       </div>
       <div class="bg-white rounded-3xl border border-slate-200/80 p-6">
-        <div class="font-extrabold">Sekretaris RT</div>
+        <div class="font-extrabold">Pengurus RT</div>
         <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">Membantu lewat dashboard web: menerbitkan pengumuman dan berita operasional. Tidak dapat melihat isi aspirasi warga.</p>
       </div>
       <div class="bg-white rounded-3xl border border-slate-200/80 p-6">

@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Storage;
 
 class AdminAspirasiController extends Controller
 {
-    // Daftar aspirasi. Untuk Sekretaris, isi aspirasi TIDAK dikirim ke tampilan
+    // Daftar aspirasi. Untuk Pengurus, isi aspirasi TIDAK dikirim ke tampilan
     // (judul tampil, isi dikunci) sesuai ketentuan proposal.
     public function index(Request $request)
     {

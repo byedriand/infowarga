@@ -10,7 +10,7 @@ use Illuminate\Validation\Rule;
 
 class ProfilController extends Controller
 {
-    // Profil akun pengurus yang sedang masuk (Pak RT / Sekretaris).
+    // Profil akun pengurus yang sedang masuk (Pak RT / Pengurus).
     public function edit(Request $request)
     {
         return view('admin.profil', ['user' => $request->user()]);

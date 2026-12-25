@@ -11,7 +11,7 @@ use Illuminate\Validation\Rule;
 
 class AdminPengurusController extends Controller
 {
-    // Kelola akun pengurus RT (Pak RT & Sekretaris). Hanya Pak RT.
+    // Kelola akun pengurus RT (Pak RT & Pengurus). Hanya Pak RT.
     // Email memakai Gmail aktif milik pengurus sendiri sebagai identitas masuk;
     // kata sandi Info Warga dibuatkan sementara lalu diganti sendiri oleh pengurus.
     public function index(Request $request)
@@ -40,19 +40,19 @@ class AdminPengurusController extends Controller
             'terverifikasi' => true,
             'password' => Hash::make($sandi),
         ]);
-        Aktivitas::catat('Menambah pengurus', 'Sekretaris RT — ' . $pengurus->nama);
-        return back()->with('sukses', 'Akun Sekretaris RT dibuat.')
+        Aktivitas::catat('Menambah pengurus', 'Pengurus RT — ' . $pengurus->nama);
+        return back()->with('sukses', 'Akun Pengurus RT dibuat.')
             ->with('sandi_sementara', ['nama' => $pengurus->nama, 'email' => $pengurus->email, 'sandi' => $sandi]);
     }
 
-    // Atur ulang kata sandi Sekretaris (mis. lupa sandi): sandi sementara baru.
+    // Atur ulang kata sandi Pengurus (mis. lupa sandi): sandi sementara baru.
     public function resetSandi(Request $request, User $pengurus)
     {
         abort_if($pengurus->id_rt !== $request->user()->id_rt || $pengurus->peran !== 'sekretaris', 404);
         $sandi = Str::password(12);
         $pengurus->update(['password' => Hash::make($sandi)]);
-        Aktivitas::catat('Mengatur ulang sandi pengurus', 'Sekretaris RT — ' . $pengurus->nama);
-        return back()->with('sukses', 'Kata sandi Sekretaris RT diatur ulang.')
+        Aktivitas::catat('Mengatur ulang sandi pengurus', 'Pengurus RT — ' . $pengurus->nama);
+        return back()->with('sukses', 'Kata sandi Pengurus RT diatur ulang.')
             ->with('sandi_sementara', ['nama' => $pengurus->nama, 'email' => $pengurus->email, 'sandi' => $sandi]);
     }
 }

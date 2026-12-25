@@ -25,7 +25,7 @@ class DatabaseSeeder extends Seeder
             'password' => Hash::make('password'), 'peran' => 'pak_rt', 'terverifikasi' => true,
         ]);
         $sekretaris = User::create([
-            'id_rt' => $rt->id, 'nama' => 'Sekretaris RT 02', 'email' => 'sekretaris@infowarga.test',
+            'id_rt' => $rt->id, 'nama' => 'Pengurus RT', 'email' => 'sekretaris@infowarga.test',
             'password' => Hash::make('password'), 'peran' => 'sekretaris', 'terverifikasi' => true,
         ]);
         $warga = User::create([

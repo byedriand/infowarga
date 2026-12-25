@@ -102,7 +102,7 @@ tailwind.config = { theme: { extend: { fontFamily: { sans: ['"Plus Jakarta Sans"
                 <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-cyan-400 to-sky-600 flex items-center justify-center shadow-md shadow-blue-950/40 shrink-0">
                   <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
                 </span>
-                Sekretaris RT — Pendamping
+                Pengurus RT — Pendamping
               </div>
               <p class="mt-1.5 text-xs text-blue-100/80 leading-relaxed">Menerbitkan pengumuman &amp; berita operasional. Isi aspirasi warga tetap terkunci.</p>
             </div>
@@ -125,7 +125,7 @@ tailwind.config = { theme: { extend: { fontFamily: { sans: ['"Plus Jakarta Sans"
             </span>
             <div>
               <h2 class="text-xl font-extrabold text-slate-800 leading-tight">Masuk Dashboard</h2>
-              <p class="text-[13px] text-slate-500">Khusus Pak RT &amp; Sekretaris RT.</p>
+              <p class="text-[13px] text-slate-500">Khusus Pak RT &amp; Pengurus RT.</p>
             </div>
           </div>
           <p id="tanggalWib" class="mt-3 text-xs font-semibold text-slate-400"></p>

@@ -50,7 +50,7 @@ class Pengumuman {
   // Label penanda penulis sesuai peran pengurus, bukan nama akun mentah.
   String get labelPenerbit => switch (penerbitPeran) {
         'pak_rt' => 'Pak RT',
-        'sekretaris' => 'Sekretaris RT',
+        'sekretaris' => 'Pengurus RT',
         _ => penerbit,
       };
   bool get lampiranGambar => urlLampiranGambar(gambarUrl);
@@ -72,7 +72,7 @@ class Berita {
         gambarUrl: j['gambar_url'] as String?);
   String get labelPelapor => switch (pelaporPeran) {
         'pak_rt' => 'Pak RT',
-        'sekretaris' => 'Sekretaris RT',
+        'sekretaris' => 'Pengurus RT',
         _ => pelapor ?? 'Pengurus RT',
       };
   bool get lampiranGambar => urlLampiranGambar(gambarUrl);

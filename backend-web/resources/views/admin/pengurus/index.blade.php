@@ -6,7 +6,7 @@
     Kelola Pengurus
   </div>
   <h2 class="mt-2.5 text-2xl lg:text-[28px] font-extrabold text-slate-900 tracking-tight">Kelola Pengurus</h2>
-  <p class="mt-1 text-sm text-slate-500 font-medium">Akun Pak RT &amp; Sekretaris RT. Email memakai Gmail aktif milik pengurus sendiri; kata sandi Info Warga dibuatkan sementara, lalu diganti sendiri lewat Ubah Profil.</p>
+  <p class="mt-1 text-sm text-slate-500 font-medium">Akun Pak RT &amp; Pengurus RT. Email memakai Gmail aktif milik pengurus sendiri; kata sandi Info Warga dibuatkan sementara, lalu diganti sendiri lewat Ubah Profil.</p>
 </div>
 
 @if(session('sandi_sementara'))
@@ -43,7 +43,7 @@
             @if($p->isPakRt())
             <span class="inline-flex text-[11px] font-bold rounded-full px-2.5 py-1 bg-blue-100 text-blue-800 ring-1 ring-blue-200">Pak RT — Admin Utama</span>
             @else
-            <span class="inline-flex text-[11px] font-bold rounded-full px-2.5 py-1 bg-cyan-100 text-cyan-800 ring-1 ring-cyan-200">Sekretaris RT</span>
+            <span class="inline-flex text-[11px] font-bold rounded-full px-2.5 py-1 bg-cyan-100 text-cyan-800 ring-1 ring-cyan-200">Pengurus RT</span>
             @endif
           </td>
           <td class="px-5 py-3.5 text-right">
@@ -62,13 +62,13 @@
 </div>
 
 <div class="kartu mt-6 p-5">
-  <h3 class="text-base font-extrabold text-slate-900">Tambah Sekretaris RT</h3>
+  <h3 class="text-base font-extrabold text-slate-900">Tambah Pengurus RT</h3>
   <p class="mt-1 text-xs text-slate-500 font-medium">Isi nama dan Gmail aktif milik sekretaris. Kata sandi sementara dibuatkan otomatis dan ditampilkan satu kali untuk disampaikan ke yang bersangkutan.</p>
   <form method="POST" action="{{ route('admin.pengurus.store') }}" class="mt-4 grid gap-4 sm:grid-cols-3">
     @csrf
     <div>
       <label class="text-xs font-bold text-slate-600">Nama Lengkap</label>
-      <input name="nama" required maxlength="100" value="{{ old('nama') }}" placeholder="Nama sekretaris" class="mt-1.5 w-full border border-slate-200 rounded-2xl px-4 py-3 bg-slate-50/60">
+      <input name="nama" required maxlength="100" value="{{ old('nama') }}" placeholder="Nama pengurus" class="mt-1.5 w-full border border-slate-200 rounded-2xl px-4 py-3 bg-slate-50/60">
     </div>
     <div>
       <label class="text-xs font-bold text-slate-600">Gmail Aktif</label>
@@ -79,7 +79,7 @@
       <input name="nomor_hp" maxlength="20" value="{{ old('nomor_hp') }}" placeholder="08xxxxxxxxxx" class="mt-1.5 w-full border border-slate-200 rounded-2xl px-4 py-3 bg-slate-50/60">
     </div>
     <div class="sm:col-span-3">
-      <button class="bg-gradient-to-r from-blue-800 via-blue-700 to-sky-500 text-white font-bold rounded-2xl px-6 py-3 shadow-lg shadow-blue-600/30">Buat Akun Sekretaris</button>
+      <button class="bg-gradient-to-r from-blue-800 via-blue-700 to-sky-500 text-white font-bold rounded-2xl px-6 py-3 shadow-lg shadow-blue-600/30">Buat Akun Pengurus</button>
     </div>
   </form>
 </div>

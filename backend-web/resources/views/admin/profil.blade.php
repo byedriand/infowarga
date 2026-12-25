@@ -33,7 +33,7 @@
       <img id="pratinjauFoto" alt="Pratinjau foto baru" class="hidden w-20 h-20 rounded-full object-cover ring-4 ring-emerald-100 shadow-md">
       <div class="min-w-0">
         <div class="font-bold text-slate-800 truncate">{{ $user->nama }}</div>
-        <div class="text-xs text-slate-400 font-medium">{{ $user->peran === 'pak_rt' ? 'Pak RT — Admin Utama' : 'Sekretaris RT' }} • {{ $user->rt->label() }}</div>
+        <div class="text-xs text-slate-400 font-medium">{{ $user->peran === 'pak_rt' ? 'Pak RT — Admin Utama' : 'Pengurus RT' }} • {{ $user->rt->label() }}</div>
         @if($user->foto)
         <label class="mt-2 flex items-center gap-2 text-xs font-semibold text-red-600 cursor-pointer"><input type="checkbox" name="hapus_foto" value="1" class="rounded border-slate-300"> Hapus foto profil</label>
         @endif

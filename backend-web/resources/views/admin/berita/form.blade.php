@@ -71,7 +71,7 @@
   @if(!$item && !auth()->user()->isPakRt())
   <div class="mt-4 flex items-start gap-2.5 bg-amber-50 border border-amber-200 text-amber-800 rounded-2xl px-4 py-3 text-xs font-medium leading-relaxed">
     <svg class="w-4 h-4 shrink-0 mt-px text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-    <span>Berita dari Sekretaris berstatus menunggu sampai diverifikasi Pak RT, lalu terkirim ke warga.</span>
+    <span>Berita dari Pengurus berstatus menunggu sampai diverifikasi Pak RT, lalu terkirim ke warga.</span>
   </div>
   @endif
 

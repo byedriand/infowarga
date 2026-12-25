@@ -47,7 +47,7 @@
           <span>{{ $p->tanggal_terbit->format('d M Y H:i') }}</span>
           <span class="w-0.5 h-0.5 rounded-full bg-slate-300"></span>
           <span>{{ $p->penerbit->nama }}</span>
-          <span class="inline-flex text-[10px] font-bold rounded-full px-2 py-0.5 {{ $p->penerbit->peran === 'pak_rt' ? 'bg-blue-100 text-blue-700' : 'bg-cyan-100 text-cyan-700' }}">{{ $p->penerbit->peran === 'pak_rt' ? 'Pak RT' : 'Sekretaris' }}</span>
+          <span class="inline-flex text-[10px] font-bold rounded-full px-2 py-0.5 {{ $p->penerbit->peran === 'pak_rt' ? 'bg-blue-100 text-blue-700' : 'bg-cyan-100 text-cyan-700' }}">{{ $p->penerbit->peran === 'pak_rt' ? 'Pak RT' : 'Pengurus' }}</span>
         </div>
       </div>
       <div class="flex gap-2 shrink-0 text-sm">

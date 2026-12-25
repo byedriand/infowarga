@@ -26,12 +26,12 @@ class User extends Authenticatable
     }
 
     // Nama tampil di dashboard & aplikasi: pengurus ditampilkan perannya
-    // (Pak RT / Sekretaris RT), warga ditampilkan namanya sendiri.
+    // (Pak RT / Pengurus RT), warga ditampilkan namanya sendiri.
     public function getLabelTampilAttribute(): string
     {
         return match ($this->peran) {
             'pak_rt' => 'Pak RT',
-            'sekretaris' => 'Sekretaris RT',
+            'sekretaris' => 'Pengurus RT',
             default => $this->nama,
         };
     }
@@ -46,6 +46,6 @@ class User extends Authenticatable
     public function rt() { return $this->belongsTo(Rt::class, 'id_rt'); }
     public function aspirasiKirim() { return $this->hasMany(Aspirasi::class, 'id_pengirim'); }
     public function isPakRt(): bool { return $this->peran === 'pak_rt'; }
-    public function isSekretaris(): bool { return $this->peran === 'sekretaris'; }
+    public function isSekretaris(): bool { return $this->peran === 'sekretaris'; } // peran Pengurus RT
     public function isPengurus(): bool { return in_array($this->peran, ['pak_rt', 'sekretaris']); }
 }

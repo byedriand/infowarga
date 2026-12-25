@@ -35,7 +35,7 @@ Info Warga dibangun mengikuti Proposal UTS Startup Digital **Kelompok 1** (RT 02
 Sumber informasi warga saat ini tersebar di grup WhatsApp (48%) dan pengeras suara masjid (44%) — mudah tertimbun dan tidak terdokumentasi. Info Warga memusatkannya menjadi satu pintu resmi dengan pemisahan platform yang tegas:
 
 - **Warga → aplikasi mobile** (Flutter)
-- **Pengurus (Pak RT & Sekretaris) → dashboard web** (Laravel + Blade + Tailwind CSS)
+- **Pengurus (Pak RT & Pengurus) → dashboard web** (Laravel + Blade + Tailwind CSS)
 - Keduanya terhubung ke basis data yang sama melalui **REST API Laravel Sanctum**
 
 ## Galeri Tampilan
@@ -68,7 +68,7 @@ Sumber informasi warga saat ini tersebar di grup WhatsApp (48%) dan pengeras sua
 - **Verifikasi dua lapis**: tautan aktivasi dikirim ke Gmail warga (email resmi dari akun proyek), lalu Pak RT memverifikasi bahwa pendaftar benar warga RT tersebut — aspirasi hanya bisa dikirim setelah keduanya lolos
 - **Lupa kata sandi & kirim ulang verifikasi** lewat halaman khusus, tautan reset sekali pakai dikirim ke Gmail
 - **Beranda premium**: sapaan real-time mengikuti jam (pagi/siang/sore/malam berikon cuaca), carousel sorotan berita penting & pengumuman terbaru yang digeser manual dengan panah, ubin menu kaca biru berchip ikon gradasi, dan ringkasan aspirasi — di atas latar biru pekat dengan dock navigasi kaca
-- **Pengumuman & Berita Penting** dengan lampiran foto/dokumen (nama file tampil sesuai nama aslinya), lembar baca ala aplikasi berita (foto hero, isi per paragraf), dan penanda penerbit (Pak RT / Sekretaris RT)
+- **Pengumuman & Berita Penting** dengan lampiran foto/dokumen (nama file tampil sesuai nama aslinya), lembar baca ala aplikasi berita (foto hero, isi per paragraf), dan penanda penerbit (Pak RT / Pengurus RT)
 - **Pengalaman modern**: font Plus Jakarta Sans, umpan balik haptik, transisi tab & halaman halus, dan **tanpa animasi otomatis** — aplikasi diam sepenuhnya saat tidak disentuh, sehingga mulus di HP kelas bawah sekalipun
 - **Aspirasi berbukti**: warga menyampaikan saran/keluhan/laporan **dengan lampiran foto atau dokumen** (PDF, Word, Excel, ZIP — maks 20 MB), lalu memantau perjalanan statusnya tahap demi tahap
 - **Foto bukti dari Pak RT** pada setiap perubahan status — bisa diketuk untuk tampil layar penuh (pinch-to-zoom)
@@ -79,13 +79,13 @@ Sumber informasi warga saat ini tersebar di grup WhatsApp (48%) dan pengeras sua
 
 - **Dashboard statistik** + lencana antrean di sidebar (aspirasi menunggu, berita menunggu verifikasi, warga belum terverifikasi) dan riwayat aktivitas berlabel peran
 - **CRUD Pengumuman & Berita Penting** dengan lampiran foto/dokumen, pencarian, dan arsip berkala (paginasi)
-- **Verifikasi** berita dari Sekretaris dan akun warga baru
+- **Verifikasi** berita dari Pengurus dan akun warga baru
 - **Pemrosesan aspirasi**: ubah status 6 tahap + catatan + **lampiran bukti**; status **Selesai terkunci** (hijau, tidak dapat diubah lagi)
 - **Arsip aspirasi** + hapus permanen dua tahap dari dalam arsip
-- **Kelola Pengurus**: Pak RT menambahkan akun Sekretaris (Gmail aktif masing-masing, kata sandi sementara sekali tampil) dan mengatur ulang kata sandi pengurus/warga yang lupa
+- **Kelola Pengurus**: Pak RT menambahkan akun Pengurus (Gmail aktif masing-masing, kata sandi sementara sekali tampil) dan mengatur ulang kata sandi pengurus/warga yang lupa
 - **Profil pengurus**: foto, data diri, dan ganti kata sandi
 
-### Sekretaris RT (dashboard web)
+### Pengurus RT (dashboard web)
 
 - Menerbitkan pengumuman & berita operasional
 - **Tidak dapat melihat isi aspirasi warga** — di dashboard tampil terkunci, dan di server pun aksesnya ditolak (sesuai proposal)
@@ -114,7 +114,7 @@ Mengikuti praktik sistem aduan resmi: **data aspirasi tidak pernah dihapus otoma
 ## Aturan Peran & Keamanan
 
 - Login pengurus **tersembunyi**: tidak ditautkan di halaman publik mana pun, hanya melalui alamat khusus `/pengurus/masuk` (di landing tersedia pintasan keyboard untuk pengurus)
-- Middleware peran di server: rute detail/status aspirasi khusus Pak RT; isi aspirasi Sekretaris dikunci di tampilan **dan** ditolak di server
+- Middleware peran di server: rute detail/status aspirasi khusus Pak RT; isi aspirasi Pengurus dikunci di tampilan **dan** ditolak di server
 - API mobile memakai token Sanctum; berkas lampiran dilayani lewat rute media khusus (aman untuk aplikasi web & mobile)
 - Validasi unggahan di server: jenis berkas terbatas (gambar & dokumen kantor) maks **20 MB**
 
@@ -140,7 +140,7 @@ Basis data mengikuti ERD proposal — **9 entitas**: RT, PENGGUNA, ASPIRASI, RIW
 | Peran | Email | Kata sandi |
 |---|---|---|
 | Pak RT | pakrt@infowarga.test | password |
-| Sekretaris RT | sekretaris@infowarga.test | password |
+| Pengurus RT | sekretaris@infowarga.test | password |
 | Warga (mobile) | warga@infowarga.test | password |
 
 Wilayah percontohan: RT 02 / RW 14, Jl. Pluto Utara (wilayah survei proposal).
@@ -166,7 +166,7 @@ Wilayah percontohan: RT 02 / RW 14, Jl. Pluto Utara (wilayah survei proposal).
 **Menuju 100%:**
 
 - [ ] Build APK rilis dan pasang di tombol unduh landing (`public/unduhan/info-warga.apk`)
-- [ ] Uji menyeluruh peran Sekretaris (kunci aspirasi di semua rute)
+- [ ] Uji menyeluruh peran Pengurus (kunci aspirasi di semua rute)
 - [ ] Foto tim & tautan media sosial pada seksi Tim landing
 - [ ] Deploy ke VPS dengan Docker + PostgreSQL
 
@@ -194,7 +194,7 @@ infowarga/
 - **27 Nov 2026** — Proposal final; pembangunan dimulai. Backend + landing berjalan, mobile terpasang di HP fisik, redesign UI sesuai prototipe.
 - **29 Nov 2026** — Dashboard & CRUD pengurus dirombak premium; fitur lampiran foto; arsip & pencarian; profil pengurus; zona waktu WIB; onboarding mobile 3 slide; wizard registrasi; rombak total UI mobile.
 - **30 Nov 2026** — Onboarding & Beranda premium; ubah profil warga; foto tampil antar-platform (rute media CORS); label peran di semua byline; lencana antrean sidebar; lampiran umum foto + dokumen; backend otomatis; kunci status Selesai; arsip aspirasi dua sisi; README & galeri diperbarui.
-- **2 Des 2026** — Galeri screenshot live di repo dengan data contoh yang dirapikan; verifikasi peran Sekretaris (isi aspirasi terkunci); kepala dashboard web biru.
+- **2 Des 2026** — Galeri screenshot live di repo dengan data contoh yang dirapikan; verifikasi peran Pengurus (isi aspirasi terkunci); kepala dashboard web biru.
 - **15 Des 2026** — Bahasa visual mobile dirombak profesional satu keluarga biru (ubin kaca, chip ikon gradasi, pin lokasi merah, DARURAT solid); sapaan real-time berikon cuaca; carousel manual mulus; kepala tab selaras; lembar baca ala aplikasi berita; nama lampiran sesuai file asli; nol animasi otomatis demi kelancaran di HP kelas bawah; paket poles modern (haptik, transisi halus, status bar terang).
 
 <div align="center">
