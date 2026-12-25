@@ -10,9 +10,15 @@
 <div class="grid lg:grid-cols-3 gap-5 mt-6">
   <div class="muncul kartu p-6" style="animation-delay:60ms">
     <div class="text-xs font-extrabold tracking-wider text-slate-400">STATUS LANGGANAN</div>
-    @if($rt->langganan_sampai && \Illuminate\Support\Carbon::parse($rt->langganan_sampai)->isFuture())
-      <div class="mt-2 text-xl font-extrabold text-emerald-600">Aktif</div>
-      <p class="text-sm text-slate-500 font-medium mt-1">Sampai {{ \Illuminate\Support\Carbon::parse($rt->langganan_sampai)->translatedFormat('d F Y') }}</p>
+    @if($keadaan === 'lunas')
+      <div class="mt-2 text-xl font-extrabold text-emerald-600">Sudah Dibayar</div>
+      <p class="text-sm text-slate-500 font-medium mt-1">Langganan aktif sampai {{ $sampai->translatedFormat('d F Y') }}. Tagihan berikutnya muncul 7 hari sebelum jatuh tempo.</p>
+    @elseif($keadaan === 'segera')
+      <div class="mt-2 text-xl font-extrabold text-amber-600">Segera Jatuh Tempo</div>
+      <p class="text-sm text-slate-500 font-medium mt-1">Jatuh tempo {{ $sampai->translatedFormat('d F Y') }}. Bayar sekarang agar langganan tidak terputus.</p>
+    @elseif($keadaan === 'telat')
+      <div class="mt-2 text-xl font-extrabold text-red-600">Terlambat</div>
+      <p class="text-sm text-slate-500 font-medium mt-1">Langganan berakhir {{ $sampai->translatedFormat('d F Y') }}. Segera bayar dan unggah buktinya.</p>
     @else
       <div class="mt-2 text-xl font-extrabold text-amber-600">Masa Perkenalan</div>
       <p class="text-sm text-slate-500 font-medium mt-1">Dashboard tetap bisa dipakai. Tagihan pertama berlaku setelah kesepakatan dengan tim Info Warga.</p>
@@ -25,7 +31,16 @@
   </div>
 
   <div class="muncul kartu p-6 text-center" style="animation-delay:120ms">
-    <div class="text-xs font-extrabold tracking-wider text-slate-400">SCAN QRIS</div>
+    @if($keadaan === 'lunas')
+    <div class="h-full flex flex-col items-center justify-center py-8">
+      <span class="w-16 h-16 rounded-full bg-emerald-100 ring-1 ring-emerald-200 flex items-center justify-center">
+        <svg class="w-8 h-8 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+      </span>
+      <div class="mt-4 text-lg font-extrabold text-slate-800">Pembayaran Sudah Dibayar</div>
+      <p class="text-sm text-slate-500 font-medium mt-1">Tidak ada tagihan saat ini. QRIS muncul lagi 7 hari sebelum jatuh tempo {{ $sampai->translatedFormat('d F Y') }}.</p>
+    </div>
+    @else
+    <div class="text-xs font-extrabold tracking-wider {{ $keadaan === 'telat' ? 'text-red-500' : 'text-slate-400' }}">{{ $keadaan === 'telat' ? 'TAGIHAN TERLAMBAT — SCAN QRIS' : 'SCAN QRIS' }}</div>
     @if($qrisAda)
       <img src="{{ asset('qris-info-warga.png') }}" alt="QRIS Info Warga" class="mx-auto mt-4 w-52 h-52 object-contain rounded-2xl border border-slate-200">
       <p class="text-xs text-slate-400 font-medium mt-3">Atas nama tim pengembang Info Warga. Masukkan nominal Rp{{ number_format($tarif, 0, ',', '.') }}.</p>
@@ -35,6 +50,7 @@
         <p class="text-xs font-bold text-slate-400 leading-relaxed">QRIS belum dipasang tim Info Warga</p>
       </div>
       <p class="text-xs text-slate-400 font-medium mt-3">Kode QRIS resmi akan tampil di sini setelah tim menyiapkannya.</p>
+    @endif
     @endif
   </div>
 
@@ -94,4 +110,16 @@
   </table>
   @endif
 </div>
+@if(session('bayar_sukses'))
+<div id="popup-bayar" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 backdrop-blur-sm px-4">
+  <div class="bg-white rounded-3xl shadow-2xl max-w-sm w-full p-7 text-center">
+    <span class="mx-auto w-16 h-16 rounded-full bg-emerald-100 ring-1 ring-emerald-200 flex items-center justify-center">
+      <svg class="w-8 h-8 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+    </span>
+    <h3 class="mt-4 text-xl font-extrabold text-slate-900">Pembayaran Sudah Selesai</h3>
+    <p class="mt-2 text-sm text-slate-500 font-medium leading-relaxed">Bukti pembayaran terkirim ke tim Info Warga. Masa aktif bertambah 1 bulan setelah tim mengonfirmasi.</p>
+    <button onclick="document.getElementById('popup-bayar').remove()" class="mt-5 w-full bg-gradient-to-r from-blue-700 to-sky-500 text-white px-6 py-2.5 rounded-xl font-bold text-sm shadow-lg shadow-blue-600/25">Mengerti</button>
+  </div>
+</div>
+@endif
 @endsection
