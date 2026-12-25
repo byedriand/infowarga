@@ -32,11 +32,17 @@ class AuthController extends Controller
             'nomor_hp.required' => 'Nomor HP aktif wajib diisi.',
             'nomor_hp.regex' => 'Nomor HP tidak valid. Gunakan nomor aktif Indonesia, contoh 081234567890.',
         ]);
-        $rt = Rt::firstOrCreate(
-            ['nomor_rt' => str_pad($data['nomor_rt'], 3, '0', STR_PAD_LEFT),
-             'nomor_rw' => str_pad($data['nomor_rw'], 3, '0', STR_PAD_LEFT)],
-            ['nama_wilayah' => 'Jl. Pluto Utara', 'alamat' => 'Jl. Pluto Utara']
-        );
+        // RT/RW harus sudah terdaftar (punya Pak RT); selain itu ditolak.
+        $rt = Rt::where('nomor_rt', str_pad($data['nomor_rt'], 3, '0', STR_PAD_LEFT))
+            ->where('nomor_rw', str_pad($data['nomor_rw'], 3, '0', STR_PAD_LEFT))
+            ->first();
+        if (!$rt) {
+            throw ValidationException::withMessages([
+                'nomor_rt' => ['RT ' . str_pad($data['nomor_rt'], 2, '0', STR_PAD_LEFT)
+                    . ' / RW ' . str_pad($data['nomor_rw'], 2, '0', STR_PAD_LEFT)
+                    . ' tidak tersedia. Lingkungan ini belum terdaftar di Info Warga — periksa lagi nomor RT/RW kamu atau hubungi Pak RT.'],
+            ]);
+        }
         $hp = preg_replace('/\D/', '', $data['nomor_hp']);
         if (str_starts_with($hp, '62')) $hp = '0' . substr($hp, 2);
         $user = User::create([
