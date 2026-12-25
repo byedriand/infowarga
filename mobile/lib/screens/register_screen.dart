@@ -19,8 +19,8 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
   final _konfirmasi = TextEditingController();
   final _rumah = TextEditingController();
   final _hp = TextEditingController();
-  List<Rt> _daftarRt = [];
-  Rt? _rtPilihan;
+  int? _nomorRt;
+  int? _nomorRw;
   int _langkah = 0;
   bool _memuat = false;
   bool _lihatSandi = false;
@@ -34,14 +34,7 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
     super.initState();
     _latar = AnimationController(vsync: this, duration: const Duration(seconds: 8))..value = 0.3;
     _password.addListener(() => setState(() {}));
-    api.daftarRt().then((v) {
-      if (mounted) {
-        setState(() {
-          _daftarRt = v;
-          if (v.isNotEmpty) _rtPilihan = v.first;
-        });
-      }
-    }).catchError((_) {});
+
   }
 
   @override
@@ -79,10 +72,8 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
         return 'Nomor HP tidak valid. Gunakan nomor aktif, contoh 081234567890.';
       }
     } else if (_langkah == 1) {
-      if (_rtPilihan == null) {
-        return _daftarRt.isEmpty
-            ? 'Daftar RT belum termuat. Pastikan server menyala, lalu buka ulang halaman ini.'
-            : 'Pilih RT/RW tempat tinggal dulu.';
+      if (_nomorRt == null || _nomorRw == null) {
+        return 'Pilih nomor RT dan RW tempat tinggal dulu.';
       }
     } else {
       if (_password.text.length < 8) return 'Kata sandi minimal 8 karakter.';
@@ -121,7 +112,7 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
     });
     try {
       final pesan = await api.register(
-        idRt: _rtPilihan!.id,
+        nomorRt: _nomorRt!, nomorRw: _nomorRw!,
         nama: _nama.text.trim(),
         email: _email.text.trim(),
         password: _password.text,
@@ -277,15 +268,12 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
         children: [
           _kepalaLangkah(1),
           _label('RT / RW Tempat Tinggal'),
-          DropdownButtonFormField<Rt>(
-            value: _rtPilihan,
-            dropdownColor: const Color(0xFF1E40AF),
-            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
-            iconEnabledColor: const Color(0xFF7DD3FC),
-            decoration: dekorasiKaca('RT', Icons.location_on_rounded, petunjuk: 'Pilih RT / RW'),
-            hint: Text('Memuat daftar RT...', style: TextStyle(color: Colors.white.withValues(alpha: 0.55))),
-            items: _daftarRt.map((rt) => DropdownMenuItem(value: rt, child: Text(rt.label))).toList(),
-            onChanged: (v) => setState(() => _rtPilihan = v),
+          Row(
+            children: [
+              Expanded(child: _dropdownNomor('RT', _nomorRt, (v) => setState(() => _nomorRt = v))),
+              const SizedBox(width: 12),
+              Expanded(child: _dropdownNomor('RW', _nomorRw, (v) => setState(() => _nomorRw = v))),
+            ],
           ),
           _label('Alamat / Nomor Rumah'),
           TextField(
@@ -314,6 +302,20 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
           _kotakGalat(),
         ],
       ),
+    );
+  }
+
+  Widget _dropdownNomor(String label, int? nilai, ValueChanged<int?> onChanged) {
+    return DropdownButtonFormField<int>(
+      value: nilai,
+      dropdownColor: const Color(0xFF1E40AF),
+      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
+      iconEnabledColor: const Color(0xFF7DD3FC),
+      decoration: dekorasiKaca(label, Icons.location_on_rounded, petunjuk: 'Pilih $label'),
+      items: List.generate(15, (i) => i + 1)
+          .map((n) => DropdownMenuItem(value: n, child: Text('$label ${n.toString().padLeft(2, '0')}')))
+          .toList(),
+      onChanged: onChanged,
     );
   }
 

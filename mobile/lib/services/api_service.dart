@@ -73,11 +73,11 @@ class ApiService {
   }
 
   Future<String> register({
-    required int idRt, required String nama, required String email, required String password,
+    required int nomorRt, required int nomorRw, required String nama, required String email, required String password,
     String? nomorRumah, String? nomorHp,
   }) async {
     final data = await _post('/register', {
-      'id_rt': idRt, 'nama': nama, 'email': email, 'password': password,
+      'nomor_rt': nomorRt, 'nomor_rw': nomorRw, 'nama': nama, 'email': email, 'password': password,
       'nomor_rumah': nomorRumah, 'nomor_hp': nomorHp,
     }) as Map<String, dynamic>;
     return (data['pesan'] ?? 'Pendaftaran diterima. Periksa Gmail kamu untuk verifikasi.') as String;

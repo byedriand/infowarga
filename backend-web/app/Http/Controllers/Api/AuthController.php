@@ -21,7 +21,8 @@ class AuthController extends Controller
     public function register(Request $request)
     {
         $data = $request->validate([
-            'id_rt' => 'required|exists:rt,id',
+            'nomor_rt' => 'required|integer|min:1|max:15',
+            'nomor_rw' => 'required|integer|min:1|max:15',
             'nama' => 'required|string|max:100',
             'email' => 'required|email|unique:pengguna,email',
             'password' => 'required|string|min:8',
@@ -31,10 +32,15 @@ class AuthController extends Controller
             'nomor_hp.required' => 'Nomor HP aktif wajib diisi.',
             'nomor_hp.regex' => 'Nomor HP tidak valid. Gunakan nomor aktif Indonesia, contoh 081234567890.',
         ]);
+        $rt = Rt::firstOrCreate(
+            ['nomor_rt' => str_pad($data['nomor_rt'], 3, '0', STR_PAD_LEFT),
+             'nomor_rw' => str_pad($data['nomor_rw'], 3, '0', STR_PAD_LEFT)],
+            ['nama_wilayah' => 'Jl. Pluto Utara', 'alamat' => 'Jl. Pluto Utara']
+        );
         $hp = preg_replace('/\D/', '', $data['nomor_hp']);
         if (str_starts_with($hp, '62')) $hp = '0' . substr($hp, 2);
         $user = User::create([
-            'id_rt' => $data['id_rt'], 'nama' => $data['nama'], 'email' => $data['email'],
+            'id_rt' => $rt->id, 'nama' => $data['nama'], 'email' => $data['email'],
             'password' => Hash::make($data['password']), 'peran' => 'warga',
             'nomor_rumah' => $data['nomor_rumah'] ?? null, 'nomor_hp' => $hp,
         ]);
