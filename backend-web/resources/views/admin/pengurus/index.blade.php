@@ -52,6 +52,10 @@
               @csrf
               <button class="text-xs font-bold text-blue-700 bg-blue-50 border border-blue-200 rounded-full px-3.5 py-2 hover:bg-blue-100 transition-colors">Atur Ulang Sandi</button>
             </form>
+            <form method="POST" action="{{ route('admin.pengurus.destroy', $p) }}" data-konfirmasi="Hapus akun Pengurus RT {{ $p->nama }} ({{ $p->email }})? Akun beserta pengumuman dan berita yang pernah ia terbitkan terhapus permanen." data-konfirmasi-tipe="bahaya" class="inline-block ml-2">
+              @csrf @method('DELETE')
+              <button class="text-xs font-bold text-red-600 bg-white border border-red-200 rounded-full px-3.5 py-2 hover:bg-red-50 hover:border-red-400 transition-colors">Hapus</button>
+            </form>
             @endif
           </td>
         </tr>

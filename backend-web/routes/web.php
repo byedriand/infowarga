@@ -61,6 +61,8 @@ Route::prefix('pengurus')->middleware(['auth', 'peran:pak_rt,sekretaris'])->name
         ->middleware('peran:pak_rt')->name('pengurus.store');
     Route::post('/pengurus/{pengurus}/reset-sandi', [AdminPengurusController::class, 'resetSandi'])
         ->middleware('peran:pak_rt')->name('pengurus.reset-sandi');
+    Route::delete('/pengurus/{pengurus}', [AdminPengurusController::class, 'destroy'])
+        ->middleware('peran:pak_rt')->name('pengurus.destroy');
     Route::get('/profil', [ProfilController::class, 'edit'])->name('profil.edit');
     Route::put('/profil', [ProfilController::class, 'update'])->name('profil.update');
     Route::put('/profil/sandi', [ProfilController::class, 'updateSandi'])->name('profil.sandi');

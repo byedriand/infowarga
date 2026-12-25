@@ -45,6 +45,18 @@ class AdminPengurusController extends Controller
             ->with('sandi_sementara', ['nama' => $pengurus->nama, 'email' => $pengurus->email, 'sandi' => $sandi]);
     }
 
+    // Hapus akun Pengurus RT (mis. sudah tidak menjabat / salah buat).
+    // Pengumuman & berita yang pernah ia terbitkan ikut terhapus (cascade).
+    public function destroy(Request $request, User $pengurus)
+    {
+        abort_if($pengurus->id_rt !== $request->user()->id_rt || $pengurus->peran !== 'sekretaris', 404);
+        $nama = $pengurus->nama;
+        $pengurus->tokens()->delete();
+        $pengurus->delete();
+        Aktivitas::catat('Menghapus pengurus', 'Pengurus RT — ' . $nama);
+        return back()->with('sukses', 'Akun Pengurus RT ' . $nama . ' dihapus.');
+    }
+
     // Atur ulang kata sandi Pengurus (mis. lupa sandi): sandi sementara baru.
     public function resetSandi(Request $request, User $pengurus)
     {
