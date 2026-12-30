@@ -13,7 +13,7 @@ class EmailAkun
     public static function kirimVerifikasi(User $user): void
     {
         $token = self::buatToken($user->email, 'verifikasi', 60 * 24);
-        $url = url('/verifikasi-email/' . $token . '?email=' . urlencode($user->email));
+        $url = rtrim(config('app.url'), '/') . '/verifikasi-email/' . $token . '?email=' . urlencode($user->email);
         self::kirim($user, 'Verifikasi Email Info Warga', [
             'judul' => 'Aktifkan Akun Info Warga Kamu',
             'isi' => 'Terima kasih sudah mendaftar di Info Warga. Satu langkah lagi — klik tombol di bawah untuk memverifikasi Gmail ini dan mengaktifkan akunmu.',
@@ -26,7 +26,7 @@ class EmailAkun
     public static function kirimReset(User $user): void
     {
         $token = self::buatToken($user->email, 'reset', 60);
-        $url = url('/reset-sandi/' . $token . '?email=' . urlencode($user->email));
+        $url = rtrim(config('app.url'), '/') . '/reset-sandi/' . $token . '?email=' . urlencode($user->email);
         self::kirim($user, 'Atur Ulang Kata Sandi Info Warga', [
             'judul' => 'Atur Ulang Kata Sandi',
             'isi' => 'Kami menerima permintaan atur ulang kata sandi akun Info Warga milikmu. Klik tombol di bawah untuk membuat kata sandi baru.',
