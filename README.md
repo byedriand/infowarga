@@ -50,6 +50,10 @@ Sumber informasi warga saat ini tersebar di grup WhatsApp (48%) dan pengeras sua
 
 ![Detail aspirasi](docs/screenshots/web-detail-aspirasi.png)
 
+**Tagihan langganan RT via QRIS:**
+
+![Tagihan langganan](docs/screenshots/web-tagihan.png)
+
 **Aplikasi mobile warga** (bahasa visual biru profesional):
 
 | Beranda | Detail aspirasi & linimasa | Notifikasi |
