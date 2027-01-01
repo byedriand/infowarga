@@ -62,6 +62,7 @@ class _SplashScreenState extends State<SplashScreen>
               top: 180, left: -60,
               child: _cahaya(200, const Color(0xFF0EA5E9).withValues(alpha: 0.22)),
             ),
+            Positioned.fill(child: CustomPaint(painter: _GridPainter())),
             Center(
               child: AnimatedBuilder(
                 animation: _c,
@@ -78,6 +79,16 @@ class _SplashScreenState extends State<SplashScreen>
                           Transform.scale(
                             scale: 0.7 + 0.3 * logo,
                             child: Container(
+                              padding: const EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                border: Border.all(color: Colors.white.withValues(alpha: 0.35), width: 1.2),
+                                gradient: RadialGradient(colors: [
+                                  const Color(0xFF38BDF8).withValues(alpha: 0.28),
+                                  Colors.transparent,
+                                ]),
+                              ),
+                              child: Container(
                               width: 118,
                               height: 118,
                               decoration: BoxDecoration(
@@ -95,6 +106,7 @@ class _SplashScreenState extends State<SplashScreen>
                               ),
                               padding: const EdgeInsets.all(14),
                               child: Image.asset('assets/logo.png'),
+                              ),
                             ),
                           ),
                           const SizedBox(height: 28),
@@ -141,7 +153,18 @@ class _SplashScreenState extends State<SplashScreen>
                               ),
                             ),
                           ),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: 30),
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              _chipFitur(Icons.campaign_rounded, 'Pengumuman'),
+                              const SizedBox(width: 10),
+                              _chipFitur(Icons.newspaper_rounded, 'Berita'),
+                              const SizedBox(width: 10),
+                              _chipFitur(Icons.forum_rounded, 'Aspirasi'),
+                            ],
+                          ),
+                          const SizedBox(height: 18),
                           const Text('Aplikasi resmi lingkungan RT 02 / RW 14',
                               style: TextStyle(
                                   color: Color(0xFF93C5FD),
@@ -160,6 +183,25 @@ class _SplashScreenState extends State<SplashScreen>
     );
   }
 
+  Widget _chipFitur(IconData ikon, String label) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.10),
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.24)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(ikon, color: const Color(0xFF7DD3FC), size: 15),
+            const SizedBox(width: 6),
+            Text(label,
+                style: const TextStyle(
+                    color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w700)),
+          ],
+        ),
+      );
+
   Widget _cahaya(double ukuran, Color warna) => Container(
         width: ukuran,
         height: ukuran,
@@ -168,4 +210,24 @@ class _SplashScreenState extends State<SplashScreen>
           gradient: RadialGradient(colors: [warna, warna.withValues(alpha: 0)]),
         ),
       );
+}
+
+
+class _GridPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final cat = Paint()
+      ..color = Colors.white.withValues(alpha: 0.045)
+      ..strokeWidth = 1;
+    const langkah = 44.0;
+    for (double x = 0; x < size.width; x += langkah) {
+      canvas.drawLine(Offset(x, 0), Offset(x, size.height), cat);
+    }
+    for (double y = 0; y < size.height; y += langkah) {
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), cat);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
