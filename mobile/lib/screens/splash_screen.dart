@@ -185,17 +185,29 @@ class _SplashScreenState extends State<SplashScreen>
 
   Widget _chipFitur(IconData ikon, String label) => Container(
         width: 106,
-        padding: const EdgeInsets.symmetric(vertical: 9),
+        padding: const EdgeInsets.symmetric(vertical: 12),
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: 0.10),
-          borderRadius: BorderRadius.circular(999),
+          borderRadius: BorderRadius.circular(18),
           border: Border.all(color: Colors.white.withValues(alpha: 0.24)),
         ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(ikon, color: const Color(0xFF7DD3FC), size: 15),
-            const SizedBox(width: 6),
+            Container(
+              width: 38,
+              height: 38,
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [Color(0xFF38BDF8), Color(0xFF1D4ED8)],
+                ),
+              ),
+              child: Icon(ikon, color: Colors.white, size: 19),
+            ),
+            const SizedBox(height: 8),
             Text(label,
                 style: const TextStyle(
                     color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w700)),
