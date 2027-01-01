@@ -47,6 +47,7 @@ class AkunController extends Controller
         }
         return view('akun.halaman', [
             'judul' => 'Periksa Gmail Kamu',
+            'tanpaLangkah' => true,
             'status' => 'berhasil',
             'pesan' => 'Jika Gmail tersebut terdaftar sebagai pengurus, tautan atur ulang kata sandi sudah kami kirim. Periksa kotak masuk atau folder Spam, lalu klik tautannya sebelum 60 menit.',
         ]);

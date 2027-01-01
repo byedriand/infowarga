@@ -58,6 +58,7 @@
         @endif
       </div>
       <p class="mt-5 text-[15px] leading-relaxed text-slate-500 font-medium">{{ $pesan }}</p>
+      @if(empty($tanpaLangkah))
       <div class="mt-7 grid grid-cols-3 gap-3 text-center">
         <div class="rounded-2xl bg-slate-50 border border-slate-100 px-2 py-4">
           <div class="mx-auto grid h-9 w-9 place-items-center rounded-xl bg-blue-700 text-white text-sm font-extrabold">1</div>
@@ -72,6 +73,8 @@
           <p class="mt-2 text-[11.5px] font-bold text-slate-600 leading-snug">Tunggu verifikasi Pak RT</p>
         </div>
       </div>
+      @endif
+      <p class="mt-7 text-center"><a href="{{ url('/pengurus/masuk') }}" class="text-[13px] font-bold text-blue-700 hover:text-blue-900 transition">&larr; Kembali ke halaman masuk</a></p>
       @else
       <span class="inline-block rounded-full bg-blue-50 border border-blue-200 px-3 py-1 text-[11px] font-extrabold tracking-[0.12em] uppercase text-blue-700">Keamanan Akun</span>
       <h1 class="mt-3 text-[26px] leading-tight font-extrabold tracking-tight text-slate-900">{{ $judul }}</h1>
