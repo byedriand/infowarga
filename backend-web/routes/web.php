@@ -22,7 +22,7 @@ Route::get('/verifikasi-email/{token}', [AkunController::class, 'verifikasiEmail
 Route::get('/reset-sandi/{token}', [AkunController::class, 'formReset'])->name('akun.reset.form');
 Route::post('/reset-sandi', [AkunController::class, 'reset'])->name('akun.reset');
 Route::get('/pengurus/lupa-sandi', [AkunController::class, 'formLupaPengurus'])->name('akun.lupa-pengurus.form');
-Route::post('/pengurus/lupa-sandi', [AkunController::class, 'kirimLupaPengurus'])->name('akun.lupa-pengurus');
+Route::post('/pengurus/lupa-sandi', [AkunController::class, 'kirimLupaPengurus'])->middleware('throttle:5,10')->name('akun.lupa-pengurus');
 Route::get('/konfirmasi-bayar/{pembayaran}', [AdminTagihanController::class, 'konfirmasi'])
     ->middleware('signed')->name('tagihan.konfirmasi');
 
