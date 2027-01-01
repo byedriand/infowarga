@@ -115,7 +115,28 @@ tailwind.config = { theme: { extend: { fontFamily: { sans: ['"Plus Jakarta Sans"
     <div class="naik3 mt-9 mx-auto w-44 h-1.5 rounded-full bg-white/20 overflow-hidden">
       <div class="bar h-full rounded-full" style="background:linear-gradient(90deg,#38bdf8,#fff)"></div>
     </div>
-    <div class="naik3 mt-4 text-sm font-semibold text-blue-300">Aplikasi resmi lingkungan RT 02 / RW 14</div>
+
+    <div class="naik3 mt-8 flex items-stretch justify-center gap-3">
+      <div class="w-28 rounded-2xl border border-white/25 bg-white/10 px-3 py-3.5 text-center">
+        <div class="mx-auto flex h-10 w-10 items-center justify-center rounded-full text-white" style="background:linear-gradient(135deg,#38bdf8,#1d4ed8)">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5.5 6 9H3v6h3l5 3.5v-13ZM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+        </div>
+        <div class="mt-2 text-xs font-bold text-white">Pengumuman</div>
+      </div>
+      <div class="w-28 rounded-2xl border border-white/25 bg-white/10 px-3 py-3.5 text-center">
+        <div class="mx-auto flex h-10 w-10 items-center justify-center rounded-full text-white" style="background:linear-gradient(135deg,#38bdf8,#1d4ed8)">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5h13v14H6a2 2 0 0 1-2-2V5ZM17 8h2a1 1 0 0 1 1 1v8a2 2 0 0 1-2 2M7 9h6M7 13h6M7 17h4"/></svg>
+        </div>
+        <div class="mt-2 text-xs font-bold text-white">Berita</div>
+      </div>
+      <div class="w-28 rounded-2xl border border-white/25 bg-white/10 px-3 py-3.5 text-center">
+        <div class="mx-auto flex h-10 w-10 items-center justify-center rounded-full text-white" style="background:linear-gradient(135deg,#38bdf8,#1d4ed8)">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5ZM8.5 11h7M8.5 14.5h4"/></svg>
+        </div>
+        <div class="mt-2 text-xs font-bold text-white">Aspirasi</div>
+      </div>
+    </div>
+    <div class="naik3 mt-5 text-sm font-semibold text-blue-300">Aplikasi resmi lingkungan RT 02 / RW 14</div>
   </div>
 </div>
 <script>
