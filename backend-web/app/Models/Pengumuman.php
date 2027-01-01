@@ -12,7 +12,7 @@ class Pengumuman extends Model
     // mengikuti host yang sedang dipakai (localhost / IP LAN / domain).
     public function getGambarUrlAttribute(): ?string
     {
-        return $this->gambar ? request()->getSchemeAndHttpHost() . '/api/media/' . $this->gambar : null;
+        return $this->gambar ? rtrim(config('app.url'), '/') . '/api/media/' . $this->gambar : null;
     }
 
     // Nama berkas lampiran (foto atau dokumen) untuk ditampilkan ke pengguna.

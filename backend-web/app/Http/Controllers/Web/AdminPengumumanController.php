@@ -35,7 +35,7 @@ class AdminPengumumanController extends Controller
             'id_rt' => $request->user()->id_rt, 'id_penerbit' => $request->user()->id,
             'judul' => $data['judul'], 'isi' => $data['isi'], 'gambar' => $gambar, 'tanggal_terbit' => now(),
         ]);
-        Notifikasi::siarkan($item->id_rt, 'pengumuman', 'Pengumuman baru', $item->judul, 'pengumuman', $item->id);
+        Notifikasi::siarkan($item->id_rt, 'pengumuman', 'Pengumuman baru', $item->judul, 'pengumuman', $item->id, $item->lampiran_gambar ? $item->gambar_url : null);
         Aktivitas::catat('Menerbitkan pengumuman', $item->judul);
         return redirect()->route('admin.pengumuman.index')->with('sukses', 'Pengumuman diterbitkan dan notifikasi terkirim ke warga.');
     }

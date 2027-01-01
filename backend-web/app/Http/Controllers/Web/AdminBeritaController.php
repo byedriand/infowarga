@@ -40,7 +40,7 @@ class AdminBeritaController extends Controller
             'tanggal_laporan' => now(),
         ]);
         if ($item->status_verifikasi === 'terverifikasi') {
-            Notifikasi::siarkan($item->id_rt, 'berita_penting', 'Berita penting: ' . $item->judul, $item->deskripsi, 'berita', $item->id);
+            Notifikasi::siarkan($item->id_rt, 'berita_penting', 'Berita penting: ' . $item->judul, $item->deskripsi, 'berita', $item->id, $item->lampiran_gambar ? $item->gambar_url : null);
         }
         Aktivitas::catat('Menerbitkan berita penting', $item->judul);
         return redirect()->route('admin.berita.index')->with('sukses', 'Berita penting disimpan.');
@@ -81,7 +81,7 @@ class AdminBeritaController extends Controller
         $data = $request->validate(['status_verifikasi' => 'required|in:terverifikasi,ditolak']);
         $berita->update(['status_verifikasi' => $data['status_verifikasi']]);
         if ($data['status_verifikasi'] === 'terverifikasi') {
-            Notifikasi::siarkan($berita->id_rt, 'berita_penting', 'Berita penting: ' . $berita->judul, $berita->deskripsi, 'berita', $berita->id);
+            Notifikasi::siarkan($berita->id_rt, 'berita_penting', 'Berita penting: ' . $berita->judul, $berita->deskripsi, 'berita', $berita->id, $berita->lampiran_gambar ? $berita->gambar_url : null);
         }
         Aktivitas::catat('Verifikasi berita penting', $berita->judul . ' -> ' . $data['status_verifikasi']);
         return back()->with('sukses', 'Status verifikasi berita diperbarui.');

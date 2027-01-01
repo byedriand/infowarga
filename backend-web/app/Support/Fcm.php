@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Http;
 // (unduh dari Firebase Console > Project settings > Service accounts).
 class Fcm
 {
-    public static function kirimKePengguna(array $idPengguna, string $judul, string $pesan): void
+    public static function kirimKePengguna(array $idPengguna, string $judul, string $pesan, ?string $gambar = null): void
     {
         try {
             $berkas = storage_path('app/firebase.json');
@@ -23,8 +23,8 @@ class Fcm
                     "https://fcm.googleapis.com/v1/projects/{$sa['project_id']}/messages:send",
                     ['message' => [
                         'token' => $token,
-                        'notification' => ['title' => $judul, 'body' => $pesan],
-                        'android' => ['priority' => 'high', 'notification' => ['channel_id' => 'info_warga', 'sound' => 'default']],
+                        'notification' => array_filter(['title' => $judul, 'body' => $pesan, 'image' => $gambar]),
+                        'android' => ['priority' => 'high', 'notification' => array_filter(['channel_id' => 'info_warga', 'sound' => 'default', 'image' => $gambar])],
                     ]]
                 );
                 if ($resp->status() === 404) {

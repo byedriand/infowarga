@@ -9,7 +9,7 @@ class Notifikasi extends Model
     public function penerima() { return $this->hasMany(PenerimaNotifikasi::class, 'id_notifikasi'); }
 
     // Buat notifikasi untuk semua warga pada satu RT.
-    public static function siarkan(int $idRt, string $jenis, string $judul, string $pesan, ?string $refTipe = null, ?int $refId = null): self
+    public static function siarkan(int $idRt, string $jenis, string $judul, string $pesan, ?string $refTipe = null, ?int $refId = null, ?string $gambar = null): self
     {
         $notif = self::create([
             'id_rt' => $idRt, 'jenis' => $jenis, 'judul' => $judul, 'pesan' => $pesan,
@@ -19,7 +19,7 @@ class Notifikasi extends Model
         foreach ($warga as $idWarga) {
             PenerimaNotifikasi::create(['id_notifikasi' => $notif->id, 'id_pengguna' => $idWarga]);
         }
-        \App\Support\Fcm::kirimKePengguna($warga->all(), $judul, $pesan);
+        \App\Support\Fcm::kirimKePengguna($warga->all(), $judul, $pesan, $gambar);
         return $notif;
     }
 }
