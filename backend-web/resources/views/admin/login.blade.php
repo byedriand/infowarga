@@ -172,6 +172,7 @@ tailwind.config = { theme: { extend: { fontFamily: { sans: ['"Plus Jakarta Sans"
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12l7.5-7.5M3 12h18"/></svg>
             Kembali ke halaman utama
           </a>
+          <a href="{{ url('/pengurus/lupa-sandi') }}" class="text-[12px] font-bold text-blue-700 hover:text-blue-900 transition">Lupa kata sandi?</a>
           <span class="text-[11px] text-slate-400">RT 02 / RW 14 — Jl. Pluto Utara</span>
         </div>
       </section>

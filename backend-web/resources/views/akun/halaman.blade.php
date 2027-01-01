@@ -23,7 +23,20 @@
       </div>
     </div>
     <div class="px-8 sm:px-10 pt-9 pb-10">
-      @if(empty($formReset))
+      @if(!empty($formLupaPengurus))
+      <span class="inline-block rounded-full bg-blue-50 border border-blue-200 px-3 py-1 text-[11px] font-extrabold tracking-[0.12em] uppercase text-blue-700">Keamanan Akun Pengurus</span>
+      <h1 class="mt-3 text-[26px] leading-tight font-extrabold tracking-tight text-slate-900">{{ $judul }}</h1>
+      <p class="mt-3 text-[15px] leading-relaxed text-slate-500 font-medium">{{ $pesan }}</p>
+      <form method="POST" action="{{ url('/pengurus/lupa-sandi') }}" class="mt-7 space-y-5">
+        @csrf
+        <div>
+          <label class="text-[13px] font-bold text-slate-700">Gmail Aktif Pengurus</label>
+          <input name="email" type="email" required placeholder="Email pengurus" class="mt-2 w-full rounded-2xl border border-slate-200 bg-slate-50/70 px-4 py-3.5 text-[15px] font-medium outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition">
+        </div>
+        <button class="w-full rounded-2xl bg-gradient-to-r from-blue-900 via-blue-700 to-sky-500 px-6 py-4 text-[15.5px] font-extrabold text-white shadow-lg shadow-blue-600/30 hover:brightness-110 active:scale-[0.99] transition">Kirim Tautan Atur Ulang</button>
+        <p class="text-center text-xs font-medium text-slate-400">Tautan sekali pakai, berlaku 60 menit. Cek juga folder Spam.</p>
+      </form>
+      @elseif(empty($formReset))
       <div class="flex items-center gap-4">
         @if(($status ?? 'berhasil') === 'gagal')
         <div class="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 shadow-lg shadow-amber-500/35 ring-4 ring-amber-100">

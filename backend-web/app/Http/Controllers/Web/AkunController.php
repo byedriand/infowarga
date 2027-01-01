@@ -28,6 +28,30 @@ class AkunController extends Controller
         ]);
     }
 
+    // Form lupa kata sandi pengurus (Pak RT / Pengurus RT) dari halaman masuk dashboard.
+    public function formLupaPengurus()
+    {
+        return view('akun.halaman', [
+            'judul' => 'Lupa Kata Sandi Pengurus',
+            'pesan' => 'Masukkan Gmail aktif yang terdaftar sebagai pengurus. Tautan untuk membuat kata sandi baru kami kirim ke Gmail tersebut, berlaku 60 menit.',
+            'formLupaPengurus' => true,
+        ]);
+    }
+
+    public function kirimLupaPengurus(Request $request)
+    {
+        $data = $request->validate(['email' => 'required|email']);
+        $user = User::where('email', $data['email'])->whereIn('peran', ['pak_rt', 'sekretaris'])->first();
+        if ($user) {
+            try { EmailAkun::kirimReset($user); } catch (\Throwable $e) { report($e); }
+        }
+        return view('akun.halaman', [
+            'judul' => 'Periksa Gmail Kamu',
+            'status' => 'berhasil',
+            'pesan' => 'Jika Gmail tersebut terdaftar sebagai pengurus, tautan atur ulang kata sandi sudah kami kirim. Periksa kotak masuk atau folder Spam, lalu klik tautannya sebelum 60 menit.',
+        ]);
+    }
+
     // Form kata sandi baru dari tautan email reset.
     public function formReset(Request $request, string $token)
     {
@@ -56,7 +80,7 @@ class AkunController extends Controller
             ]);
         }
         $user->update([
-            'password' => Hash::make($data['password']),
+            'password' => $data['password'],
             'email_terverifikasi_pada' => $user->email_terverifikasi_pada ?? now(),
         ]);
         $user->tokens()->delete();
