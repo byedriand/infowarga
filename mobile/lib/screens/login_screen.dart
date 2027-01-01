@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/api_service.dart';
+import '../services/push_service.dart';
 import '../tema.dart';
 import 'main_shell.dart';
 import 'register_screen.dart';
@@ -28,6 +29,7 @@ class _LoginScreenState extends State<LoginScreen> {
     });
     try {
       final saya = await api.login(_email.text.trim(), _password.text);
+      PushService.mulai();
       if (!mounted) return;
       await tampilPerayaan(
         context,

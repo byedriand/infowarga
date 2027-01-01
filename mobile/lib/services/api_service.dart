@@ -111,6 +111,10 @@ class ApiService {
 
   Future<Pengguna> profil() async => Pengguna.fromJson(await _get('/profil'));
 
+  Future<void> simpanTokenFcm(String token) async {
+    await _post('/notifikasi/token', {'token': token});
+  }
+
   Future<Pengguna> perbaruiProfil({
     required String nama,
     String? nomorRumah,
