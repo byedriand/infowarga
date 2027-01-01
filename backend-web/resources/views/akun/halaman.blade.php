@@ -35,6 +35,7 @@
         </div>
         <button class="w-full rounded-2xl bg-gradient-to-r from-blue-900 via-blue-700 to-sky-500 px-6 py-4 text-[15.5px] font-extrabold text-white shadow-lg shadow-blue-600/30 hover:brightness-110 active:scale-[0.99] transition">Kirim Tautan Atur Ulang</button>
         <p class="text-center text-xs font-medium text-slate-400">Tautan sekali pakai, berlaku 60 menit. Cek juga folder Spam.</p>
+        <p class="text-center"><a href="{{ url('/pengurus/masuk') }}" class="text-[13px] font-bold text-blue-700 hover:text-blue-900 transition">&larr; Kembali ke halaman masuk</a></p>
       </form>
       @elseif(empty($formReset))
       <div class="flex items-center gap-4">
