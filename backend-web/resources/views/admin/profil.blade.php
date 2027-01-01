@@ -97,3 +97,56 @@
   </form>
 </div>
 @endsection
+<script>
+// Mata lihat sandi + meter kekuatan untuk semua kolom kata sandi baru
+document.querySelectorAll('input[type="password"]').forEach(function (inp) {
+  var bungkus = document.createElement('div');
+  bungkus.className = 'relative';
+  inp.parentNode.insertBefore(bungkus, inp);
+  bungkus.appendChild(inp);
+  inp.style.paddingRight = '2.75rem';
+  var tombol = document.createElement('button');
+  tombol.type = 'button';
+  tombol.setAttribute('aria-label', 'Tampilkan kata sandi');
+  tombol.className = 'absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-blue-600 transition';
+  tombol.innerHTML = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
+  tombol.addEventListener('click', function () {
+    var tampil = inp.type === 'password';
+    inp.type = tampil ? 'text' : 'password';
+    tombol.setAttribute('aria-label', tampil ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+    tombol.style.color = tampil ? '#2563eb' : '';
+  });
+  bungkus.appendChild(tombol);
+
+  var nama = inp.name || '';
+  if (nama.indexOf('baru') !== -1 && nama.indexOf('confirmation') === -1 || nama === 'password' && inp.minLength >= 8) {
+    var meter = document.createElement('div');
+    meter.innerHTML = '<div style="height:6px;border-radius:999px;background:#e2e8f0;overflow:hidden;margin-top:8px">' +
+      '<div class="isi-meter" style="height:100%;width:0;border-radius:999px;transition:width .35s ease,background .35s ease"></div></div>' +
+      '<div class="teks-meter" style="font-size:11px;font-weight:700;margin-top:5px;color:#94a3b8">Kekuatan kata sandi</div>';
+    bungkus.parentNode.insertBefore(meter, bungkus.nextSibling);
+    var isi = meter.querySelector('.isi-meter');
+    var teks = meter.querySelector('.teks-meter');
+    inp.addEventListener('input', function () {
+      var v = inp.value, skor = 0;
+      if (v.length >= 8) skor++;
+      if (v.length >= 12) skor++;
+      if (/[a-z]/.test(v) && /[A-Z]/.test(v)) skor++;
+      if (/\d/.test(v)) skor++;
+      if (/[^A-Za-z0-9]/.test(v)) skor++;
+      var tahap = [
+        [0, '#e2e8f0', 'Kekuatan kata sandi'],
+        [20, '#ef4444', 'Sangat lemah — tambah panjang & variasi'],
+        [40, '#f97316', 'Lemah — campur huruf besar, angka, simbol'],
+        [60, '#eab308', 'Sedang — hampir kuat'],
+        [80, '#22c55e', 'Kuat'],
+        [100, '#16a34a', 'Sangat kuat']
+      ][v.length ? Math.max(1, skor) : 0];
+      isi.style.width = tahap[0] + '%';
+      isi.style.background = tahap[1];
+      teks.textContent = tahap[2];
+      teks.style.color = v.length ? tahap[1] : '#94a3b8';
+    });
+  }
+});
+</script>
