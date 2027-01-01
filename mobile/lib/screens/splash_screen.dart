@@ -88,24 +88,10 @@ class _SplashScreenState extends State<SplashScreen>
                                   Colors.transparent,
                                 ]),
                               ),
-                              child: Container(
-                              width: 118,
-                              height: 118,
-                              decoration: BoxDecoration(
-                                gradient: const LinearGradient(
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                  colors: [Color(0xFFFFFFFF), Color(0xFFDBEAFE)],
-                                ),
-                                borderRadius: BorderRadius.circular(34),
-                                border: Border.all(color: Colors.white.withValues(alpha: 0.7), width: 1.4),
-                                boxShadow: [
-                                  BoxShadow(color: const Color(0xFF38BDF8).withValues(alpha: 0.45), blurRadius: 44, offset: const Offset(0, 16)),
-                                  BoxShadow(color: Colors.black.withValues(alpha: 0.3), blurRadius: 24, offset: const Offset(0, 10)),
-                                ],
-                              ),
-                              padding: const EdgeInsets.all(14),
-                              child: Image.asset('assets/logo.png'),
+                              child: SizedBox(
+                                width: 132,
+                                height: 132,
+                                child: Image.asset('assets/logo.png'),
                               ),
                             ),
                           ),
