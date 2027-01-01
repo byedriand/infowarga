@@ -7,6 +7,17 @@ use Illuminate\Http\Request;
 
 class NotifikasiController extends Controller
 {
+    // Simpan token perangkat untuk push notification (FCM).
+    public function simpanToken(Request $request)
+    {
+        $data = $request->validate(['token' => 'required|string|max:512']);
+        \Illuminate\Support\Facades\DB::table('token_perangkat')->updateOrInsert(
+            ['token' => $data['token']],
+            ['id_pengguna' => $request->user()->id, 'updated_at' => now(), 'created_at' => now()]
+        );
+        return response()->json(['pesan' => 'Token tersimpan.']);
+    }
+
     public function index(Request $request)
     {
         $list = PenerimaNotifikasi::with('notifikasi')

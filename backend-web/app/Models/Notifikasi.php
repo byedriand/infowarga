@@ -19,6 +19,7 @@ class Notifikasi extends Model
         foreach ($warga as $idWarga) {
             PenerimaNotifikasi::create(['id_notifikasi' => $notif->id, 'id_pengguna' => $idWarga]);
         }
+        \App\Support\Fcm::kirimKePengguna($warga->all(), $judul, $pesan);
         return $notif;
     }
 }

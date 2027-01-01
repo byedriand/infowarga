@@ -83,6 +83,7 @@ class AdminAspirasiController extends Controller
             'referensi_tipe' => 'aspirasi', 'referensi_id' => $aspirasi->id,
         ]);
         PenerimaNotifikasi::create(['id_notifikasi' => $notif->id, 'id_pengguna' => $aspirasi->id_pengirim]);
+        \App\Support\Fcm::kirimKePengguna([$aspirasi->id_pengirim], $notif->judul, $notif->pesan);
         Aktivitas::catat('Mengubah status aspirasi', $aspirasi->judul . ' -> ' . $aspirasi->labelStatus());
         return back()->with('sukses', 'Status aspirasi diperbarui.');
     }
