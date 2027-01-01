@@ -79,19 +79,20 @@ class _SplashScreenState extends State<SplashScreen>
                           Transform.scale(
                             scale: 0.7 + 0.3 * logo,
                             child: Container(
-                              padding: const EdgeInsets.all(10),
                               decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                border: Border.all(color: Colors.white.withValues(alpha: 0.35), width: 1.2),
-                                gradient: RadialGradient(colors: [
-                                  const Color(0xFF38BDF8).withValues(alpha: 0.28),
-                                  Colors.transparent,
-                                ]),
+                                borderRadius: BorderRadius.circular(36),
+                                boxShadow: [
+                                  BoxShadow(color: const Color(0xFF38BDF8).withValues(alpha: 0.45), blurRadius: 44, offset: const Offset(0, 16)),
+                                  BoxShadow(color: Colors.black.withValues(alpha: 0.3), blurRadius: 24, offset: const Offset(0, 10)),
+                                ],
                               ),
-                              child: SizedBox(
-                                width: 132,
-                                height: 132,
-                                child: Image.asset('assets/logo.png'),
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(36),
+                                child: SizedBox(
+                                  width: 132,
+                                  height: 132,
+                                  child: Image.asset('assets/logo.png', fit: BoxFit.cover),
+                                ),
                               ),
                             ),
                           ),
