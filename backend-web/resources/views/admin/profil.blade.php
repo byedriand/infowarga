@@ -96,7 +96,6 @@
     </button>
   </form>
 </div>
-@endsection
 <script>
 // Mata lihat sandi + meter kekuatan untuk semua kolom kata sandi baru
 document.querySelectorAll('input[type="password"]').forEach(function (inp) {
@@ -150,3 +149,4 @@ document.querySelectorAll('input[type="password"]').forEach(function (inp) {
   }
 });
 </script>
+@endsection
