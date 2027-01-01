@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -6,7 +7,8 @@ import '../models/models.dart';
 
 class ApiException implements Exception {
   final String pesan;
-  ApiException(this.pesan);
+  final bool jaringan;
+  ApiException(this.pesan, {this.jaringan = false});
   @override
   String toString() => pesan;
 }
@@ -52,14 +54,28 @@ class ApiService {
     throw ApiException(pesan);
   }
 
-  Future<dynamic> _get(String path) async =>
-      _decode(await http.get(Uri.parse('$kBaseUrl$path'), headers: _headers));
+  // Semua panggilan dibungkus: timeout 15 detik + pesan ramah saat offline.
+  Future<dynamic> _panggil(Future<http.Response> Function() aksi) async {
+    try {
+      return _decode(await aksi().timeout(const Duration(seconds: 15)));
+    } on ApiException {
+      rethrow;
+    } catch (_) {
+      throw ApiException(
+        'Tidak ada koneksi ke server. Periksa internet/Wi-Fi kamu, lalu coba lagi.',
+        jaringan: true,
+      );
+    }
+  }
 
-  Future<dynamic> _post(String path, Map<String, dynamic> data) async => _decode(
-      await http.post(Uri.parse('$kBaseUrl$path'), headers: _headers, body: jsonEncode(data)));
+  Future<dynamic> _get(String path) =>
+      _panggil(() => http.get(Uri.parse('$kBaseUrl$path'), headers: _headers));
 
-  Future<dynamic> _delete(String path) async =>
-      _decode(await http.delete(Uri.parse('$kBaseUrl$path'), headers: _headers));
+  Future<dynamic> _post(String path, Map<String, dynamic> data) => _panggil(
+      () => http.post(Uri.parse('$kBaseUrl$path'), headers: _headers, body: jsonEncode(data)));
+
+  Future<dynamic> _delete(String path) =>
+      _panggil(() => http.delete(Uri.parse('$kBaseUrl$path'), headers: _headers));
 
   Future<List<Rt>> daftarRt() async {
     final data = await _get('/rt') as List;
